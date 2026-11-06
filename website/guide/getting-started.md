@@ -28,13 +28,13 @@
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Android | [`BookSift-android-v1.0.4.apk`](https://github.com/LinYuanovo/BookSift/releases/download/v1.0.4/BookSift-android-v1.0.4.apk) | 直接安装，无需 Google Play |
-| Windows | [`BookSift-windows-x64-v1.0.4.zip`](https://github.com/LinYuanovo/BookSift/releases/download/v1.0.4/BookSift-windows-x64-v1.0.4.zip) | 解压即用，无需安装 |
+| Android | [`BookSift-android-v1.0.5.apk`](https://github.com/LinYuanovo/BookSift/releases/download/v1.0.5/BookSift-android-v1.0.5.apk) | 直接安装，无需 Google Play |
+| Windows | [`BookSift-windows-x64-v1.0.5.zip`](https://github.com/LinYuanovo/BookSift/releases/download/v1.0.5/BookSift-windows-x64-v1.0.5.zip) | 解压即用，无需安装 |
 | 完整性 | `version.json` | 汇总所有安装包的 SHA-256，用于校验下载文件 |
 
 ::: tip 建议校验一下
 ```powershell
-certutil -hashfile .\BookSift-android-v1.0.4.apk SHA256
+certutil -hashfile .\BookSift-android-v1.0.5.apk SHA256
 ```
 与 `version.json` 中的 `app.apk_sha256` 逐字对上再安装；架构 APK 的校验值在 `app.android_apks`，其他平台使用对应的 `*_sha256` 字段。
 :::
