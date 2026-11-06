@@ -2,7 +2,7 @@
 /// 脚本化 dio + InMemory settings store + 固定本地版本 + 启动延迟归零，零真实网络/IO）。
 ///
 /// 覆盖：关于区渲染与零请求、手动检查三态（检查中/已最新/失败）、更新卡片
-/// （版本号+日志+来源+前往下载复制 apk/ios 链接）、min_force 强更形态、
+/// （版本号+日志+来源+前往下载打开外部浏览器）、min_force 强更形态、
 /// 主源 403 → 备源切换呈现、备源 URL 编辑持久化与非法输入拒绝。
 library;
 
@@ -757,7 +757,7 @@ void main() {
     }
   });
 
-  testWidgets('浏览器不可用时复制夸克地址并提示', (WidgetTester tester) async {
+  testWidgets('浏览器启动失败时提示重试，不改动剪贴板', (WidgetTester tester) async {
     final List<MethodCall> clipboard = mockClipboard(tester);
     await pumpSettings(
       tester,
@@ -772,8 +772,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('前往下载'));
     await tester.pumpAndSettle();
-    expect(clipboardTexts(clipboard), <String>[updateDownloadPageUrl]);
-    expect(find.text('无法打开浏览器，下载链接已复制'), findsOneWidget);
+    expect(clipboardTexts(clipboard), isEmpty);
+    expect(find.text('打开下载页面失败，请重试'), findsOneWidget);
     await dismissSnackBars(tester);
   });
 

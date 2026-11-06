@@ -213,8 +213,7 @@ final class DefaultUpdatePlatform implements UpdatePlatformPort {
     try {
       final UpdateUrlOpener? opener = operations.openUrl;
       if (opener != null) return opener(uri);
-      if (!await canLaunchUrl(uri)) return false;
-      return launchUrl(uri, mode: LaunchMode.externalApplication);
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } on Object catch (error) {
       throw UpdatePlatformException('无法打开外部链接', error);
     }

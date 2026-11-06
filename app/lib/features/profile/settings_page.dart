@@ -1,7 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -1438,13 +1437,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
     } on Object {
       if (!mounted) return;
     }
-    if (!mounted) return;
-    try {
-      await Clipboard.setData(const ClipboardData(text: updateDownloadPageUrl));
-      if (mounted) showAppToast(context, '无法打开浏览器，下载链接已复制');
-    } on Object {
-      if (mounted) showAppToast(context, '无法打开下载页面，请稍后重试');
-    }
+    if (mounted) showAppToast(context, '打开下载页面失败，请重试');
   }
 
   String _formatBytes(int bytes) {

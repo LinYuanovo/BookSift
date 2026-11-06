@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booksift/core/update/update_platform.dart';
 import 'package:booksift/core/update/update_service.dart';
@@ -60,6 +61,36 @@ final class FakeUpdatePlatform implements UpdatePlatformPort {
 }
 
 void main() {
+  testWidgets('外链直接启动外部浏览器，不调用可能误报的可用性查询', (WidgetTester tester) async {
+    final List<MethodCall> calls = <MethodCall>[];
+    const MethodChannel channel = MethodChannel(
+      'plugins.flutter.io/url_launcher',
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      MethodCall call,
+    ) async {
+      calls.add(call);
+      return call.method == 'launch';
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final DefaultUpdatePlatform platform = DefaultUpdatePlatform();
+    expect(
+      await platform.openExternalUrl('https://pan.quark.cn/s/7f6b60c32246'),
+      isTrue,
+    );
+    expect(calls.map((MethodCall call) => call.method), <String>['launch']);
+    final Map<Object?, Object?> arguments =
+        calls.single.arguments as Map<Object?, Object?>;
+    expect(arguments['url'], 'https://pan.quark.cn/s/7f6b60c32246');
+    expect(arguments['useWebView'], isFalse);
+    expect(arguments['useSafariVC'], isFalse);
+  });
+
   group('platformAsset', () {
     test(
       'selects URL, sha256, and canonical filename for all five platforms',
