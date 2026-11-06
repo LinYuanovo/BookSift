@@ -131,7 +131,11 @@ class ProfilePage extends ConsumerWidget {
                     quarterTurns: 3,
                     child: AppIcon('chev', size: 16),
                   ),
-                  onTap: () => openCenterPage(context, const SettingsPage()),
+                  onTap: () => openCenterPage(
+                    context,
+                    const SettingsPage(),
+                    fullScreen: () => context.push('/settings'),
+                  ),
                 ),
                 const Divider(height: AppMetrics.hairline, indent: 56),
                 ListTile(

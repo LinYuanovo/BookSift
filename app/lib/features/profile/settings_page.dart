@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/fonts/font_service.dart';
 import '../../core/icons.dart';
@@ -49,6 +50,16 @@ import 'storage_section.dart';
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
+  void _returnHome(BuildContext context) {
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router == null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    popCenterToRoot();
+    router.go('/home');
+  }
+
   /// 父级→子级 = vertical 共享轴（§6.3，与 /settings 路由同族转场）。
   void _openFontManage(BuildContext context) {
     Navigator.of(context).push(
@@ -69,77 +80,97 @@ class SettingsPage extends ConsumerWidget {
         ? '系统默认字体 · 可按角色换字体'
         : '已导入 ${fonts.registry.length} 个字体';
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          space.pagePadding,
-          space.space4,
-          space.pagePadding,
-          space.space8,
+    return PopScope<void>(
+      canPop: GoRouter.maybeOf(context) == null,
+      onPopInvokedWithResult: (bool didPop, void result) {
+        if (!didPop) _returnHome(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('设置'),
+          leading: GoRouter.maybeOf(context) == null
+              ? null
+              : BackButton(onPressed: () => _returnHome(context)),
         ),
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.only(bottom: space.space3),
-            child: Text('外观', style: t.label.copyWith(color: colors.textMuted)),
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(
+            space.pagePadding,
+            space.space4,
+            space.pagePadding,
+            space.space8,
           ),
-          Card(
-            child: ListTile(
-              // 设计 sprite 无字体/排版专属资产；字体管理属「外观」小节 → 取 i-palette（外观定制）最贴。
-              leading: AppIcon('palette', size: 20, color: colors.accent),
-              title: Text(
-                '字体管理',
-                style: t.bodyStrong.copyWith(color: colors.text),
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.only(bottom: space.space3),
+              child: Text(
+                '外观',
+                style: t.label.copyWith(color: colors.textMuted),
               ),
-              subtitle: Text(
-                fontSummary,
-                style: t.caption.copyWith(color: colors.textMuted),
-              ),
-              trailing: RotatedBox(
-                quarterTurns: 3,
-                child: AppIcon('chev', size: 16, color: colors.textMuted),
-              ),
-              onTap: () => _openFontManage(context),
             ),
-          ),
-          // ── 主题模式（M2；设计稿 07 设置页 index.html:1679–1684）──
-          Padding(
-            padding: EdgeInsets.only(top: space.space4),
-            child: const _ThemeModeSection(),
-          ),
-          // ── 主题色卡（M3 P2-3；设计稿 07 设置页 index.html:1686–1696）──
-          Padding(
-            padding: EdgeInsets.only(top: space.space4),
-            child: const _AccentSection(),
-          ),
-          // ── 减弱动效（M2；设计稿 07 设置页 index.html:1697–1699）──
-          Padding(
-            padding: EdgeInsets.only(top: space.space3),
-            child: const _ReduceMotionSection(),
-          ),
-          // ── 采集小节（M2-① 增量；设计稿 07 设置页 '采集' 组 index.html:1715–1726）──
-          Padding(
-            padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
-            child: Text('采集', style: t.label.copyWith(color: colors.textMuted)),
-          ),
-          const _CollectSection(),
-          // ── 数据与存储（FTS 索引档位 / 删除 / 重建）──
-          Padding(
-            padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
-            child: Text(
-              '数据与存储',
-              style: t.label.copyWith(color: colors.textMuted),
+            Card(
+              child: ListTile(
+                // 设计 sprite 无字体/排版专属资产；字体管理属「外观」小节 → 取 i-palette（外观定制）最贴。
+                leading: AppIcon('palette', size: 20, color: colors.accent),
+                title: Text(
+                  '字体管理',
+                  style: t.bodyStrong.copyWith(color: colors.text),
+                ),
+                subtitle: Text(
+                  fontSummary,
+                  style: t.caption.copyWith(color: colors.textMuted),
+                ),
+                trailing: RotatedBox(
+                  quarterTurns: 3,
+                  child: AppIcon('chev', size: 16, color: colors.textMuted),
+                ),
+                onTap: () => _openFontManage(context),
+              ),
             ),
-          ),
-          const _FtsIndexSection(),
-          const StorageSection(),
-          // ── 关于小节（M3 §10.1：版本显示 / 双源更新检查 / 备源 URL 自定义）──
-          Padding(
-            padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
-            child: Text('关于', style: t.label.copyWith(color: colors.textMuted)),
-          ),
-          const _AboutSection(),
-        ],
+            // ── 主题模式（M2；设计稿 07 设置页 index.html:1679–1684）──
+            Padding(
+              padding: EdgeInsets.only(top: space.space4),
+              child: const _ThemeModeSection(),
+            ),
+            // ── 主题色卡（M3 P2-3；设计稿 07 设置页 index.html:1686–1696）──
+            Padding(
+              padding: EdgeInsets.only(top: space.space4),
+              child: const _AccentSection(),
+            ),
+            // ── 减弱动效（M2；设计稿 07 设置页 index.html:1697–1699）──
+            Padding(
+              padding: EdgeInsets.only(top: space.space3),
+              child: const _ReduceMotionSection(),
+            ),
+            // ── 采集小节（M2-① 增量；设计稿 07 设置页 '采集' 组 index.html:1715–1726）──
+            Padding(
+              padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
+              child: Text(
+                '采集',
+                style: t.label.copyWith(color: colors.textMuted),
+              ),
+            ),
+            const _CollectSection(),
+            // ── 数据与存储（FTS 索引档位 / 删除 / 重建）──
+            Padding(
+              padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
+              child: Text(
+                '数据与存储',
+                style: t.label.copyWith(color: colors.textMuted),
+              ),
+            ),
+            const _FtsIndexSection(),
+            const StorageSection(),
+            // ── 关于小节（M3 §10.1：版本显示 / 双源更新检查 / 备源 URL 自定义）──
+            Padding(
+              padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
+              child: Text(
+                '关于',
+                style: t.label.copyWith(color: colors.textMuted),
+              ),
+            ),
+            const _AboutSection(),
+          ],
+        ),
       ),
     );
   }
@@ -1304,13 +1335,13 @@ class _AboutSection extends ConsumerWidget {
             subtitle: Text(
               frequency.hasError
                   ? '读取失败，请重试'
-                  : frequency.value?.label ?? '读取中…',
+                  : frequency.valueOrNull?.label ?? '读取中…',
               style: t.caption.copyWith(color: colors.textMuted),
             ),
             onTap: () => _editCheckFrequency(
               context,
               ref,
-              frequency.value ?? UpdateCheckFrequency.daily,
+              frequency.valueOrNull ?? UpdateCheckFrequency.daily,
             ),
           ),
           ListTile(

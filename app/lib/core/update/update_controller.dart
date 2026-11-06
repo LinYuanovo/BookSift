@@ -210,8 +210,10 @@ class UpdateController extends Notifier<UpdateCheckState> {
       final DateTime? lastAttempt = _lastAutomaticAttempt;
       if (lastAttempt != null &&
           !lastAttempt.isAfter(now) &&
-          now.difference(lastAttempt) < const Duration(minutes: 5))
+          now.difference(lastAttempt) < const Duration(minutes: 5)) {
         return;
+      }
+      if (atStartup && _checkedThisSession && _activeCheck == null) return;
       _lastAutomaticAttempt = now;
       await _check(automatic: true);
     } on Object {

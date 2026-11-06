@@ -463,7 +463,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
             tooltip: '设置',
             // 宽屏（expanded）在中间功能区原位显示，窄屏仍是全窗页（core/nav/center_slot.dart）。
-            onPressed: () => openCenterPage(context, const SettingsPage()),
+            onPressed: () => openCenterPage(
+              context,
+              const SettingsPage(),
+              fullScreen: () => context.push('/settings'),
+            ),
           ),
         ],
       ),
