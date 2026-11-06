@@ -220,6 +220,42 @@ final class FakeUpdatePlatform implements UpdatePlatformPort {
 }
 
 void main() {
+  for (final String scenario in <String>['disabled', 'current', 'failed']) {
+    testWidgets('自动检查 $scenario 时不显示弹窗或错误提示', (WidgetTester tester) async {
+      useSurface(tester);
+      final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore();
+      if (scenario == 'disabled') {
+        store.values[kUpdateCheckFrequencyKey] = 'disabled';
+      }
+      final ScriptedAdapter adapter =
+          ScriptedAdapter(<String, ScriptedResponse>{
+            kControllerGithubUrl: scenario == 'failed'
+                ? ScriptedResponse.networkError()
+                : ScriptedResponse(
+                    githubReleaseJson(tag: 'v1.0.0', withSha256Asset: false),
+                  ),
+          });
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          ...testOverrides(FakeBookRepository()),
+          ...updateTestOverrides(adapter: adapter, store: store),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const BookSiftApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(UpdateDialog), findsNothing);
+      expect(find.text('检查失败，请稍后再试'), findsNothing);
+      expect(adapter.requests.length, scenario == 'disabled' ? 0 : 1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets('自动检查有更新弹窗，重建不叠加，稍后关闭不立即重弹', (WidgetTester tester) async {
     useSurface(tester);
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{

@@ -38,6 +38,34 @@ Future<UpdateCheckState> waitStatus(
 }
 
 void main() {
+  test('检查期间关闭自动更新，返回结果不再触发自动弹窗', () async {
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse(
+        githubReleaseJson(withSha256Asset: false),
+        delay: const Duration(milliseconds: 30),
+      ),
+    });
+    final ProviderContainer container = ProviderContainer(
+      overrides: updateTestOverrides(adapter: adapter),
+    );
+    addTearDown(container.dispose);
+    final Future<void> checking = container
+        .read(updateControllerProvider.notifier)
+        .checkAutomatically(atStartup: true);
+    while (adapter.requests.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    await container
+        .read(updateSettingsControllerProvider)
+        .setCheckFrequency(UpdateCheckFrequency.disabled);
+    await checking;
+    expect(
+      container.read(updateControllerProvider).status,
+      UpdateStatus.updateAvailable,
+    );
+    expect(container.read(updateControllerProvider).automatic, isFalse);
+  });
+
   test('所有频率到期边界、时钟回退与损坏设置', () {
     final DateTime now = DateTime.utc(2026, 11, 7, 10);
     expect(UpdateCheckFrequency.parse(null), UpdateCheckFrequency.daily);

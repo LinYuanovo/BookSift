@@ -307,8 +307,6 @@ updateControllerProvider = NotifierProvider<UpdateController, UpdateCheckState>(
   UpdateController.new,
 );
 
-/// 有新版本时非 null（全局挂载点；本轮 UI 消费方 = 设置页「关于」区，
-/// 集成者可在 app_shell 级 listen 本 provider 做启动弹窗）。
 final Provider<UpdateInfo?> updateAvailableProvider = Provider<UpdateInfo?>((
   Ref ref,
 ) {

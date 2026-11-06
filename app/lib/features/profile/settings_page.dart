@@ -1043,10 +1043,6 @@ class _AccentSwatchState extends State<_AccentSwatch> {
   }
 }
 
-/// 关于区（M3 §10.1）：当前版本 + 检查更新（GitHub 主源 → 静态 version.json 备源，
-/// 主源不可达/403/限流自动切源；双源失败静默「检查失败」）+ 备源 URL 编辑
-/// （settings 键 `update_fallback_url`）+ 关于与合规入口（Phase 5，路由 `/about`）。
-/// 更新卡片保留「前往下载」复制链接，同时提供应用内断点下载与平台动作。
 /// 手动检查（§10.1 检查时机之二）：三态分流 —— 有新版弹更新卡片；
 /// 已最新 / 失败走 SnackBar（失败不打扰原则只约束静默路径，手动检查必须给反馈）。
 Future<void> _manualCheck(BuildContext context, WidgetRef ref) async {
@@ -1172,7 +1168,7 @@ class _AboutSection extends ConsumerWidget {
                     children: <Widget>[
                       Expanded(child: Text(frequency.label)),
                       if (frequency == current)
-                        const Icon(Icons.check, size: 20),
+                        const AppIcon('check', size: 20),
                     ],
                   ),
                 ),

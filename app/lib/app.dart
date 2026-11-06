@@ -122,6 +122,8 @@ class _BookSiftAppState extends ConsumerState<BookSiftApp>
           (_) => _showPendingUpdate(),
         );
         WidgetsBinding.instance.ensureVisualUpdate();
+      } else {
+        _pendingUpdate = null;
       }
     });
     final FontFamilySet families = applySystemDefaultFont(
