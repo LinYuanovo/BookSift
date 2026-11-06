@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booksift/core/update/update_controller.dart';
 import 'package:booksift/core/update/update_service.dart';
+import 'package:booksift/core/update/update_frequency.dart';
 
 import 'support.dart';
 
@@ -37,6 +38,164 @@ Future<UpdateCheckState> waitStatus(
 }
 
 void main() {
+  test('所有频率到期边界、时钟回退与损坏设置', () {
+    final DateTime now = DateTime.utc(2026, 11, 7, 10);
+    expect(UpdateCheckFrequency.parse(null), UpdateCheckFrequency.daily);
+    expect(UpdateCheckFrequency.parse('invalid'), UpdateCheckFrequency.daily);
+    expect(
+      UpdateCheckFrequency.disabled.isDue(now, null, atStartup: true),
+      isFalse,
+    );
+    expect(
+      UpdateCheckFrequency.startup.isDue(now, now, atStartup: true),
+      isTrue,
+    );
+    expect(
+      UpdateCheckFrequency.startup.isDue(now, null, atStartup: false),
+      isFalse,
+    );
+    for (final UpdateCheckFrequency frequency in <UpdateCheckFrequency>[
+      UpdateCheckFrequency.daily,
+      UpdateCheckFrequency.weekly,
+      UpdateCheckFrequency.monthly,
+    ]) {
+      expect(frequency.isDue(now, null, atStartup: true), isTrue);
+      expect(
+        frequency.isDue(now, now.add(const Duration(days: 1)), atStartup: true),
+        isTrue,
+      );
+      final DateTime boundary = now.subtract(frequency.interval!);
+      expect(frequency.isDue(now, boundary, atStartup: false), isTrue);
+      expect(
+        frequency.isDue(
+          now,
+          boundary.add(const Duration(seconds: 1)),
+          atStartup: true,
+        ),
+        isFalse,
+      );
+    }
+  });
+
+  test('关闭自动检查不请求；手动检查仍可用', () async {
+    final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore()
+      ..values[kUpdateCheckFrequencyKey] = 'disabled';
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse(
+        githubReleaseJson(withSha256Asset: false),
+      ),
+    });
+    final ProviderContainer container = ProviderContainer(
+      overrides: updateTestOverrides(adapter: adapter, store: store),
+    );
+    addTearDown(container.dispose);
+    final UpdateController controller = container.read(
+      updateControllerProvider.notifier,
+    );
+    await controller.checkAutomatically(atStartup: true);
+    expect(adapter.requests, isEmpty);
+    await controller.manualCheck();
+    expect(adapter.requests.length, 1);
+    expect(container.read(updateControllerProvider).automatic, isFalse);
+  });
+
+  test('成功时间跨容器持久化，到期才检查；每次启动每个会话只查一次', () async {
+    final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore();
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse(
+        githubReleaseJson(withSha256Asset: false),
+      ),
+    });
+    DateTime now = DateTime.utc(2026, 11, 7);
+    ProviderContainer mount() {
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          ...updateTestOverrides(adapter: adapter, store: store),
+          updateClockProvider.overrideWithValue(() => now),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    await mount()
+        .read(updateControllerProvider.notifier)
+        .checkAutomatically(atStartup: true);
+    expect(store.values[kUpdateLastCheckKey], now.toIso8601String());
+    await mount()
+        .read(updateControllerProvider.notifier)
+        .checkAutomatically(atStartup: true);
+    expect(adapter.requests.length, 1);
+    now = now.add(const Duration(days: 1));
+    await mount().read(updateControllerProvider.notifier).checkAutomatically();
+    expect(adapter.requests.length, 2);
+    store.values[kUpdateCheckFrequencyKey] = 'startup';
+    final UpdateController controller = mount().read(
+      updateControllerProvider.notifier,
+    );
+    await controller.checkAutomatically(atStartup: true);
+    await controller.checkAutomatically(atStartup: true);
+    await controller.checkAutomatically();
+    expect(adapter.requests.length, 3);
+    await mount()
+        .read(updateControllerProvider.notifier)
+        .checkAutomatically(atStartup: true);
+    expect(adapter.requests.length, 4);
+  });
+
+  test('网络失败不记录成功时间，短时间恢复前台不重复请求，重启可以重试', () async {
+    final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore();
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse.networkError(),
+    });
+    final ProviderContainer container = ProviderContainer(
+      overrides: updateTestOverrides(adapter: adapter, store: store),
+    );
+    addTearDown(container.dispose);
+    final UpdateController controller = container.read(
+      updateControllerProvider.notifier,
+    );
+    await controller.checkAutomatically(atStartup: true);
+    await controller.checkAutomatically();
+    expect(store.values[kUpdateLastCheckKey], isNull);
+    expect(adapter.requests.length, 1);
+    final ProviderContainer restarted = ProviderContainer(
+      overrides: updateTestOverrides(adapter: adapter, store: store),
+    );
+    addTearDown(restarted.dispose);
+    await restarted
+        .read(updateControllerProvider.notifier)
+        .checkAutomatically(atStartup: true);
+    expect(adapter.requests.length, 2);
+  });
+
+  test('并发自动与手动检查合并，结果只由手动调用展示', () async {
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse(
+        githubReleaseJson(withSha256Asset: false),
+        delay: const Duration(milliseconds: 30),
+      ),
+    });
+    final ProviderContainer container = ProviderContainer(
+      overrides: updateTestOverrides(adapter: adapter),
+    );
+    addTearDown(container.dispose);
+    final UpdateController controller = container.read(
+      updateControllerProvider.notifier,
+    );
+    final Future<void> automatic = controller.checkAutomatically(
+      atStartup: true,
+    );
+    while (adapter.requests.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    final Future<UpdateCheckResult> manual = controller.manualCheck();
+    await automatic;
+    expect((await manual).outcome, UpdateOutcome.updateAvailable);
+    expect(adapter.requests.length, 1);
+    expect(container.read(updateControllerProvider).automatic, isFalse);
+  });
+
   test('初始化 = idle，build() 无副作用（不自行发请求/起检查）', () {
     final ScriptedAdapter adapter = ScriptedAdapter(
       <String, ScriptedResponse>{},

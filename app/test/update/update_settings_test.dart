@@ -6,11 +6,48 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booksift/core/update/update_controller.dart';
+import 'package:booksift/core/update/update_frequency.dart';
 import 'package:booksift/data/db/app_database.dart';
 
 import 'support.dart';
 
 void main() {
+  test('检查频率保存、重新读取及默认值使用现有 settings 表', () async {
+    final AppDatabase database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final DriftUpdateSettingsStore store = DriftUpdateSettingsStore(database);
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        updateSettingsStoreProvider.overrideWithValue(store),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(
+      await container.read(updateCheckFrequencyProvider.future),
+      UpdateCheckFrequency.daily,
+    );
+    for (final UpdateCheckFrequency frequency in UpdateCheckFrequency.values) {
+      await container
+          .read(updateSettingsControllerProvider)
+          .setCheckFrequency(frequency);
+      expect(await store.read(kUpdateCheckFrequencyKey), frequency.name);
+      expect(
+        await container.read(updateCheckFrequencyProvider.future),
+        frequency,
+      );
+    }
+    final ProviderContainer restarted = ProviderContainer(
+      overrides: <Override>[
+        updateSettingsStoreProvider.overrideWithValue(store),
+      ],
+    );
+    addTearDown(restarted.dispose);
+    expect(
+      await restarted.read(updateCheckFrequencyProvider.future),
+      UpdateCheckFrequency.monthly,
+    );
+  });
+
   test('DriftUpdateSettingsStore：settings 键 update_fallback_url 往返', () async {
     final AppDatabase db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);

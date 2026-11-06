@@ -1,12 +1,3 @@
-/// 更新检查的 riverpod 装配 + 启动静默调度（M3 §10.1）。
-///
-/// 检查时机 = 启动后 5s 静默（[UpdateController.ensureStartupCheckScheduled]，
-/// 由 app.dart 首帧回调接线；Timer 在控制器内、可随 provider 释放取消、
-/// 测试经 [updateStartupDelayProvider] 注零）+ 关于页手动（[UpdateController.manualCheck]）。
-/// 双源失败一律落 `failed` 态静默不打扰；有新版本经 [updateAvailableProvider] 暴露。
-///
-/// 纯服务层（update_service.dart）不依赖 flutter；本文件负责 dio / package_info_plus /
-/// settings 表 KV（键 `update_fallback_url`，按任务约定放本文件，不进 core/constants.dart）。
 library;
 
 import 'dart:async';
@@ -17,10 +8,16 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../data/db/app_database.dart';
 import '../../data/repo/database_provider.dart';
+import 'update_frequency.dart';
 import 'update_service.dart';
 
 /// 备源 URL 的 settings 表键（任务约定：放本文件，不动 core/constants.dart）。
 const String kUpdateFallbackUrlKey = 'update_fallback_url';
+const String kUpdateCheckFrequencyKey = 'update_check_frequency';
+const String kUpdateLastCheckKey = 'update_last_successful_check';
+
+final Provider<DateTime Function()> updateClockProvider =
+    Provider<DateTime Function()>((Ref ref) => DateTime.now);
 
 /// GitHub 主源 `{owner}/{repo}`（§10.1：公开发布仓库，匿名访问）。
 /// 现状：`LinYuanovo/BookSift` 即本项目公开发布仓库，Releases 为正式分发源。
@@ -77,6 +74,14 @@ final Provider<UpdateSettingsStore> updateSettingsStoreProvider =
       (Ref ref) => DriftUpdateSettingsStore(ref.watch(appDatabaseProvider)),
     );
 
+final FutureProvider<UpdateCheckFrequency> updateCheckFrequencyProvider =
+    FutureProvider<UpdateCheckFrequency>((Ref ref) async {
+      final String? value = await ref
+          .watch(updateSettingsStoreProvider)
+          .read(kUpdateCheckFrequencyKey);
+      return UpdateCheckFrequency.parse(value);
+    });
+
 /// 备源 URL（'' = 出厂缺省未配置 → 单主源）。
 /// 读取失败（widget 测试的 appDatabaseProvider 哨兵 / 首启竞态）回落 ''，不阻断 UI
 /// ——与 collectSettingsProvider 同口径。
@@ -113,22 +118,33 @@ enum UpdateStatus { idle, checking, updateAvailable, upToDate, failed }
 
 /// 检查状态快照（设置页「关于」区三态文案 + 更新卡片消费）。
 final class UpdateCheckState {
-  const UpdateCheckState.idle() : status = UpdateStatus.idle, result = null;
+  const UpdateCheckState.idle()
+    : status = UpdateStatus.idle,
+      result = null,
+      automatic = false;
   const UpdateCheckState.checking()
     : status = UpdateStatus.checking,
-      result = null;
+      result = null,
+      automatic = false;
 
-  factory UpdateCheckState.done(UpdateCheckResult result) =>
-      UpdateCheckState._(switch (result.outcome) {
-        UpdateOutcome.updateAvailable => UpdateStatus.updateAvailable,
-        UpdateOutcome.upToDate => UpdateStatus.upToDate,
-        UpdateOutcome.failed => UpdateStatus.failed,
-      }, result);
+  factory UpdateCheckState.done(
+    UpdateCheckResult result, {
+    bool automatic = false,
+  }) => UpdateCheckState._(
+    switch (result.outcome) {
+      UpdateOutcome.updateAvailable => UpdateStatus.updateAvailable,
+      UpdateOutcome.upToDate => UpdateStatus.upToDate,
+      UpdateOutcome.failed => UpdateStatus.failed,
+    },
+    result,
+    automatic,
+  );
 
-  const UpdateCheckState._(this.status, this.result);
+  const UpdateCheckState._(this.status, this.result, this.automatic);
 
   final UpdateStatus status;
   final UpdateCheckResult? result;
+  final bool automatic;
 
   UpdateInfo? get info => result?.info;
 }
@@ -142,6 +158,11 @@ class UpdateController extends Notifier<UpdateCheckState> {
   Timer? _startupTimer;
   bool _startupScheduled = false;
   bool _disposed = false;
+  bool _checkedThisSession = false;
+  bool _manualRequested = false;
+  Future<UpdateCheckResult>? _activeCheck;
+  Future<void>? _automaticCheck;
+  DateTime? _lastAutomaticAttempt;
 
   @override
   UpdateCheckState build() {
@@ -160,23 +181,94 @@ class UpdateController extends Notifier<UpdateCheckState> {
     _startupScheduled = true;
     _startupTimer = Timer(ref.read(updateStartupDelayProvider), () {
       if (_disposed) return;
-      unawaited(silentCheck());
+      unawaited(checkAutomatically(atStartup: true));
     });
   }
 
-  /// 静默检查：不置 checking（不打扰）；失败只落 failed 态（关于页手动检查时有文案，
-  /// 启动路径无任何弹窗）。
-  Future<void> silentCheck() async {
-    final UpdateCheckResult result = await _run();
-    if (!_disposed) state = UpdateCheckState.done(result);
+  Future<void> checkAutomatically({bool atStartup = false}) {
+    if (_disposed) return Future<void>.value();
+    return _automaticCheck ??= _checkIfDue(atStartup: atStartup).whenComplete(
+      () {
+        _automaticCheck = null;
+      },
+    );
+  }
+
+  Future<void> _checkIfDue({required bool atStartup}) async {
+    try {
+      if (atStartup && _checkedThisSession) return;
+      final UpdateCheckFrequency frequency = await ref.read(
+        updateCheckFrequencyProvider.future,
+      );
+      if (_disposed || frequency == UpdateCheckFrequency.disabled) return;
+      final UpdateSettingsStore store = ref.read(updateSettingsStoreProvider);
+      final String? saved = await store.read(kUpdateLastCheckKey);
+      if (_disposed) return;
+      final DateTime now = ref.read(updateClockProvider)();
+      final DateTime? lastCheck = DateTime.tryParse(saved ?? '');
+      if (!frequency.isDue(now, lastCheck, atStartup: atStartup)) return;
+      final DateTime? lastAttempt = _lastAutomaticAttempt;
+      if (lastAttempt != null &&
+          !lastAttempt.isAfter(now) &&
+          now.difference(lastAttempt) < const Duration(minutes: 5))
+        return;
+      _lastAutomaticAttempt = now;
+      await _check(automatic: true);
+    } on Object {
+      return;
+    }
   }
 
   /// 手动检查（设置页「关于」区）：置 checking → 结果态；返回结果供 UI 分流
   /// （更新卡片 / SnackBar 三态文案）。
   Future<UpdateCheckResult> manualCheck() async {
     state = const UpdateCheckState.checking();
+    return _check(automatic: false);
+  }
+
+  Future<UpdateCheckResult> _check({required bool automatic}) {
+    if (!automatic) _manualRequested = true;
+    final Future<UpdateCheckResult>? active = _activeCheck;
+    if (active != null) return active;
+    _manualRequested = !automatic;
+    _checkedThisSession = true;
+    return _activeCheck = _performCheck(automatic: automatic).whenComplete(() {
+      _activeCheck = null;
+    });
+  }
+
+  Future<UpdateCheckResult> _performCheck({required bool automatic}) async {
     final UpdateCheckResult result = await _run();
-    if (!_disposed) state = UpdateCheckState.done(result);
+    if (_disposed) return result;
+    if (result.outcome != UpdateOutcome.failed) {
+      try {
+        await ref
+            .read(updateSettingsStoreProvider)
+            .write(
+              kUpdateLastCheckKey,
+              ref.read(updateClockProvider)().toUtc().toIso8601String(),
+            );
+      } on Object {
+        if (_disposed) return result;
+      }
+    }
+    if (_disposed) return result;
+    bool promptAutomatically = automatic && !_manualRequested;
+    if (promptAutomatically) {
+      try {
+        promptAutomatically =
+            await ref.read(updateCheckFrequencyProvider.future) !=
+            UpdateCheckFrequency.disabled;
+      } on Object {
+        promptAutomatically = false;
+      }
+    }
+    if (!_disposed) {
+      state = UpdateCheckState.done(
+        result,
+        automatic: promptAutomatically && !_manualRequested,
+      );
+    }
     return result;
   }
 
@@ -227,6 +319,13 @@ class UpdateSettingsController {
   const UpdateSettingsController(this._ref);
 
   final Ref _ref;
+
+  Future<void> setCheckFrequency(UpdateCheckFrequency frequency) async {
+    await _ref
+        .read(updateSettingsStoreProvider)
+        .write(kUpdateCheckFrequencyKey, frequency.name);
+    _ref.invalidate(updateCheckFrequencyProvider);
+  }
 
   /// url.trim()；空串 = 恢复出厂缺省（未配置）。
   Future<void> setFallbackUrl(String url) async {

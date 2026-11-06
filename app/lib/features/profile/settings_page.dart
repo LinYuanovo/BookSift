@@ -16,6 +16,7 @@ import '../../core/update/update_download_controller.dart';
 import '../../core/update/update_downloader.dart';
 import '../../core/update/update_platform.dart';
 import '../../core/update/update_notes.dart';
+import '../../core/update/update_frequency.dart';
 import '../../core/update/update_service.dart';
 import '../../theme/app_accent.dart';
 import '../../theme/app_colors.dart';
@@ -1120,6 +1121,43 @@ class _AboutSection extends ConsumerWidget {
   void _snack(BuildContext context, String message) =>
       showAppToast(context, message);
 
+  Future<void> _editCheckFrequency(
+    BuildContext context,
+    WidgetRef ref,
+    UpdateCheckFrequency current,
+  ) async {
+    final UpdateCheckFrequency? selected =
+        await showDialog<UpdateCheckFrequency>(
+          context: context,
+          animationStyle: dialogAnimationStyle(context),
+          builder: (BuildContext dialogContext) => SimpleDialog(
+            title: const Text('自动检查更新'),
+            children: <Widget>[
+              for (final UpdateCheckFrequency frequency
+                  in UpdateCheckFrequency.values)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.of(dialogContext).pop(frequency),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(child: Text(frequency.label)),
+                      if (frequency == current)
+                        const Icon(Icons.check, size: 20),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+    if (selected == null || !context.mounted) return;
+    try {
+      await ref
+          .read(updateSettingsControllerProvider)
+          .setCheckFrequency(selected);
+    } on Object {
+      if (context.mounted) showAppToast(context, '保存失败，请重试');
+    }
+  }
+
   /// 备源 URL 编辑：留空 = 恢复出厂缺省（未配置，仅主源）；非空须为绝对 http(s)。
   Future<void> _editFallbackUrl(
     BuildContext context,
@@ -1195,6 +1233,9 @@ class _AboutSection extends ConsumerWidget {
     final UpdateCheckState check = ref.watch(updateControllerProvider);
     final LocalVersion? local = ref.watch(localVersionProvider).value;
     final String fallbackUrl = ref.watch(updateFallbackUrlProvider).value ?? '';
+    final AsyncValue<UpdateCheckFrequency> frequency = ref.watch(
+      updateCheckFrequencyProvider,
+    );
 
     final String versionText = local == null
         ? '获取版本中…'
@@ -1253,6 +1294,24 @@ class _AboutSection extends ConsumerWidget {
                   ),
             enabled: !checking,
             onTap: () => _manualCheck(context, ref),
+          ),
+          ListTile(
+            leading: AppIcon('refresh', color: colors.textMuted),
+            title: Text(
+              '自动检查更新',
+              style: t.bodyStrong.copyWith(color: colors.text),
+            ),
+            subtitle: Text(
+              frequency.hasError
+                  ? '读取失败，请重试'
+                  : frequency.value?.label ?? '读取中…',
+              style: t.caption.copyWith(color: colors.textMuted),
+            ),
+            onTap: () => _editCheckFrequency(
+              context,
+              ref,
+              frequency.value ?? UpdateCheckFrequency.daily,
+            ),
           ),
           ListTile(
             leading: AppIcon('external', color: colors.textMuted),

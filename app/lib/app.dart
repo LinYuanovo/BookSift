@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,8 @@ import 'core/fonts/font_service.dart';
 import 'core/fonts/font_tokens.dart';
 import 'core/fonts/system_font.dart';
 import 'core/update/update_controller.dart';
+import 'core/update/update_service.dart';
+import 'features/profile/settings_page.dart' show showUpdateDialog;
 import 'core/widgets/window_title_bar.dart';
 import 'core/window/window_frame.dart';
 import 'data/seed_import_providers.dart';
@@ -35,8 +39,6 @@ import 'theme/book_theme.dart';
 /// 需求 6：本地化为纯中文（zh-CN）→ 长按选词的系统菜单（剪切/复制/粘贴/全选）
 /// 走 GlobalMaterialLocalizations 中文文案。
 ///
-/// M3 §10.1：首帧后调度一次启动静默更新检查（5s Timer 在 UpdateController 内，
-/// 不阻塞启动；双源失败静默，有新版本经 updateAvailableProvider 暴露）。
 class BookSiftApp extends ConsumerStatefulWidget {
   const BookSiftApp({super.key});
 
@@ -44,7 +46,27 @@ class BookSiftApp extends ConsumerStatefulWidget {
   ConsumerState<BookSiftApp> createState() => _BookSiftAppState();
 }
 
-class _BookSiftAppState extends ConsumerState<BookSiftApp> with WidgetsBindingObserver {
+class _BookSiftAppState extends ConsumerState<BookSiftApp>
+    with WidgetsBindingObserver {
+  UpdateCheckResult? _pendingUpdate;
+
+  void _showPendingUpdate() {
+    if (!mounted || _pendingUpdate == null) return;
+    final AppLifecycleState? lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    final BuildContext? navigatorContext = ref
+        .read(appRouterProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
+    if (navigatorContext == null) return;
+    final UpdateCheckResult result = _pendingUpdate!;
+    _pendingUpdate = null;
+    unawaited(
+      showUpdateDialog(navigatorContext, result.info!, forced: result.forced),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,7 +74,9 @@ class _BookSiftAppState extends ConsumerState<BookSiftApp> with WidgetsBindingOb
     // 静默检查接线：首帧后幂等调度（ensureStartupCheckScheduled 内部 5s Timer）。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(updateControllerProvider.notifier).ensureStartupCheckScheduled();
+        ref
+            .read(updateControllerProvider.notifier)
+            .ensureStartupCheckScheduled();
         // P0-1 首启种子导入（§9.2）：幂等；闸门关闭（已导入）时近似 no-op，
         // FTS 未就绪则后台续跑重建。
         ref.read(seedBootstrapProvider.notifier).ensureStarted();
@@ -73,6 +97,12 @@ class _BookSiftAppState extends ConsumerState<BookSiftApp> with WidgetsBindingOb
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _showPendingUpdate();
+      unawaited(
+        ref.read(updateControllerProvider.notifier).checkAutomatically(),
+      );
+    }
     if (state != AppLifecycleState.resumed) {
       try {
         ref.read(readingSessionProvider).flush();
@@ -82,12 +112,31 @@ class _BookSiftAppState extends ConsumerState<BookSiftApp> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    final FontFamilySet families = applySystemDefaultFont(ref.watch(fontServiceProvider).families);
-    final AppAccentTheme accent = ref.watch(accentThemeProvider).value ?? AppAccentTheme.defaults;
+    ref.listen<UpdateCheckState>(updateControllerProvider, (
+      _,
+      UpdateCheckState next,
+    ) {
+      if (next.automatic && next.status == UpdateStatus.updateAvailable) {
+        _pendingUpdate = next.result;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _showPendingUpdate(),
+        );
+        WidgetsBinding.instance.ensureVisualUpdate();
+      }
+    });
+    final FontFamilySet families = applySystemDefaultFont(
+      ref.watch(fontServiceProvider).families,
+    );
+    final AppAccentTheme accent =
+        ref.watch(accentThemeProvider).value ?? AppAccentTheme.defaults;
     final AppearanceSettings appearance =
-        ref.watch(appearanceSettingsProvider).value ?? const AppearanceSettings();
-    final bool systemReduceMotion =
-        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+        ref.watch(appearanceSettingsProvider).value ??
+        const AppearanceSettings();
+    final bool systemReduceMotion = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
     final AppMotionTheme motion = appearance.reduceMotion || systemReduceMotion
         ? AppMotionTheme.reducedTokens
         : AppMotionTheme.standardTokens;
@@ -98,8 +147,18 @@ class _BookSiftAppState extends ConsumerState<BookSiftApp> with WidgetsBindingOb
       locale: const Locale('zh', 'CN'),
       supportedLocales: const <Locale>[Locale('zh', 'CN')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: BookTheme.of(Brightness.light, families, accent, appearance.reduceMotion),
-      darkTheme: BookTheme.of(Brightness.dark, families, accent, appearance.reduceMotion),
+      theme: BookTheme.of(
+        Brightness.light,
+        families,
+        accent,
+        appearance.reduceMotion,
+      ),
+      darkTheme: BookTheme.of(
+        Brightness.dark,
+        families,
+        accent,
+        appearance.reduceMotion,
+      ),
       themeMode: appearance.themeMode,
       themeAnimationDuration: motion.transition.duration,
       themeAnimationCurve: motion.transition.curve,

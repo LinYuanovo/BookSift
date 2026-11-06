@@ -28,6 +28,8 @@ import 'package:booksift/core/update/update_platform.dart';
 import 'package:booksift/core/update/update_service.dart';
 import 'package:booksift/features/profile/settings_page.dart';
 import 'package:booksift/theme/book_theme.dart';
+import 'package:booksift/app.dart';
+import 'package:booksift/core/update/update_frequency.dart';
 
 import '../support/demo_data.dart';
 import '../support/fake_book_repository.dart';
@@ -218,6 +220,69 @@ final class FakeUpdatePlatform implements UpdatePlatformPort {
 }
 
 void main() {
+  testWidgets('自动检查有更新弹窗，重建不叠加，稍后关闭不立即重弹', (WidgetTester tester) async {
+    useSurface(tester);
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse(
+        githubReleaseJson(withSha256Asset: false),
+      ),
+    });
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        ...testOverrides(FakeBookRepository()),
+        ...updateTestOverrides(adapter: adapter),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const BookSiftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(UpdateDialog), findsOneWidget);
+    expect(adapter.requests.length, 1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.byType(UpdateDialog), findsOneWidget);
+    await tester.tap(find.text('稍后'));
+    await tester.pumpAndSettle();
+    await container
+        .read(updateControllerProvider.notifier)
+        .checkAutomatically();
+    await tester.pumpAndSettle();
+    expect(find.byType(UpdateDialog), findsNothing);
+    expect(adapter.requests.length, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('频率五个选项可保存并在重新打开设置后回显', (WidgetTester tester) async {
+    final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore();
+    final ScriptedAdapter adapter = ScriptedAdapter(
+      <String, ScriptedResponse>{},
+    );
+    await pumpSettings(tester, adapter: adapter, store: store);
+    expect(find.text('每天'), findsOneWidget);
+    for (final UpdateCheckFrequency frequency in UpdateCheckFrequency.values) {
+      await tester.tap(find.text('自动检查更新'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SimpleDialog),
+          matching: find.text(frequency.label),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(store.values[kUpdateCheckFrequencyKey], frequency.name);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpSettings(tester, adapter: adapter, store: store);
+    expect(find.text('每月'), findsOneWidget);
+    expect(adapter.requests, isEmpty);
+  });
+
   testWidgets('关于区渲染：版本号 + idle 文案 + 备源缺省；渲染本身零请求', (
     WidgetTester tester,
   ) async {
