@@ -15,6 +15,7 @@ import '../../core/update/update_controller.dart';
 import '../../core/update/update_download_controller.dart';
 import '../../core/update/update_downloader.dart';
 import '../../core/update/update_platform.dart';
+import '../../core/update/update_notes.dart';
 import '../../core/update/update_service.dart';
 import '../../theme/app_accent.dart';
 import '../../theme/app_colors.dart';
@@ -124,7 +125,10 @@ class SettingsPage extends ConsumerWidget {
           // ── 数据与存储（FTS 索引档位 / 删除 / 重建）──
           Padding(
             padding: EdgeInsets.only(top: space.space8, bottom: space.space3),
-            child: Text('数据与存储', style: t.label.copyWith(color: colors.textMuted)),
+            child: Text(
+              '数据与存储',
+              style: t.label.copyWith(color: colors.textMuted),
+            ),
           ),
           const _FtsIndexSection(),
           const StorageSection(),
@@ -365,7 +369,9 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
 
   Future<void> _load() async {
     try {
-      final FtsIndexService service = await ref.read(ftsIndexServiceProvider.future);
+      final FtsIndexService service = await ref.read(
+        ftsIndexServiceProvider.future,
+      );
       final FtsCapability cap = await service.detect();
       final FtsMode? desired = await ref
           .read(seedBootstrapProvider.notifier)
@@ -402,7 +408,10 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
         return;
       }
       if (result.message.contains('失败') || result.cancelled) {
-        showAppToast(context, result.message.isEmpty ? '索引操作失败' : result.message);
+        showAppToast(
+          context,
+          result.message.isEmpty ? '索引操作失败' : result.message,
+        );
       } else {
         setState(() => _mode = target);
         final String? warning = result.warning;
@@ -471,7 +480,9 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     // 删除后（off）也允许重建：默认按「完整」重建，随后可再切基础。
-    final FtsMode mode = _mode == null || _mode == FtsMode.off ? FtsMode.full : _mode!;
+    final FtsMode mode = _mode == null || _mode == FtsMode.off
+        ? FtsMode.full
+        : _mode!;
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -510,7 +521,8 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
     final AppTypography t = AppTypography.of(context);
     final AppSpacing s = AppSpacing.of(context);
     final SeedImportState seed = ref.watch(seedBootstrapProvider);
-    final bool importing = seed.isImporting || seed.phase == SeedImportPhase.awaitingChoice;
+    final bool importing =
+        seed.isImporting || seed.phase == SeedImportPhase.awaitingChoice;
     final bool collectRunning = ref.watch(collectRunStateProvider).isRunning;
     final bool enabled = _ready && !_busy && !importing && !collectRunning;
     final FtsMode mode = _mode ?? FtsMode.full;
@@ -531,10 +543,7 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
           children: <Widget>[
             ListTile(
               leading: AppIcon('db', color: c.textMuted),
-              title: Text(
-                '全文索引',
-                style: t.bodyStrong.copyWith(color: c.text),
-              ),
+              title: Text('全文索引', style: t.bodyStrong.copyWith(color: c.text)),
               subtitle: Text(
                 blocking,
                 style: t.caption.copyWith(color: c.textMuted),
@@ -553,7 +562,9 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
                         for (final FtsMode m in FtsMode.values) (m, m.label),
                       ],
                       selected: mode,
-                      onChanged: enabled ? (FtsMode v) => _apply(v) : (FtsMode _) {},
+                      onChanged: enabled
+                          ? (FtsMode v) => _apply(v)
+                          : (FtsMode _) {},
                     ),
             ),
             Padding(
@@ -597,12 +608,16 @@ class _FtsIndexSectionState extends ConsumerState<_FtsIndexSection> {
             ListTile(
               leading: AppIcon(
                 'close',
-                color: enabled && mode != FtsMode.off ? c.danger : c.borderStrong,
+                color: enabled && mode != FtsMode.off
+                    ? c.danger
+                    : c.borderStrong,
               ),
               title: Text(
                 '删除索引',
                 style: t.bodyStrong.copyWith(
-                  color: enabled && mode != FtsMode.off ? c.danger : c.textMuted,
+                  color: enabled && mode != FtsMode.off
+                      ? c.danger
+                      : c.textMuted,
                 ),
               ),
               subtitle: Text(
@@ -1000,127 +1015,110 @@ class _AccentSwatchState extends State<_AccentSwatch> {
 /// 主源不可达/403/限流自动切源；双源失败静默「检查失败」）+ 备源 URL 编辑
 /// （settings 键 `update_fallback_url`）+ 关于与合规入口（Phase 5，路由 `/about`）。
 /// 更新卡片保留「前往下载」复制链接，同时提供应用内断点下载与平台动作。
+/// 手动检查（§10.1 检查时机之二）：三态分流 —— 有新版弹更新卡片；
+/// 已最新 / 失败走 SnackBar（失败不打扰原则只约束静默路径，手动检查必须给反馈）。
+Future<void> _manualCheck(BuildContext context, WidgetRef ref) async {
+  final UpdateCheckResult result = await ref
+      .read(updateControllerProvider.notifier)
+      .manualCheck();
+  if (!context.mounted) return;
+  switch (result.outcome) {
+    case UpdateOutcome.updateAvailable:
+      final UpdateInfo? info = result.info;
+      if (info != null) {
+        await showUpdateDialog(context, info, forced: result.forced);
+      }
+    case UpdateOutcome.upToDate:
+      showAppToast(context, '当前已是最新版本');
+    case UpdateOutcome.failed:
+      showAppToast(context, '检查失败，请稍后再试');
+  }
+}
+
+const String updateDownloadPageUrl = 'https://pan.quark.cn/s/7f6b60c32246';
+final Expando<Future<void>> _updateDialogs = Expando<Future<void>>();
+
+Future<void> showUpdateDialog(
+  BuildContext pageContext,
+  UpdateInfo info, {
+  required bool forced,
+}) {
+  final NavigatorState navigator = Navigator.of(
+    pageContext,
+    rootNavigator: true,
+  );
+  final Future<void>? active = _updateDialogs[navigator];
+  if (active != null) return active;
+  final Future<void> dialog = showDialog<void>(
+    context: pageContext,
+    barrierDismissible: !forced,
+    animationStyle: dialogAnimationStyle(pageContext),
+    builder: (BuildContext dialogContext) {
+      return PopScope<void>(
+        canPop: !forced,
+        child: UpdateDialog(
+          info: info,
+          forced: forced,
+          onDownload: (WidgetRef ref) =>
+              _downloadUpdate(dialogContext, ref, info),
+        ),
+      );
+    },
+  );
+  final Future<void> completion = dialog.whenComplete(() {
+    _updateDialogs[navigator] = null;
+  });
+  _updateDialogs[navigator] = completion;
+  return completion;
+}
+
+Future<void> _downloadUpdate(
+  BuildContext dialogContext,
+  WidgetRef ref,
+  UpdateInfo info,
+) async {
+  final TargetPlatform target = defaultTargetPlatform;
+  final UpdateDownloadController controller = ref.read(
+    updateDownloadControllerProvider.notifier,
+  );
+  final UpdateDownloadState current = ref.read(
+    updateDownloadControllerProvider,
+  );
+  final String key = updateDownloadResourceKey(info, target);
+  if (current.resourceKey != key) {
+    await controller.download(info, target: target);
+  } else if (current.status == UpdateDownloadStatus.downloading) {
+    controller.cancel();
+    return;
+  } else if (current.status != UpdateDownloadStatus.ready) {
+    await controller.download(info, target: target);
+  }
+  if (!dialogContext.mounted) return;
+  final UpdateDownloadState state = ref.read(updateDownloadControllerProvider);
+  if (state.status != UpdateDownloadStatus.ready || state.result == null) {
+    return;
+  }
+  try {
+    final bool opened = await ref
+        .read(updatePlatformProvider)
+        .installDownloadedFile(state.result!.file.path, target);
+    if (!opened && dialogContext.mounted) {
+      showAppToast(dialogContext, '更新包已下载，请手动打开文件');
+    }
+  } on UpdatePlatformException catch (error) {
+    if (dialogContext.mounted) showAppToast(dialogContext, error.message);
+  } on Object {
+    if (dialogContext.mounted) {
+      showAppToast(dialogContext, '更新包已下载，但无法自动打开');
+    }
+  }
+}
+
 class _AboutSection extends ConsumerWidget {
   const _AboutSection();
 
-  void _snack(BuildContext context, String message) {
-    showAppToast(context, message);
-  }
-
-  /// 手动检查（§10.1 检查时机之二）：三态分流 —— 有新版弹更新卡片；
-  /// 已最新 / 失败走 SnackBar（失败不打扰原则只约束静默路径，手动检查必须给反馈）。
-  Future<void> _manualCheck(BuildContext context, WidgetRef ref) async {
-    final UpdateCheckResult result = await ref
-        .read(updateControllerProvider.notifier)
-        .manualCheck();
-    if (!context.mounted) return;
-    switch (result.outcome) {
-      case UpdateOutcome.updateAvailable:
-        final UpdateInfo? info = result.info;
-        if (info != null) {
-          await _showUpdateCard(context, info, forced: result.forced);
-        }
-      case UpdateOutcome.upToDate:
-        _snack(context, '当前已是最新版本');
-      case UpdateOutcome.failed:
-        _snack(context, '检查失败，请稍后再试');
-    }
-  }
-
-  /// 更新卡片（版本号 + 更新日志 + 按钮；强更 = min_force 高于本地 → 禁点遮罩、无「稍后」）。
-  Future<void> _showUpdateCard(
-    BuildContext pageContext,
-    UpdateInfo info, {
-    required bool forced,
-  }) {
-    return showDialog<void>(
-      context: pageContext,
-      barrierDismissible: !forced,
-      animationStyle: dialogAnimationStyle(pageContext),
-      builder: (BuildContext dialogContext) {
-        return PopScope<void>(
-          canPop: !forced,
-          child: UpdateDialog(
-            info: info,
-            forced: forced,
-            onCopy: (bool close) {
-              if (close && dialogContext.mounted) {
-                Navigator.of(dialogContext).pop();
-              }
-              _copyDownloadLink(pageContext, info);
-            },
-            onDownload: (WidgetRef ref) =>
-                _downloadUpdate(dialogContext, ref, info),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _downloadUpdate(
-    BuildContext dialogContext,
-    WidgetRef ref,
-    UpdateInfo info,
-  ) async {
-    final TargetPlatform target = defaultTargetPlatform;
-    final UpdateDownloadController controller = ref.read(
-      updateDownloadControllerProvider.notifier,
-    );
-    final UpdateDownloadState current = ref.read(
-      updateDownloadControllerProvider,
-    );
-    final String key = updateDownloadResourceKey(info, target);
-    if (current.resourceKey != key) {
-      await controller.download(info, target: target);
-    } else if (current.status == UpdateDownloadStatus.downloading) {
-      controller.cancel();
-      return;
-    } else if (current.status != UpdateDownloadStatus.ready) {
-      await controller.download(info, target: target);
-    }
-    if (!dialogContext.mounted) return;
-    final UpdateDownloadState state = ref.read(
-      updateDownloadControllerProvider,
-    );
-    if (state.status != UpdateDownloadStatus.ready || state.result == null) {
-      return;
-    }
-    try {
-      final bool opened = await ref
-          .read(updatePlatformProvider)
-          .installDownloadedFile(state.result!.file.path, target);
-      if (!opened && dialogContext.mounted) {
-        _snack(dialogContext, '更新包已下载，请手动打开文件');
-      }
-    } on UpdatePlatformException catch (error) {
-      if (dialogContext.mounted) _snack(dialogContext, error.message);
-    } on Object {
-      if (dialogContext.mounted) {
-        _snack(dialogContext, '更新包已下载，但无法自动打开');
-      }
-    }
-  }
-
-  /// [前往下载] = 按当前平台复制下载链接；缺少本平台链接时如实提示。
-  /// 平台判定用 defaultTargetPlatform 而非 Theme.platform —— 后者被静态
-  /// BookTheme.light 缓存，测试注入 debugDefaultTargetPlatformOverride 不生效。
-  void _copyDownloadLink(BuildContext context, UpdateInfo info) {
-    if (!context.mounted) return;
-    final String? url = switch (defaultTargetPlatform) {
-      TargetPlatform.android => info.apkUrl,
-      TargetPlatform.iOS => info.iosUrl,
-      TargetPlatform.windows => info.windowsUrl,
-      TargetPlatform.macOS => info.macosUrl,
-      TargetPlatform.linux => info.linuxUrl,
-      TargetPlatform.fuchsia => null,
-    };
-    if (url == null || url.isEmpty) {
-      _snack(context, '该版本未提供下载链接');
-      return;
-    }
-    Clipboard.setData(ClipboardData(text: url));
-    _snack(context, '下载链接已复制');
-  }
+  void _snack(BuildContext context, String message) =>
+      showAppToast(context, message);
 
   /// 备源 URL 编辑：留空 = 恢复出厂缺省（未配置，仅主源）；非空须为绝对 http(s)。
   Future<void> _editFallbackUrl(
@@ -1312,19 +1310,56 @@ class _AboutSection extends ConsumerWidget {
   }
 }
 
-final class UpdateDialog extends ConsumerWidget {
+final class UpdateDialog extends ConsumerStatefulWidget {
   const UpdateDialog({
     super.key,
     required this.info,
     required this.forced,
-    required this.onCopy,
     required this.onDownload,
   });
 
   final UpdateInfo info;
   final bool forced;
-  final void Function(bool close) onCopy;
   final Future<void> Function(WidgetRef ref) onDownload;
+
+  @override
+  ConsumerState<UpdateDialog> createState() => _UpdateDialogState();
+}
+
+class _UpdateDialogState extends ConsumerState<UpdateDialog> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToDownload() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    });
+  }
+
+  Future<void> _openDownloadPage() async {
+    try {
+      if (await ref
+          .read(updatePlatformProvider)
+          .openExternalUrl(updateDownloadPageUrl)) {
+        return;
+      }
+    } on Object {
+      if (!mounted) return;
+    }
+    if (!mounted) return;
+    try {
+      await Clipboard.setData(const ClipboardData(text: updateDownloadPageUrl));
+      if (mounted) showAppToast(context, '无法打开浏览器，下载链接已复制');
+    } on Object {
+      if (mounted) showAppToast(context, '无法打开下载页面，请稍后重试');
+    }
+  }
 
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
@@ -1474,7 +1509,10 @@ final class UpdateDialog extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final UpdateInfo info = widget.info;
+    final bool forced = widget.forced;
+    final String notes = updateNotesText(info.notes);
     final AppColors colors = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     final AppSpacing space = AppSpacing.of(context);
@@ -1505,6 +1543,7 @@ final class UpdateDialog extends ConsumerWidget {
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 440),
         child: SingleChildScrollView(
+          controller: _scrollController,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1526,11 +1565,11 @@ final class UpdateDialog extends ConsumerWidget {
                     style: t.caption.copyWith(color: colors.danger),
                   ),
                 ),
-              if (info.notes.isNotEmpty)
+              if (notes.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: space.space3),
                   child: Text(
-                    info.notes,
+                    notes,
                     style: t.body.copyWith(color: colors.text),
                   ),
                 ),
@@ -1562,14 +1601,19 @@ final class UpdateDialog extends ConsumerWidget {
             child: const Text('稍后'),
           ),
         TextButton.icon(
-          onPressed: () => onCopy(!forced),
+          onPressed: _openDownloadPage,
           icon: AppIcon('external', size: 16, color: colors.textSecondary),
           label: const Text('前往下载'),
         ),
         Tooltip(
           message: actionTooltip,
           child: FilledButton.icon(
-            onPressed: asset == null ? null : () => onDownload(ref),
+            onPressed: asset == null
+                ? null
+                : () {
+                    _scrollToDownload();
+                    widget.onDownload(ref);
+                  },
             icon: AppIcon(
               state.status == UpdateDownloadStatus.downloading
                   ? 'close'

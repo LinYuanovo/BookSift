@@ -183,6 +183,10 @@ final class FakeUpdateDownloader implements UpdateDownloader {
 }
 
 final class FakeUpdatePlatform implements UpdatePlatformPort {
+  FakeUpdatePlatform({this.canOpenUrl = true});
+
+  final bool canOpenUrl;
+  final List<String> openedUrls = <String>[];
   final List<(String, TargetPlatform)> openedFiles =
       <(String, TargetPlatform)>[];
 
@@ -207,7 +211,10 @@ final class FakeUpdatePlatform implements UpdatePlatformPort {
   }
 
   @override
-  Future<bool> openExternalUrl(String url) async => true;
+  Future<bool> openExternalUrl(String url) async {
+    openedUrls.add(url);
+    return canOpenUrl;
+  }
 }
 
 void main() {
@@ -239,10 +246,8 @@ void main() {
     expect(find.text('版本未知'), findsOneWidget);
   });
 
-  testWidgets('手动检查：检查中 → 更新卡片 → 前往下载复制 apk 链接 + SnackBar', (
-    WidgetTester tester,
-  ) async {
-    final List<MethodCall> clipboard = mockClipboard(tester);
+  testWidgets('手动检查：检查中 → 更新卡片 → 前往下载打开夸克链接', (WidgetTester tester) async {
+    final FakeUpdatePlatform platform = FakeUpdatePlatform();
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
       // 50ms 假时钟延迟定格「检查中」帧（响应本身仍是内存脚本，零网络）。
       kControllerGithubUrl: ScriptedResponse(
@@ -250,7 +255,7 @@ void main() {
         delay: const Duration(milliseconds: 50),
       ),
     });
-    await pumpSettings(tester, adapter: adapter);
+    await pumpSettings(tester, adapter: adapter, platform: platform);
 
     await tester.tap(find.text('检查更新'));
     await tester.pump();
@@ -270,12 +275,8 @@ void main() {
 
     await tester.tap(find.text('前往下载'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing); // 卡片已关
-    expect(clipboardTexts(clipboard), <String>[
-      kTestApkUrl,
-    ]); // Android 平台缺省 → apk_url
-    expect(find.text('下载链接已复制'), findsOneWidget);
-    await dismissSnackBars(tester);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(platform.openedUrls, <String>[updateDownloadPageUrl]);
   });
 
   testWidgets('下载更新：显示进度并在校验完成后打开当前平台文件', (WidgetTester tester) async {
@@ -328,7 +329,6 @@ void main() {
                 child: UpdateDialog(
                   info: info,
                   forced: false,
-                  onCopy: (_) {},
                   onDownload: (WidgetRef ref) async {
                     await ref
                         .read(updateDownloadControllerProvider.notifier)
@@ -525,14 +525,19 @@ void main() {
   testWidgets('min_force 强更：卡片无「稍后」并标注强制更新（GitHub 源无 min_force，走备源呈现）', (
     WidgetTester tester,
   ) async {
-    final List<MethodCall> clipboard = mockClipboard(tester);
+    final FakeUpdatePlatform platform = FakeUpdatePlatform();
     final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore()
       ..values[kUpdateFallbackUrlKey] = kTestFallbackUrl;
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
       kControllerGithubUrl: ScriptedResponse.networkError(),
       kTestFallbackUrl: ScriptedResponse(versionJson(minForce: '1.0.5')),
     });
-    await pumpSettings(tester, adapter: adapter, store: store);
+    await pumpSettings(
+      tester,
+      adapter: adapter,
+      store: store,
+      platform: platform,
+    );
 
     await tester.tap(find.text('检查更新'));
     await tester.pumpAndSettle();
@@ -541,31 +546,31 @@ void main() {
     expect(find.text('稍后'), findsNothing); // 强更无「稍后」
     await tester.tap(find.text('前往下载'));
     await tester.pumpAndSettle();
-    expect(clipboardTexts(clipboard), <String>[
-      'https://cdn.example.com/BookSift-android-v1.2.0.apk',
-    ]);
-    await dismissSnackBars(tester);
+    expect(platform.openedUrls, <String>[updateDownloadPageUrl]);
+    expect(find.text('发现新版本'), findsOneWidget);
   });
 
-  testWidgets('五个平台只复制各自的更新链接', (WidgetTester tester) async {
-    final List<MethodCall> clipboard = mockClipboard(tester);
+  testWidgets('五个平台的前往下载都使用夸克地址', (WidgetTester tester) async {
+    final FakeUpdatePlatform platformPort = FakeUpdatePlatform();
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
       kControllerGithubUrl: const ScriptedResponse('{}', status: 403),
       kTestFallbackUrl: ScriptedResponse(versionJsonWithPlatformUrls()),
     });
     final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore()
       ..values[kUpdateFallbackUrlKey] = kTestFallbackUrl;
-    await pumpSettings(tester, adapter: adapter, store: store);
+    await pumpSettings(
+      tester,
+      adapter: adapter,
+      store: store,
+      platform: platformPort,
+    );
 
     const List<(TargetPlatform, String)> routes = <(TargetPlatform, String)>[
       (
         TargetPlatform.android,
         'https://cdn.example.com/BookSift-android-v1.2.0.apk',
       ),
-      (
-        TargetPlatform.iOS,
-        'https://cdn.example.com/BookSift-ios-v1.2.0.ipa',
-      ),
+      (TargetPlatform.iOS, 'https://cdn.example.com/BookSift-ios-v1.2.0.ipa'),
       (
         TargetPlatform.windows,
         'https://cdn.example.com/BookSift-windows-x64-v1.2.0.zip',
@@ -580,33 +585,39 @@ void main() {
       ),
     ];
     try {
-      for (final (TargetPlatform platform, String expectedUrl) in routes) {
+      for (final (TargetPlatform platform, _) in routes) {
         debugDefaultTargetPlatformOverride = platform;
         await tester.tap(find.text('检查更新'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('前往下载'));
         await tester.pumpAndSettle();
         expect(
-          clipboardTexts(clipboard).last,
-          expectedUrl,
-          reason: '$platform 必须选择自己的下载链接',
+          platformPort.openedUrls.last,
+          updateDownloadPageUrl,
+          reason: '$platform 使用统一下载入口',
         );
-        await dismissSnackBars(tester);
+        await tester.tap(find.text('稍后'));
+        await tester.pumpAndSettle();
       }
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
   });
 
-  testWidgets('五个平台缺少本端链接时不复制其他平台链接', (WidgetTester tester) async {
-    final List<MethodCall> clipboard = mockClipboard(tester);
+  testWidgets('缺少平台包仍可前往夸克但不能下载其他平台包', (WidgetTester tester) async {
+    final FakeUpdatePlatform platformPort = FakeUpdatePlatform();
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
       kControllerGithubUrl: const ScriptedResponse('{}', status: 403),
       kTestFallbackUrl: ScriptedResponse(versionJson()),
     });
     final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore()
       ..values[kUpdateFallbackUrlKey] = kTestFallbackUrl;
-    await pumpSettings(tester, adapter: adapter, store: store);
+    await pumpSettings(
+      tester,
+      adapter: adapter,
+      store: store,
+      platform: platformPort,
+    );
 
     const List<(TargetPlatform, String)> missingRoutes =
         <(TargetPlatform, String)>[
@@ -624,19 +635,82 @@ void main() {
         debugDefaultTargetPlatformOverride = platform;
         await tester.tap(find.text('检查更新'));
         await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<FilledButton>(find.widgetWithText(FilledButton, '下载更新'))
+              .onPressed,
+          isNull,
+        );
         await tester.tap(find.text('前往下载'));
         await tester.pumpAndSettle();
         expect(
-          clipboardTexts(clipboard),
-          isEmpty,
-          reason: '$platform 缺少 $field 时不得复制其他平台链接',
+          platformPort.openedUrls.last,
+          updateDownloadPageUrl,
+          reason: '$platform 缺少 $field 时仍可打开下载页',
         );
-        expect(find.text('该版本未提供下载链接'), findsOneWidget);
-        await dismissSnackBars(tester);
+        await tester.tap(find.text('稍后'));
+        await tester.pumpAndSettle();
       }
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
+  });
+
+  testWidgets('浏览器不可用时复制夸克地址并提示', (WidgetTester tester) async {
+    final List<MethodCall> clipboard = mockClipboard(tester);
+    await pumpSettings(
+      tester,
+      adapter: ScriptedAdapter(<String, ScriptedResponse>{
+        kControllerGithubUrl: ScriptedResponse(
+          githubReleaseJson(withSha256Asset: false),
+        ),
+      }),
+      platform: FakeUpdatePlatform(canOpenUrl: false),
+    );
+    await tester.tap(find.text('检查更新'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('前往下载'));
+    await tester.pumpAndSettle();
+    expect(clipboardTexts(clipboard), <String>[updateDownloadPageUrl]);
+    expect(find.text('无法打开浏览器，下载链接已复制'), findsOneWidget);
+    await dismissSnackBars(tester);
+  });
+
+  testWidgets('长更新说明开始下载后自动滚动到进度', (WidgetTester tester) async {
+    final String notes = List<String>.generate(
+      40,
+      (int index) => '- 改进第 $index 项功能',
+    ).join('\n');
+    await pumpSettings(
+      tester,
+      adapter: ScriptedAdapter(<String, ScriptedResponse>{
+        kControllerGithubUrl: ScriptedResponse(
+          githubReleaseJson(
+            withSha256Asset: false,
+            body: '## 下载\n平台提示\n## 更新内容\n$notes',
+          ),
+        ),
+      }),
+      downloader: FakeUpdateDownloader(waitForCancel: true),
+      platform: FakeUpdatePlatform(),
+    );
+    await tester.tap(find.text('检查更新'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('平台提示'), findsNothing);
+    final Finder scroll = find.descendant(
+      of: find.byType(UpdateDialog),
+      matching: find.byType(SingleChildScrollView),
+    );
+    final ScrollController controller = tester
+        .widget<SingleChildScrollView>(scroll)
+        .controller!;
+    expect(controller.offset, 0);
+    await tester.tap(find.text('下载更新'));
+    await tester.pumpAndSettle();
+    expect(controller.offset, controller.position.maxScrollExtent);
+    expect(find.text('已完成 50%').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('取消下载'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('备源 URL 编辑：保存 → 写入 settings 键并回显', (WidgetTester tester) async {

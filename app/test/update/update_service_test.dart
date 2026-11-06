@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:booksift/core/update/update_service.dart';
+import 'package:booksift/core/update/update_notes.dart';
 
 import 'support.dart';
 
@@ -54,6 +55,39 @@ String releaseJsonWithAssets(Map<String, String> assets) =>
     });
 
 void main() {
+  group('更新说明显示', () {
+    test('提取更新内容并去掉平台前言与后续安装章节', () {
+      expect(
+        updateNotesText('''
+## 下载
+| 平台 | 文件 | 说明 |
+| Android | `app.apk` | 允许未知来源 |
+签名与 SHA-256 说明
+## 更新内容
+- 优化**启动**，保留 `version.json`。
+### 修复
+- 修复[搜索](https://example.com/search)。
+## 安装说明
+不要展示的安装提示
+'''),
+        '• 优化启动，保留 version.json。\n修复\n• 修复搜索。',
+      );
+    });
+
+    test('无章节的备源纯文本保留；Markdown 列表和代码转换为文本', () {
+      expect(updateNotesText('备源更新日志'), '备源更新日志');
+      expect(updateNotesText(''), '');
+      expect(
+        updateNotesText('- 修复 `file_name`\n- **性能**优化'),
+        '• 修复 file_name\n• 性能优化',
+      );
+      expect(
+        updateNotesText('## What\'s Changed\r\n* 改进\r\n## Downloads\r\n包'),
+        '• 改进',
+      );
+    });
+  });
+
   group('GitHub 主源解析', () {
     test('200 + 约定名资产：版本剥 v 前缀 / notes=body / apk 直链 / sha256 二次请求', () async {
       final ScriptedAdapter adapter =
