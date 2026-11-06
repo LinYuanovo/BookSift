@@ -38,6 +38,39 @@ Future<UpdateCheckState> waitStatus(
 }
 
 void main() {
+  test('前台检查与启动检查重叠时，每次启动仍检查一次', () async {
+    final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore()
+      ..values[kUpdateCheckFrequencyKey] = 'startup';
+    final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
+      kControllerGithubUrl: ScriptedResponse(
+        githubReleaseJson(withSha256Asset: false),
+      ),
+    });
+    final ProviderContainer container = ProviderContainer(
+      overrides: updateTestOverrides(adapter: adapter, store: store),
+    );
+    addTearDown(container.dispose);
+    final UpdateController controller = container.read(
+      updateControllerProvider.notifier,
+    );
+
+    final Future<void> foreground = controller.checkAutomatically();
+    final Future<void> startup = controller.checkAutomatically(atStartup: true);
+    final Future<void> repeatedStartup = controller.checkAutomatically(
+      atStartup: true,
+    );
+    await Future.wait(<Future<void>>[foreground, startup, repeatedStartup]);
+
+    expect(adapter.requests.length, 1);
+    expect(container.read(updateControllerProvider).automatic, isTrue);
+    expect(
+      container.read(updateControllerProvider).status,
+      UpdateStatus.updateAvailable,
+    );
+    await controller.checkAutomatically(atStartup: true);
+    expect(adapter.requests.length, 1);
+  });
+
   test('检查期间关闭自动更新，返回结果不再触发自动弹窗', () async {
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
       kControllerGithubUrl: ScriptedResponse(

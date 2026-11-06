@@ -187,11 +187,14 @@ class UpdateController extends Notifier<UpdateCheckState> {
 
   Future<void> checkAutomatically({bool atStartup = false}) {
     if (_disposed) return Future<void>.value();
-    return _automaticCheck ??= _checkIfDue(atStartup: atStartup).whenComplete(
-      () {
-        _automaticCheck = null;
-      },
-    );
+    final Future<void>? active = _automaticCheck;
+    if (active != null) {
+      if (!atStartup) return active;
+      return active.then((_) => checkAutomatically(atStartup: true));
+    }
+    return _automaticCheck = _checkIfDue(atStartup: atStartup).whenComplete(() {
+      _automaticCheck = null;
+    });
   }
 
   Future<void> _checkIfDue({required bool atStartup}) async {

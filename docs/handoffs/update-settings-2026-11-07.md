@@ -2,6 +2,8 @@
 
 日期：2026-11-07（Asia/Shanghai）
 
+本文件保留开发阶段的交接快照。后续审阅修复、验证与合并范围见 `docs-content/update-settings-review-2026-11-07.md`。
+
 ## 当前进度
 
 独立分支 `codex/update-settings`；四项需求、回归验证、原生 Android 验证和临时产物清理均已完成。仅本地提交，未推送、未合并、未发布。
