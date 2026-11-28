@@ -68,17 +68,17 @@ void main() {
     await pumpShell(tester, repo, width: 1024, height: 768);
     final NavigationRail rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
     expect(rail.extended, isFalse, reason: '1024dp 仍是 medium：Rail 非 extended、单栏');
-    expect(find.text('选择左侧内容查看详情'), findsNothing, reason: 'medium 无 list-detail 右槽');
+    expect(find.text('在左侧点选内容即可查看详情'), findsNothing, reason: 'medium 无 list-detail 右槽');
   });
 
   testWidgets('expanded(>1024dp)：extended Rail 全宽胶囊 + 品牌头 + list-detail 详情槽位', (WidgetTester tester) async {
     await pumpShell(tester, repo, width: 1440, height: 900);
     final NavigationRail rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
     expect(rail.extended, isTrue);
-    expect(find.text('选择左侧内容查看详情'), findsOneWidget);
+    expect(find.text('在左侧点选内容即可查看详情'), findsOneWidget);
     // ISSUE-3：extended Rail 品牌头（品牌名 + 库容量 caption）。
     expect(find.text('扫书汇'), findsWidgets);
-    expect(find.textContaining('内置库'), findsWidgets);
+    expect(find.textContaining('本地书库'), findsWidgets);
   });
 
   testWidgets('Tab 切换：四档全走 fake 仓，无任何真库读取', (WidgetTester tester) async {

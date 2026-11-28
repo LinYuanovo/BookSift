@@ -56,14 +56,14 @@ class ProfilePage extends ConsumerWidget {
               ),
               SizedBox(height: AppSpacing.of(context).space3),
               Text(
-                '数据来源：百度贴吧公开「扫书帖」的离线整理，版权归原作者与发帖人所有。'
-                '应用默认只做本地检索与阅读，在线采集和在线搜索都需要你手动发起。'
-                '接口风险与隐私说明见 设置 → 关于与合规。',
+                '书单内容整理自百度贴吧公开的扫书帖，版权归原作者和发帖人所有。'
+                '平时只做本地搜索与阅读，只有你主动点击时才会联网采集或在线搜帖。'
+                '更多说明请看「设置 → 关于与合规」。',
                 style: t.secondary.copyWith(color: c.textSecondary),
               ),
               SizedBox(height: AppSpacing.of(context).space3),
               Text(
-                '离线本地库 · 不上传任何数据',
+                '离线保存 · 不上传个人数据',
                 style: t.caption.copyWith(color: c.textMuted),
               ),
             ],
@@ -102,7 +102,7 @@ class ProfilePage extends ConsumerWidget {
               ),
               title: Text('文字转图', style: t(context).bodyStrong),
               subtitle: Text(
-                '把书名、推荐语或排雷文渲染成可分享的卡片图片',
+                '把书名、推荐语或排雷内容做成分享图片',
                 style: t(context).caption,
               ),
               trailing: RotatedBox(
@@ -193,7 +193,7 @@ class _BookmarksSection extends ConsumerWidget {
           const Center(
             child: AppEmptyState(
               title: '还没有书签',
-              message: '在帖子详情底部点「书签」即可留存当前搜索条件快照',
+              message: '看帖时点底部的「书签」，可以把当前看到哪一楼和搜索条件一起存下来',
               svgIcon: 'bookmark',
             ),
           ),
@@ -242,7 +242,7 @@ class _BookmarksSection extends ConsumerWidget {
                       if (_snapshotOf(b).isNotEmpty) ...<Widget>[
                         SizedBox(height: s.space1),
                         Text(
-                          '快照: ${_snapshotOf(b)}',
+                          '搜索条件: ${_snapshotOf(b)}',
                           style: t.caption.copyWith(color: c.accentStrong),
                         ),
                       ],
@@ -323,7 +323,7 @@ class _FavoritesSection extends ConsumerWidget {
           const Center(
             child: AppEmptyState(
               title: '还没有收藏',
-              message: '书聚合页右上角星标、帖子详情「收藏」、时间线长按菜单都能加',
+              message: '点书本详情右上角的星标、帖子底部的「收藏」，或长按首页卡片都能加进来',
               svgIcon: 'star',
             ),
           ),
@@ -462,7 +462,7 @@ class _HistorySection extends ConsumerWidget {
           const Center(
             child: AppEmptyState(
               title: '暂无搜索历史',
-              message: '在搜索台提交一次条件即会留存六维快照',
+              message: '每次搜索后，关键词和筛选条件会自动保存在这里',
               svgIcon: 'clock',
             ),
           ),

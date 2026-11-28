@@ -83,10 +83,10 @@ class AccountCard extends ConsumerWidget {
           Flexible(
             child: Text(
               imported
-                  ? '已导入 BDUSS · 每日配额 $kDailyBudgetBduss'
+                  ? '已填 BDUSS · 每天最多请求 $kDailyBudgetBduss 次'
                   : (invalid
-                      ? 'BDUSS 已失效 · 请到设置页重新导入 · 当前每日配额 $kDailyBudgetAnonymous'
-                      : '未导入 BDUSS · 每日配额 $kDailyBudgetAnonymous'),
+                      ? 'BDUSS 已失效 · 请去设置页重新填写（当前每天最多 $kDailyBudgetAnonymous 次）'
+                      : '未登录 · 每天最多请求 $kDailyBudgetAnonymous 次'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.caption.copyWith(color: c.textMuted),
@@ -181,7 +181,7 @@ class ForumCard extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: <InlineSpan>[
-                TextSpan(text: '水位 ', style: t.caption.copyWith(color: c.textMuted)),
+                TextSpan(text: '已采到 ', style: t.caption.copyWith(color: c.textMuted)),
                 TextSpan(
                   text: formatWatermark(entry.lastThreadTime),
                   style: AppTypography.tabular(
@@ -286,7 +286,7 @@ class CollectEmptyForums extends StatelessWidget {
           SizedBox(height: s.space4),
           Text('还没有关注吧', style: t.headline.copyWith(color: c.text)),
           SizedBox(height: s.space2),
-          Text('添加默认两大扫书贴吧，开始增量采集', style: t.secondary.copyWith(color: c.textMuted)),
+          Text('添加默认的两个扫书贴吧，随时获取新帖', style: t.secondary.copyWith(color: c.textMuted)),
           SizedBox(height: s.space5),
           CollectButton(label: '添加默认关注吧', onPressed: onSeed),
         ],

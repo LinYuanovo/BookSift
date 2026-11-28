@@ -11,7 +11,7 @@ String _two(int v) => v.toString().padLeft(2, '0');
 /// 水位展示 `YYYY-MM-DD HH:mm`（§5.9 '水位: 2026-10-11 18:32'）；0 = 冷启动 → '未采集'。
 String formatWatermark(int epochSeconds) {
   if (epochSeconds <= 0) {
-    return '未采集';
+    return '尚未采集';
   }
   final DateTime d = DateTime.fromMillisecondsSinceEpoch(epochSeconds * 1000);
   return '${d.year}-${_two(d.month)}-${_two(d.day)} ${_two(d.hour)}:${_two(d.minute)}';
@@ -61,7 +61,7 @@ String lastStatusLabel(String status) => switch (status) {
   'rate_limited' => '冷却中',
   'partial' => '部分成功',
   'canceled' => '已取消',
-  _ => '未采集',
+  _ => '尚未采集',
 };
 
 /// 运行态单吧状态中文（dash-forums / 日志徽标兜底）。
@@ -83,17 +83,17 @@ String stepCircled(CollectStep step) => kStepCircled[step.index];
 
 /// 步骤标题（设计稿 steps index.html:1635–1638）。
 String stepTitle(CollectStep step) => switch (step) {
-  CollectStep.list => '拉帖列表',
-  CollectStep.parse => '解析楼层 + 分类',
-  CollectStep.ingest => '入库 / 重建 FTS',
+  CollectStep.list => '拉取帖子列表',
+  CollectStep.parse => '解析楼层与分类',
+  CollectStep.ingest => '写入书库并建索引',
   CollectStep.summary => '完成汇总',
 };
 
 /// 步骤短名（dash-forums sub '② 解析楼层 · …'，index.html:2850）。
 String stepShortTitle(CollectStep step) => switch (step) {
-  CollectStep.list => '拉帖列表',
+  CollectStep.list => '拉列表',
   CollectStep.parse => '解析楼层',
-  CollectStep.ingest => '入库',
+  CollectStep.ingest => '写书库',
   CollectStep.summary => '汇总',
 };
 
@@ -102,12 +102,12 @@ String stepSubtitle(CollectStep step, {bool active = false, String detail = ''})
   final bool inject = active && detail.isNotEmpty;
   return switch (step) {
     CollectStep.list => inject
-        ? 'get_threads · $detail · 增量 tid > 水位'
-        : 'get_threads · pn 1→18 · 增量 tid > 水位',
-    CollectStep.parse => 'PbContent 拼装 · post_kind 分类器'
-        ' · ${inject ? detail : 'tid 7/37'}',
-    CollectStep.ingest => 'drift 事务 · trigram 索引增量',
-    CollectStep.summary => '首页出现「自采」徽标新扫书',
+        ? '正在翻页查找新帖（$detail）'
+        : '从最新页往回找，碰到上次采过的就停',
+    CollectStep.parse => '识别书名、推荐和排雷内容'
+        '${inject ? ' · $detail' : ''}',
+    CollectStep.ingest => '保存帖子和书目，顺便更新搜索索引',
+    CollectStep.summary => '新采到的内容会在首页标出「自采」',
   };
 }
 

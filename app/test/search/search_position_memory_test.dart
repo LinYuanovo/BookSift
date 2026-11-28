@@ -208,7 +208,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('搜索历史'), findsNothing, reason: '不是搜索台（console）');
-      expect(find.text('1 结果'), findsOneWidget, reason: '恢复已提交草稿 → 直接出结果');
+      expect(find.text('1 条结果'), findsOneWidget, reason: '恢复已提交草稿 → 直接出结果');
     });
   });
 
@@ -239,7 +239,7 @@ void main() {
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      expect(find.text('条件浏览', skipOffstage: false), findsOneWidget, reason: '结果头行随列表滚出视口');
+      expect(find.text('按条件筛选', skipOffstage: false), findsOneWidget, reason: '结果头行随列表滚出视口');
       expect(offsetOf(tester), 100, reason: '恢复到记忆的偏移');
       // 与「下滑收起筛选行」启发式互不干扰：恢复出的偏移不算用户下滑。
       expect(tester.getSize(find.byKey(kFilterCollapseKey)).height, greaterThan(0), reason: '筛选行仍展开');

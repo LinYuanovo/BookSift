@@ -694,7 +694,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
             IconButton(
               icon: AppIcon('close', size: 16, color: c.textMuted),
               visualDensity: VisualDensity.compact,
-              tooltip: '清空并回搜索台',
+              tooltip: '清空并返回',
               onPressed: () {
                 _controller.clear();
                 ref.read(searchDraftProvider.notifier).setQuery('');
@@ -730,7 +730,7 @@ class _ConsoleView extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(s.pagePadding, 0, s.pagePadding, s.space8),
       children: <Widget>[
         if (suggests.isNotEmpty) ...<Widget>[
-          SectionTitle(label: '联想'),
+          SectionTitle(label: '书名联想'),
           for (final String name in suggests)
             SizedBox(
               height: AppMetrics.suggestionRowHeight,
@@ -769,7 +769,7 @@ class _ConsoleView extends ConsumerWidget {
         ),
         if (history.isEmpty)
           Text(
-            '暂无历史；点击下方热门书名开始',
+            '还没有搜索记录，点下面的热门书名试试看',
             style: t.secondary.copyWith(color: c.textMuted),
           ),
         for (final SearchHistoryEntry h in history) _HistoryRow(entry: h),
@@ -1081,7 +1081,7 @@ class _ResultsTocSheetState extends State<_ResultsTocSheet> {
               return Padding(
                 padding: EdgeInsets.all(AppSpacing.of(context).pagePadding),
                 child: Text(
-                  '尚无已加载的结果行',
+                  '还没有加载出结果',
                   style: t.secondary.copyWith(color: c.textMuted),
                 ),
               );
@@ -1354,7 +1354,7 @@ class _ResultsViewState extends ConsumerState<_ResultsView>
       AsyncValue<SearchOutcome> next,
     ) {
       if (next.value?.degraded == true && prev?.value?.degraded != true) {
-        showAppToast(context, '已降级为慢速搜索');
+        showAppToast(context, '关键词较短或索引尚未就绪，已改用普通查找（稍慢一点）');
       }
     });
 
@@ -1386,7 +1386,7 @@ class _ResultsViewState extends ConsumerState<_ResultsView>
                 Expanded(
                   child: Text(
                     widget.draft.filter.query.isEmpty
-                        ? '条件浏览'
+                        ? '按条件筛选'
                         : '"${widget.draft.filter.query}"',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1401,7 +1401,7 @@ class _ResultsViewState extends ConsumerState<_ResultsView>
                   child: Text(
                     outcome == null
                         ? '…'
-                        : '${outcome.page.total + outcome.postTotal > 5000 ? '5000+' : outcome.page.total + outcome.postTotal} 结果',
+                        : '${outcome.page.total + outcome.postTotal > 5000 ? '5000+' : outcome.page.total + outcome.postTotal} 条结果',
                     key: ValueKey<int>(outcome?.page.total ?? -1),
                     style: AppTypography.tabular(
                       t.secondary.copyWith(color: c.textMuted),
@@ -1411,7 +1411,7 @@ class _ResultsViewState extends ConsumerState<_ResultsView>
                 if (outcome?.usedFts ?? false) ...<Widget>[
                   SizedBox(width: s.space1),
                   Text(
-                    'FTS',
+                    '全文',
                     style: t.label.copyWith(
                       color: c.textMuted,
                       letterSpacing: 0,
@@ -1901,7 +1901,7 @@ class _OnlineBadge extends StatelessWidget {
           AppIcon('wifi', size: 13, color: c.info),
           SizedBox(width: s.space1),
           Text(
-            '实时联网·匿名',
+            '在线 · 未登录',
             style: t.label.copyWith(
               fontWeight: FontWeight.w600,
               color: c.info,
@@ -2054,8 +2054,8 @@ class _OnlineResultsViewState extends ConsumerState<_OnlineResultsView>
               svgIcon: 'wifi',
               title: '贴吧在线搜索',
               message: query.isEmpty
-                  ? '输入关键词后实时搜索贴吧（匿名接口，无需登录）'
-                  : '在「$forum」内实时搜索 "$query"\n匿名接口 · 单请求手动触发 · ≥1.5s 节流',
+                  ? '输入关键词就能直接去贴吧搜，不用登录'
+                  : '去「$forum」里搜 "$query"\n不登录也能用 · 每次点击只查一页，别点太快',
               action: AppButton(
                 label: query.isEmpty ? '请先输入关键词' : '搜索贴吧',
                 kind: AppButtonKind.accent,
@@ -2125,13 +2125,13 @@ class _OnlineErrorState extends StatelessWidget {
     ) = switch (online.errorKind) {
       // §8.12：接口变更 → 「贴吧接口似乎已变更」+ 检查更新引导（离线核心不受影响）。
       OnlineErrorKind.format => (
-        '贴吧接口似乎已变更',
-        '在线接口返回结构与归档口径不符（${online.errorDetail}）。离线库检索不受影响；请检查 App 更新，或稍后再试。',
+        '贴吧页面或接口似乎有变化',
+        '暂时没法解析在线内容（${online.errorDetail}），本地离线搜索还能正常用。可以看看有没有新版更新，或稍后再试。',
         'alert',
       ),
       OnlineErrorKind.rateLimited => (
-        '触发贴吧风控',
-        '匿名通道被限流（${online.errorDetail}）。请稍后再试，无需登录。',
+        '请求太频繁，被贴吧限制了',
+        '暂时被贴吧限流了（${online.errorDetail}），歇一会儿再试吧。',
         'clock',
       ),
       OnlineErrorKind.server => (

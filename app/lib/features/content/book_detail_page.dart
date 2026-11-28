@@ -358,7 +358,7 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
         ),
       );
     }
-    return const AppEmptyState(title: '书目不存在', message: '聚合组已被移除', svgIcon: 'db');
+    return const AppEmptyState(title: '找不到这本书', message: '这本书的汇总记录可能已被移除', svgIcon: 'db');
   }
 
   Widget _content(BookDetailData data, List<EntryRow> entries) {
@@ -388,7 +388,7 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
           padding: EdgeInsets.fromLTRB(s.pagePadding, s.space4, s.pagePadding, s.space8),
           children: <Widget>[
             // eyebrow（index.html:1444：label 字阶 · accentStrong · letterSpacing .16em = 1.76px）。
-            Text('BOOK · 书聚合', style: t.label.copyWith(color: c.accentStrong, letterSpacing: 1.76)),
+            Text('书单详情', style: t.label.copyWith(color: c.accentStrong, letterSpacing: 1.76)),
             SizedBox(height: s.space1),
             // 书名大标题（衬线 display，设计系统 §3 #04）。
             GestureDetector(
@@ -398,24 +398,24 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
               child: Text('《$name》', style: t.display.copyWith(color: c.text)),
             ),
             SizedBox(height: s.space2),
-            // 副行（index.html:1446）：作者 · 字数 · N 条独立评价；word_count_max 缺省不拼、
+            // 副行（index.html:1446）：作者 · 字数 · N 条相关评价；word_count_max 缺省不拼、
             // 连载状态无字段 —— 不造假。
             Text(
               <String>[
                 if ((g.authorDisplay ?? '').isNotEmpty) g.authorDisplay!,
                 if (g.wordCountMax != null) _wordCountLabel(g.wordCountMax!),
-                '${g.entryTotal} 条独立评价',
+                '${g.entryTotal} 条相关评价',
               ].join(' · '),
               style: AppTypography.tabular(t.secondary.copyWith(color: c.textSecondary)),
             ),
             if (channels.isNotEmpty) ...<Widget>[
               SizedBox(height: s.space2),
-              Text('渠道: ${channels.join(' / ')}', style: t.caption.copyWith(color: c.textMuted)),
+              Text('出处: ${channels.join(' / ')}', style: t.caption.copyWith(color: c.textMuted)),
             ],
             if (g.dateMin != null && g.dateMax != null) ...<Widget>[
               SizedBox(height: s.space1),
               Text(
-                '时间跨度: ${g.dateMin} ~ ${g.dateMax}',
+                '收录时间: ${g.dateMin} ~ ${g.dateMax}',
                 style: AppTypography.tabular(t.caption.copyWith(color: c.textMuted)),
               ),
             ],
@@ -519,8 +519,8 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
             SectionTitle(label: '全部评价 ${entries.length}'),
             if (entries.isEmpty)
               AppEmptyState(
-                title: '该筛选下暂无条目',
-                message: '这本书在当前筛选下还没有评价，换个筛选或看全部',
+                title: '当前筛选下没有评价',
+                message: '换个条件看看，或者直接查看全部评价',
                 svgIcon: 'book',
                 action: AppButton(
                   label: '看全部',
@@ -564,7 +564,7 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
             if (entries.isNotEmpty) ...<Widget>[
               SizedBox(height: s.space5),
               Text(
-                '点推荐人 → 以其为关键词搜索 · 点星标 → 收藏本书 · 点更多 → 复制书名 / 导出该书推荐',
+                '点推荐人可搜他的书 · 点星标收藏本书 · 点更多可复制书名或导出推荐',
                 textAlign: TextAlign.center,
                 style: t.caption.copyWith(color: c.textMuted),
               ),

@@ -46,7 +46,7 @@ void main() {
     expect(find.text('总进度'), findsOneWidget);
     // 主吧 = 第一个非冷却吧。
     expect(find.text('yy小说吧'), findsOneWidget);
-    expect(find.text('步骤 ② 解析楼层 + 分类 · pn 12/18 · 并发 2'), findsOneWidget);
+    expect(find.text('步骤 ② 解析楼层与分类 · pn 12/18 · 并发 2'), findsOneWidget);
     // 冷却吧行：'{fname} · 接口 429 · 冷却中 48m'，danger 语义色（token 断言）。
     final TextSpan? cooldown = findSpan(tester, '接口 429 · 冷却中 48m');
     expect(cooldown, isNotNull);
@@ -72,11 +72,11 @@ void main() {
     expect(tester.widget<Text>(find.descendant(of: grid, matching: find.text('9'))).style?.color, AppColors.light.text);
   });
 
-  testWidgets('watermark 卡：水位 → 推进至（mono 值）+（取消可重入）', (WidgetTester tester) async {
+  testWidgets('watermark 卡：已采到 → 更新至（mono 值）+（中途取消也不会重复）', (WidgetTester tester) async {
     await pumpRunning(tester, demoRunState());
     expect(find.textContaining('2026-10-11 18:32', findRichText: true), findsOneWidget);
     expect(find.textContaining('2026-10-12 08:12', findRichText: true), findsOneWidget);
-    expect(findSpan(tester, '（取消可重入）'), isNotNull);
+    expect(findSpan(tester, '（中途取消也不会重复）'), isNotNull);
     // 水位值 = mono 11.5 w500 text 色（index.html:700）。
     final TextSpan? value = findSpan(tester, '2026-10-11 18:32');
     expect(value!.style?.color, AppColors.light.text);
@@ -86,15 +86,15 @@ void main() {
   testWidgets('steps 四步：done 勾 / active 数字 / pending 灰，连接线结构', (WidgetTester tester) async {
     await pumpRunning(tester, demoRunState());
 
-    expect(find.text('① 拉帖列表'), findsOneWidget);
-    expect(find.text('② 解析楼层 + 分类'), findsOneWidget);
-    expect(find.text('③ 入库 / 重建 FTS'), findsOneWidget);
+    expect(find.text('① 拉取帖子列表'), findsOneWidget);
+    expect(find.text('② 解析楼层与分类'), findsOneWidget);
+    expect(find.text('③ 写入书库并建索引'), findsOneWidget);
     expect(find.text('④ 完成汇总'), findsOneWidget);
-    // done 点小标题 = 设计稿静态行；active 步注入运行态 stepDetail。
-    expect(find.text('get_threads · pn 1→18 · 增量 tid > 水位'), findsOneWidget);
-    expect(find.text('PbContent 拼装 · post_kind 分类器 · pn 12/18'), findsOneWidget);
-    expect(find.text('drift 事务 · trigram 索引增量'), findsOneWidget);
-    expect(find.text('首页出现「自采」徽标新扫书'), findsOneWidget);
+    // done 点小标题 = 静态行；active 步注入运行态 stepDetail。
+    expect(find.text('从最新页往回找，碰到上次采过的就停'), findsOneWidget);
+    expect(find.text('识别书名、推荐和排雷内容 · pn 12/18'), findsOneWidget);
+    expect(find.text('保存帖子和书目，顺便更新搜索索引'), findsOneWidget);
+    expect(find.text('新采到的内容会在首页标出「自采」'), findsOneWidget);
     // active 点 = 数字 2；pending 点 = 3/4（限定 steps 内，避开 stat 裸数字）；done 点 = check SVG（-s stroke2 档）。
     final Finder steps = find.byType(StepsTimeline);
     expect(find.descendant(of: steps, matching: find.text('2')), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    await tester.tap(find.text('取消采集（水位不推进）'));
+    await tester.tap(find.text('取消采集（下次会补采）'));
     await tester.pump();
     expect(fake.cancelCalls, 1);
   });
@@ -148,7 +148,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('正在停止…'), findsOneWidget);
-    expect(find.text('取消采集（水位不推进）'), findsNothing);
+    expect(find.text('取消采集（下次会补采）'), findsNothing);
     await tester.tap(find.text('正在停止…'), warnIfMissed: false);
     await tester.pump();
     expect(fake.cancelCalls, 0);

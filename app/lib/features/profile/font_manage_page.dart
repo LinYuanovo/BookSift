@@ -30,16 +30,16 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
 
   static const Map<FontRole, ({String label, String usage})> _roleInfo =
       <FontRole, ({String label, String usage})>{
-        FontRole.display: (label: 'Display · 大字', usage: '书聚合页书名、启动大字'),
-        FontRole.title: (label: 'Title · 页面标题', usage: '页面大标题'),
-        FontRole.headline: (label: 'Headline · 栏目标题', usage: 'AppBar 标题、分区标题'),
-        FontRole.cardTitle: (label: 'CardTitle · 卡片标题', usage: '卡片书名 / 帖名'),
-        FontRole.body: (label: 'Body · 正文', usage: '正文 / 列表主文字 / 按钮'),
-        FontRole.bodyRich: (label: 'BodyRich · 富文本', usage: '楼层富文本正文'),
-        FontRole.secondary: (label: 'Secondary · 次级', usage: '摘要 / 次级信息'),
-        FontRole.caption: (label: 'Caption · 元信息', usage: '元信息 / 日期'),
-        FontRole.label: (label: 'Label · 徽标', usage: '徽标 / 导航 / 大写分区'),
-        FontRole.mono: (label: 'Mono · 等宽', usage: '日志流 / 水位'),
+        FontRole.display: (label: '展示大字', usage: '书单详情页大标题'),
+        FontRole.title: (label: '页面标题', usage: '帖子标题等大号文字'),
+        FontRole.headline: (label: '栏目标题', usage: '顶部标题栏、日期分组头'),
+        FontRole.cardTitle: (label: '卡片标题', usage: '列表里的书名和帖子标题'),
+        FontRole.body: (label: '常规正文', usage: '主文字、按钮与列表项'),
+        FontRole.bodyRich: (label: '帖子正文', usage: '楼层内容与书评正文'),
+        FontRole.secondary: (label: '摘要文字', usage: '卡片简介与次要说明'),
+        FontRole.caption: (label: '辅助信息', usage: '日期、作者、楼层数等小字'),
+        FontRole.label: (label: '标签徽标', usage: '推荐/排雷标签、导航文字'),
+        FontRole.mono: (label: '等宽字体', usage: '采集日志和时间戳'),
       };
 
   static TextStyle _styleOf(AppTypography t, FontRole role) => switch (role) {
@@ -63,7 +63,7 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
     if (error != null) {
       _snack(error);
     } else if (service.registry.isNotEmpty) {
-      _snack('已导入「${service.registry.last.familyName}」，可在上方为角色选用');
+      _snack('已导入「${service.registry.last.familyName}」，可以在上方为各位置选用');
     }
   }
 
@@ -93,7 +93,7 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
       _snack(error);
       return;
     }
-    _snack('已加入「${service.registry.last.familyName}」，可在上方为角色选用');
+    _snack('已加入「${service.registry.last.familyName}」，可以在上方为各位置选用');
   }
 
   Future<void> _confirmDelete(FontService service, ImportedFont font) async {
@@ -103,7 +103,7 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
       animationStyle: dialogAnimationStyle(context),
       builder: (BuildContext context) => AlertDialog(
         title: const Text('删除字体'),
-        content: Text('删除「${font.familyName}」？引用它的角色将恢复系统字体。'),
+        content: Text('确定删除「${font.familyName}」？用到它的位置会自动恢复系统默认字体。'),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('取消')),
           FilledButton(
@@ -147,13 +147,13 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
         padding: EdgeInsets.fromLTRB(space.pagePadding, space.space4, space.pagePadding, space.space8),
         children: <Widget>[
           Text(
-            '默认使用系统字体；层级美观由字号 / 字重 / 字距 token 保证。'
-            '可为每个角色指定导入字体，删除字体后引用它的角色自动恢复系统字体。',
+            '默认直接使用系统字体。你可以导入喜欢的字体，分别应用到标题、正文等不同位置；'
+            '删掉某个字体后，用到的地方会自动恢复系统默认。',
             style: t.secondary.copyWith(color: colors.textMuted),
           ),
           SizedBox(height: space.space6),
           _previewCard(t, colors, space),
-          _sectionHeader('角色字体', t, colors, space),
+          _sectionHeader('各位置字体', t, colors, space),
           Card(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: space.cardPadding, vertical: space.space2),
@@ -229,7 +229,7 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
             Text(_sample, style: t.display.copyWith(color: colors.text), maxLines: 1, overflow: TextOverflow.ellipsis),
             SizedBox(height: space.space2),
             Text(
-              '齐夏坐在桌前，翻开那本泛黄的书册——推荐语与楼层正文按 BodyRich 行高 27 排版。',
+              '齐夏坐在桌前，翻开那本泛黄的书册——这段话用来预览帖子正文与推荐语的实际排版效果。',
               style: t.bodyRich.copyWith(color: colors.text),
             ),
             SizedBox(height: space.space2),

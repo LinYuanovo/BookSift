@@ -198,7 +198,7 @@ void main() {
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      expect(find.text('触发贴吧风控'), findsOneWidget);
+      expect(find.text('请求太频繁，被贴吧限制了'), findsOneWidget);
       expect(find.text('重试'), findsOneWidget);
 
       api.error = null;

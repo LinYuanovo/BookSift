@@ -153,7 +153,7 @@ void main() {
       // 详情分隔条中心 x = 316（导航栏）+ 8（分隔条）+ 中间栏（余量 40%）+ 4（半条）。
       // 占比 0.6 = 详情栏占 60% → 分隔条左移到 40% 处（缺省 0.4 时在 60% 处）。
       final double expected = 316 + 8 + (1440 - 316 - 16) * 0.4 + 4;
-      expect(tester.getCenter(find.byTooltip('拖动 · 调整详情栏占比')).dx, closeTo(expected, 3),
+      expect(tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx, closeTo(expected, 3),
           reason: '详情栏占比按记忆恢复');
     });
 
@@ -162,11 +162,11 @@ void main() {
       await pumpShell(tester, kv: kv);
       expect(kv.writes, 0, reason: '仅渲染不写盘');
 
-      await longPressDrag(tester, find.byTooltip('拖动 · 调整导航栏宽度'), 60);
+      await longPressDrag(tester, find.byTooltip('拖动调整导航栏宽度'), 60);
       expect(double.parse(kv.values[SettingsKeys.railWidth]!), closeTo(316, 1));
       final int writesAfterRailDrag = kv.writes;
 
-      await longPressDrag(tester, find.byTooltip('拖动 · 调整详情栏占比'), -120);
+      await longPressDrag(tester, find.byTooltip('拖动调整详情栏宽度'), -120);
       expect(kv.writes, greaterThan(writesAfterRailDrag), reason: '拖动结束才落盘');
       final double rest = 1440 - 316 - 16;
       expect(double.parse(kv.values[SettingsKeys.detailFraction]!), closeTo(0.4 + 120 / rest, 0.01),
@@ -188,7 +188,7 @@ void main() {
       await pumpShell(tester);
       expect(tester.getSize(find.byType(NavigationRail)).width, 256, reason: '缺省展开宽');
 
-      await longPressDrag(tester, find.byTooltip('拖动 · 调整导航栏宽度'), 60);
+      await longPressDrag(tester, find.byTooltip('拖动调整导航栏宽度'), 60);
       expect(tester.getSize(find.byType(NavigationRail)).width, closeTo(316, 1));
       expect(tester.takeException(), isNull, reason: '端口缺失只是「不记忆」，不能抛错');
     });

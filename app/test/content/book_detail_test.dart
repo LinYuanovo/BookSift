@@ -252,7 +252,7 @@ void main() {
       await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 99999)));
       await tester.pumpAndSettle();
 
-      expect(find.text('书目不存在'), findsOneWidget);
+      expect(find.text('找不到这本书'), findsOneWidget);
       expect(find.byTooltip('目录'), findsNothing);
     });
   });

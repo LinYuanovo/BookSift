@@ -4,7 +4,7 @@ layout: home
 hero:
   name: 扫书汇
   text: BookSift
-  tagline: 贴吧扫书帖 · 离线书单浏览器 · 增量采集
+  tagline: 贴吧扫书帖离线整理工具 · 搜书查雷 · 增量更新
   image:
     src: /logo.png
     alt: 扫书汇
@@ -21,33 +21,33 @@ hero:
 
 features:
   - icon: 📚
-    title: 开箱即用的离线书库
-    details: 内置 53,591 条书目 / 25,965 本书的种子数据（截至 2026-10-19），首启导入后全程离线检索，无需登录、无需联网。
+    title: 装好就能用的离线书库
+    details: 内置 53,591 条书评与 25,965 本书记录（截至 2026-10-19），第一次打开导入后就能完全离线翻书和查雷，不用登录也不用联网。
     link: /guide/getting-started
     linkText: 看看怎么装
   - icon: 🔍
-    title: 全文搜索与五维筛选
-    details: FTS5 全文索引 + 年 / 月 / 旬 / 来源 / 类别 五维筛选（带真实命中计数），书级 / 帖级双 Tab 结果，2 字短词自动兜底。
+    title: 全文搜书与多条件筛选
+    details: 书名、作者和楼层正文都能搜，还能按年份、月份、旬、贴吧和帖子类型组合筛选，选项旁会显示实际条数；支持按书或按帖切换着看。
     link: /guide/search
-    linkText: 检索能力
+    linkText: 怎么搜最快
   - icon: ⚖️
-    title: 推荐与排雷一眼分清
-    details: v3 分类器按 R1–R8 规则 + 22,001 条书名词典判定推荐 / 排雷，卡片色条徽标、书聚合页计数对比、筛选 chips 四处同源。
+    title: 推荐还是排雷，一眼看出来
+    details: 用本地规则和 22,001 条书名词典自动分出推荐、排雷和求书帖，同一本书被推了几次、排雷几次在详情页里清清楚楚。
     link: /guide/read
     linkText: 页面长什么样
   - icon: 📥
-    title: 温和的 App 内增量采集
-    details: 跨吧并发（默认 2 / 上限 3）、全局 1.5–3.0s 间隔、每日预算 ≤300 请求、退避熔断，中断可续且不产生重复数据。
+    title: 克制稳定的本地采集
+    details: 想看存档之后的新帖，可以在 App 里按吧续采。内置了限速和每天 300 次请求上限，中途取消或断网也能接上，不会重复录入。
     link: /guide/collect
-    linkText: 采集怎么做
+    linkText: 采集怎么用
   - icon: 🖼️
-    title: 分享与导出
-    details: 帖子正文一键转成 4 配色分享图（2.5x PNG，字号 / 行距 / 水印可调），收藏夹、书聚合、搜索结果三处都能导出 Markdown / TXT 书单。
+    title: 生成分享图与导出书单
+    details: 看中哪条推荐或排雷，直接转成 4 种配色的长图保存发人（字号、行距、水印都能调）；收藏夹、书详情和搜索结果还能导出 Markdown 或 TXT 书单。
     link: /guide/share
     linkText: 分享与导出
   - icon: 🎨
-    title: 主题、字体与宽屏
-    details: 13 档主题色与浅色 / 深色实时切换，可导入 ttf/otf 并按角色指派，手机 / 平板 / 宽屏三档自适应布局。
+    title: 换主题、换字体与大屏分栏
+    details: 13 种主题色和浅色/深色模式随时切，可以导入自己的 ttf/otf 字体分别应用到标题和正文；手机、平板和电脑宽屏各有合适排版。
     link: /guide/personalize
-    linkText: 个性化设置
+    linkText: 外观与字体
 ---

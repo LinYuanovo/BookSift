@@ -127,7 +127,7 @@ class _ShareSheetState extends State<ShareSheet> {
     final String text = switch (outcome.kind) {
       ShareOutcomeKind.saved =>
         '${outcome.message ?? '已保存'}${outcome.path == null ? '' : '\n${outcome.path}'}',
-      ShareOutcomeKind.shared => '已交给系统分享面板',
+      ShareOutcomeKind.shared => '已打开系统分享',
       ShareOutcomeKind.cancelled => outcome.message ?? '已取消',
       ShareOutcomeKind.unsupported => outcome.message ?? '当前平台不支持该操作',
       ShareOutcomeKind.failed => outcome.message ?? '导出失败',
@@ -208,7 +208,7 @@ class _ShareSheetState extends State<ShareSheet> {
               children: <Widget>[
                 Text('生成图片', style: t.headline.copyWith(color: c.text)),
                 Text(
-                  widget.freeMode ? '自由模式 · 手动输入或粘贴文本' : '实时预览 · 导出 PNG（2.5×）',
+                  widget.freeMode ? '自己输入或粘贴内容来生成图片' : '实时预览效果，可保存为高清图片',
                   style: t.caption.copyWith(color: c.textMuted),
                 ),
               ],
@@ -240,8 +240,8 @@ class _ShareSheetState extends State<ShareSheet> {
           SizedBox(width: s.space2),
           Expanded(
             child: Text(
-              '正文 ${_spec.quote.length} 字，超过 ${ShareCardSpec.maxQuoteChars} 字上限：'
-              '卡片只渲染前 ${ShareCardSpec.maxQuoteChars} 字'
+              '正文有 ${_spec.quote.length} 字，超过了 ${ShareCardSpec.maxQuoteChars} 字上限：'
+              '图片里只会显示前 ${ShareCardSpec.maxQuoteChars} 字'
               '（末尾加「${ShareCardSpec.truncatedSuffix}」）',
               style: t.caption.copyWith(color: c.danger),
             ),
@@ -442,7 +442,7 @@ class _ShareSheetState extends State<ShareSheet> {
       children: <Widget>[
         field(
           controller: _bookName,
-          label: '书名（选填，渲染为《书名》）',
+          label: '书名（选填，会自动加上书名号）',
           maxLength: 60,
           onChanged: (String v) => setState(() => _spec = _spec.copyWith(bookName: v)),
         ),

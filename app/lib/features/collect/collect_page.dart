@@ -95,7 +95,7 @@ class _CollectPageState extends ConsumerState<CollectPage> {
       if (!before && (next.value ?? false)) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) {
-            showAppToast(context, 'BDUSS 已失效，已自动回退匿名档 · 请到设置页重新导入');
+            showAppToast(context, 'BDUSS 已失效，已自动切换回未登录模式，请去设置页重新填写');
           }
         });
       }

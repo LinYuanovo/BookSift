@@ -536,8 +536,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (seed.phase == SeedImportPhase.error) {
       return SliverToBoxAdapter(
         child: AppEmptyState(
-          title: '种子包导入失败',
-          message: seed.message.isEmpty ? '请检查存储空间后重试' : seed.message,
+          title: '内置书库导入失败',
+          message: seed.message.isEmpty ? '请检查存储空间后再试' : seed.message,
           svgIcon: 'alert',
           action: AppButton(
             label: '重试导入',
@@ -558,7 +558,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     return SliverToBoxAdapter(
       child: AppEmptyState(
         title: '加载失败',
-        message: '数据库读取异常，请重试；若持续异常，可清除应用数据后重新导入种子包',
+        message: '读取本地书库出错，请重试；如果一直失败，可以清除应用数据后重新打开',
         svgIcon: 'alert',
         action: AppButton(
           label: '重试',
@@ -573,8 +573,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (cards.isEmpty) {
       return SliverToBoxAdapter(
         child: AppEmptyState(
-          title: '书库为空',
-          message: '尚未导入种子数据包；导入后这里会显示最新扫书时间线',
+          title: '书库里还没有内容',
+          message: '等内置书库导入完成后，这里就会显示最新的扫书帖',
           svgIcon: 'book',
         ),
       );
@@ -754,7 +754,7 @@ class _SeedImportProgress extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  '首次启动 · 正在导入内置书库',
+                  '第一次启动 · 正在导入内置书库',
                   style: t.bodyStrong.copyWith(color: c.text),
                 ),
               ),
@@ -783,7 +783,7 @@ class _SeedImportProgress extends StatelessWidget {
           ],
           SizedBox(height: s.space1),
           Text(
-            '导入完成即可离线浏览；全文索引将在后台继续构建，期间搜索自动降级并如实提示。',
+            '导入完就能离线逛书单；开启全文索引的话会在后台接着建好，建好前搜书一样能用。',
             style: t.caption.copyWith(color: c.textMuted),
           ),
         ],
@@ -1164,8 +1164,8 @@ class _RandomBooksSheet extends ConsumerWidget {
         if (books.isEmpty && async.isLoading) const SkeletonBlock(height: 96),
         if (books.isEmpty && !async.isLoading)
           const AppEmptyState(
-            title: '书库为空',
-            message: '导入种子数据包后即可随机抽书',
+            title: '书库里还没有内容',
+            message: '等内置书库导入完成后，就能在这里随机挑书看了',
             svgIcon: 'book',
           ),
         StaggerPanel(

@@ -121,7 +121,7 @@ class _ContentDetailPageState extends ConsumerState<ContentDetailPage> {
       return;
     }
     setState(() => _selectMode = on);
-    showAppToast(context, on ? '自由复制：长按楼层正文选择文字' : '已退出自由复制');
+    showAppToast(context, on ? '已开启文字选择：长按楼层正文即可选词复制' : '已退出文字选择');
   }
 
   /// 上/下一个命中（环形循环，任务 4）；0 命中时按钮已置灰，count 兜底防模零。
@@ -156,7 +156,7 @@ class _ContentDetailPageState extends ConsumerState<ContentDetailPage> {
         title: (post.title ?? '').trim().isEmpty ? null : post.title!.trim(),
         author: post.author,
         recommender: post.author,
-        quote: quote.isEmpty ? '（原帖楼层已不可用）' : quote,
+        quote: quote.isEmpty ? '（帖子内容为空）' : quote,
       ),
     );
   }
@@ -296,7 +296,7 @@ class _ContentDetailPageState extends ConsumerState<ContentDetailPage> {
                   size: 20,
                   color: AppColors.of(context).textSecondary,
                 ),
-                tooltip: '关闭详情槽',
+                tooltip: '关闭详情',
                 onPressed: () =>
                     ref.read(detailSelectionProvider.notifier).state = null,
               )
@@ -670,7 +670,7 @@ class _PostBodyState extends ConsumerState<_PostBody> {
     if (!mounted) {
       return;
     }
-    showAppToast(context, added ? '已加入书签（含楼层位置）' : '已移除书签');
+    showAppToast(context, added ? '已加入书签，会记住当前楼层' : '已移除书签');
   }
 
   Future<void> _toggleFavorite(PostDetailData data) async {
@@ -993,7 +993,7 @@ class _PostBodyState extends ConsumerState<_PostBody> {
                     SizedBox(width: s.space2),
                     Expanded(
                       child: Text(
-                        '排雷帖：内容为负评/避雷向，请注意甄别',
+                        '排雷帖提醒：这篇内容主要是避雷和吐槽，请注意自行判断',
                         style: t.caption.copyWith(color: c.danger),
                       ),
                     ),

@@ -167,7 +167,7 @@ void main() {
       final ShareCardSpec over = demoShareSpec.copyWith(quote: '字' * (ShareCardSpec.maxQuoteChars + 1));
       await openShareSheet(tester, over);
 
-      expect(_inSheet(find.textContaining('超过 8000 字上限')), findsOneWidget);
+      expect(_inSheet(find.textContaining('超过了 8000 字上限')), findsOneWidget);
       expect(_inSheet(find.textContaining('8001 字')), findsOneWidget);
       expect(cardSpecOf(tester).displayQuote, endsWith(ShareCardSpec.truncatedSuffix));
       expect(
@@ -231,7 +231,7 @@ void main() {
       expect(sink.shareText, '《十日终焉》 · 扫书汇APP | BY 残梦灬语宵');
       expect(sink.shareOrigin, isNotNull, reason: 'share_plus 在 iPad 上要 popover 锚点');
       expect(sink.shareOrigin!.width, greaterThan(0));
-      expect(find.text('已交给系统分享面板'), findsOneWidget);
+      expect(find.text('已打开系统分享'), findsOneWidget);
       await dismissSnackBars(tester);
     });
 
@@ -257,7 +257,7 @@ void main() {
       useSurface(tester, height: 1600);
       await openShareSheet(tester, const ShareCardSpec(), freeMode: true);
 
-      expect(find.text('自由模式 · 手动输入或粘贴文本'), findsOneWidget);
+      expect(find.text('自己输入或粘贴内容来生成图片'), findsOneWidget);
       expect(_inSheet(find.text('内容')), findsOneWidget);
       // 书名 / 作者 / 正文 / 水印 = 4 个输入框（顺序即构建顺序）。
       expect(find.byType(TextField), findsNWidgets(4));
@@ -285,7 +285,7 @@ void main() {
     testWidgets('非自由模式（帖子/书聚合入口）不给内容输入框，只给参数面板', (WidgetTester tester) async {
       useSurface(tester, height: 1600);
       await openShareSheet(tester, demoShareSpec);
-      expect(find.text('实时预览 · 导出 PNG（2.5×）'), findsOneWidget);
+      expect(find.text('实时预览效果，可保存为高清图片'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget, reason: '只有水印框');
       expect(_inSheet(find.text('内容')), findsNothing);
     });

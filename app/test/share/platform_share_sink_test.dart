@@ -140,7 +140,7 @@ void main() {
     ).save(bytes, 'fallback.png');
 
     expect(outcome.kind, ShareOutcomeKind.saved);
-    expect(outcome.message, contains('对话框不可用'));
+    expect(outcome.message, contains('无法打开保存窗口'));
     expect(await File(outcome.path!).readAsBytes(), bytes);
   });
 }

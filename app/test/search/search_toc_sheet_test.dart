@@ -91,7 +91,7 @@ void main() {
       useSurface(tester, height: 600);
       await tester.pumpWidget(testApp(FakeBookRepository(library: pagedLibrary()), initial: '/search?q='));
       await tester.pumpAndSettle();
-      expect(find.text('45 结果'), findsOneWidget);
+      expect(find.text('45 条结果'), findsOneWidget);
 
       await tester.tap(find.byTooltip('目录'));
       await tester.pumpAndSettle();
@@ -151,7 +151,7 @@ void main() {
       final ProviderContainer container = containerOf(tester, find.byType(SearchPage));
 
       // 首页 40 条、hasMore=true。
-      expect(find.text('45 结果'), findsOneWidget);
+      expect(find.text('45 条结果'), findsOneWidget);
       expect(container.read(resultPageProvider), 1);
 
       // F：结果列表末尾的「加载更多」按钮保留不变。40 张卡远超一屏，按钮落在

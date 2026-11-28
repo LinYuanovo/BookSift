@@ -686,7 +686,7 @@ void main() {
       expect(repo.bookmarks, isEmpty);
       await tester.tap(find.text('书签'));
       await tester.pumpAndSettle();
-      expect(find.text('已加入书签（含楼层位置）'), findsOneWidget);
+      expect(find.text('已加入书签，会记住当前楼层'), findsOneWidget);
       expect(repo.bookmarks, hasLength(1));
       final Bookmark bm = repo.bookmarks.single;
       expect(bm.postRef, 18293);
@@ -731,7 +731,7 @@ void main() {
         findsOneWidget,
         reason: '书名大标题走 display 字阶 token（§3 #04）',
       );
-      expect(find.textContaining('2 条独立评价'), findsOneWidget);
+      expect(find.textContaining('2 条相关评价'), findsOneWidget);
       // 计数对比：1 推荐（2013 绿标）/ 1 排雷（2014 红标）。
       final CountTrio trio = tester.widget<CountTrio>(find.byType(CountTrio));
       expect(trio.recommend, 1);
@@ -808,7 +808,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('全部评价 0'), findsOneWidget);
-      expect(find.text('该筛选下暂无条目'), findsOneWidget);
+      expect(find.text('当前筛选下没有评价'), findsOneWidget);
     });
 
     testWidgets(
@@ -821,7 +821,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // eyebrow（index.html:1444）承接原 appbar 标题语义；appbar 本身无标题。
-        expect(find.text('BOOK · 书聚合'), findsOneWidget);
+        expect(find.text('书单详情'), findsOneWidget);
         final Finder appbar = find.byType(AppBar);
         expect(
           find.descendant(of: appbar, matching: find.text('书聚合')),
@@ -859,7 +859,7 @@ void main() {
         );
 
         // 页脚 hint（index.html:1492，诚实口径：只列已实装交互）。
-        expect(find.textContaining('点推荐人 → 以其为关键词搜索'), findsOneWidget);
+        expect(find.textContaining('点推荐人可搜他的书'), findsOneWidget);
 
         // 本页已移除的 Material 图标全局绝迹（共享组件 cards.dart 内部的 SemanticBadge/原帖↗ 等
         // Material 图标归 M2-① 统一迁移，不在本页守卫范围）。
@@ -884,7 +884,7 @@ void main() {
         testApp(repo, home: const BookDetailPage(bookGroupId: 99999)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('书目不存在'), findsOneWidget);
+      expect(find.text('找不到这本书'), findsOneWidget);
       expect(find.byType(SvgPicture), findsWidgets);
       expect(find.byType(Icon), findsNothing);
       expect(find.byIcon(Icons.auto_stories_outlined), findsNothing);
@@ -910,12 +910,12 @@ void main() {
       expect(container.read(searchDraftProvider).submitted, isTrue);
       expect(repo.history, hasLength(1));
       expect(repo.history.first.query, '十日终焉');
-      // ≥3 字 → FTS 路径，结果区挂 FTS 标记。
-      expect(find.text('FTS'), findsOneWidget);
-      expect(find.text('1 结果'), findsOneWidget);
+      // ≥3 字 → FTS 路径，结果区挂 全文 标记。
+      expect(find.text('全文'), findsOneWidget);
+      expect(find.text('1 条结果'), findsOneWidget);
 
       // 回搜索台 → 历史行在场；点击复现条件并直接出结果。
-      await tester.tap(find.byTooltip('清空并回搜索台'));
+      await tester.tap(find.byTooltip('清空并返回'));
       await tester.pumpAndSettle();
       expect(find.text('十日终焉'), findsWidgets, reason: '历史行摘要 + 输入框回显');
       // 历史行图标已 SVG 化（clock）→ 按行文本定位（摘要 Text 恰为关键词，热门 chips 带《》不冲突）。
@@ -943,8 +943,8 @@ void main() {
         find.byType(SearchPage),
       );
       expect(container.read(searchDraftProvider).filter.query, '终焉');
-      expect(find.text('FTS'), findsNothing, reason: '2 字词 trigram 不可用 → LIKE');
-      expect(find.text('1 结果'), findsOneWidget);
+      expect(find.text('全文'), findsNothing, reason: '2 字词 trigram 不可用 → LIKE');
+      expect(find.text('1 条结果'), findsOneWidget);
     });
 
     testWidgets('我的页：书签/收藏/历史三段实时列表 + 点书签打开帖子详情恢复楼层（§5.10，任务 1）', (
@@ -979,8 +979,8 @@ void main() {
       expect(find.text('书签夹 1'), findsOneWidget);
       expect(find.text('收藏夹 1'), findsOneWidget);
       expect(find.text('搜索历史 1'), findsOneWidget);
-      // 书签行展示快照摘要与列表位置（§5.10 线框）；任务 1：floorSeq 非空 → 副标题带楼层。
-      expect(find.textContaining('快照:'), findsOneWidget);
+      // 书签行展示搜索条件摘要与列表位置（§5.10 线框）；任务 1：floorSeq 非空 → 副标题带楼层。
+      expect(find.textContaining('搜索条件:'), findsOneWidget);
       expect(find.textContaining('第 7 条'), findsOneWidget);
       expect(find.textContaining('2楼'), findsOneWidget);
       expect(find.text('《十日终焉》'), findsWidgets);
@@ -1089,7 +1089,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 未选中 = 空态。
-      expect(find.text('选择左侧内容查看详情'), findsOneWidget);
+      expect(find.text('在左侧点选内容即可查看详情'), findsOneWidget);
 
       // 点时间线卡片 → expanded 且不可 pop → 右槽原位接管，不 push 新路由。
       await tester.tap(find.text('【扫书】yy小说吧四月下旬合集').first);
@@ -1101,7 +1101,7 @@ void main() {
       expect(container.read(detailSelectionProvider)?.postId, 7);
       expect(find.textContaining('排雷帖'), findsNothing, reason: '扫书帖不挂排雷风险提示');
       expect(find.byType(ContentDetailPage), findsOneWidget);
-      expect(find.text('选择左侧内容查看详情'), findsNothing);
+      expect(find.text('在左侧点选内容即可查看详情'), findsNothing);
     });
   });
 }

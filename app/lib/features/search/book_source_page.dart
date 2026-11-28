@@ -174,7 +174,7 @@ class BookSourcePageState extends ConsumerState<BookSourcePage> {
             if (books.isEmpty)
               Padding(
                 padding: EdgeInsets.all(AppSpacing.of(context).pagePadding),
-                child: const Text('尚无已加载的结果行'),
+                child: const Text('还没有加载出结果'),
               ),
             for (final ForumBook book in books)
               ListTile(

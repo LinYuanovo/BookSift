@@ -204,13 +204,13 @@ class _OnlinePostPageState extends ConsumerState<OnlinePostPage> {
         : '$error';
     final (String title, String message, String svgIcon) = switch (kind) {
       OnlineErrorKind.format => (
-        '贴吧接口似乎已变更',
-        '在线接口返回结构与归档口径不符（$detail）。离线库检索不受影响；请检查 App 更新，或稍后再试。',
+        '贴吧页面或接口似乎有变化',
+        '暂时没法解析在线内容（$detail），本地离线搜索还能正常用。可以看看有没有新版更新，或稍后再试。',
         'alert',
       ),
       OnlineErrorKind.rateLimited => (
-        '触发贴吧风控',
-        '匿名通道被限流（$detail）。请稍后再试，无需登录。',
+        '请求太频繁，被贴吧限制了',
+        '暂时被贴吧限流了（$detail），歇一会儿再试吧。',
         'clock',
       ),
       OnlineErrorKind.server => (

@@ -513,22 +513,22 @@ void main() {
       // 本地 Tab 默认：结果在场，在线徽标不在场。
       expect(find.text('本地库'), findsOneWidget);
       expect(find.text('贴吧在线'), findsNothing);
-      expect(find.text('1 结果'), findsOneWidget);
-      expect(find.text('实时联网·匿名'), findsNothing);
+      expect(find.text('1 条结果'), findsOneWidget);
+      expect(find.text('在线 · 未登录'), findsNothing);
       expect(find.text('年·全部'), findsOneWidget, reason: '六维筛选面板属本地库');
       expect(find.byTooltip('确认筛选'), findsOneWidget, reason: '确认钮在场（本地库 Tab 行，设计令牌图标）');
 
       await selectSearchSource(tester, '贴吧在线');
       await tester.pumpAndSettle();
-      expect(find.text('实时联网·匿名'), findsOneWidget);
-      expect(find.text('1 结果'), findsNothing, reason: '本地结果视图退出树');
+      expect(find.text('在线 · 未登录'), findsOneWidget);
+      expect(find.text('1 条结果'), findsNothing, reason: '本地结果视图退出树');
       expect(find.text('年·全部'), findsNothing, reason: '在线 Tab 隐藏六维筛选面板');
       expect(find.text('搜索贴吧'), findsOneWidget, reason: 'idle = 手动触发入口');
       expect(adapter.requests, isEmpty, reason: '切 Tab 不发请求（单请求手动触发口径）');
 
       await selectSearchSource(tester, '本地库');
       await tester.pumpAndSettle();
-      expect(find.text('1 结果'), findsOneWidget);
+      expect(find.text('1 条结果'), findsOneWidget);
       expect(adapter.requests, isEmpty);
     });
 
@@ -653,8 +653,8 @@ void main() {
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
-      expect(find.text('贴吧接口似乎已变更'), findsOneWidget);
-      expect(find.textContaining('离线库检索不受影响'), findsOneWidget);
+      expect(find.text('贴吧页面或接口似乎有变化'), findsOneWidget);
+      expect(find.textContaining('本地离线搜索还能正常用'), findsOneWidget);
       final Finder online = find.byKey(const ValueKey<String>('online-results-view'));
       expect(find.descendant(of: online, matching: find.byType(Icon)), findsNothing);
 
@@ -673,8 +673,8 @@ void main() {
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
-      expect(find.text('触发贴吧风控'), findsOneWidget);
-      expect(find.textContaining('稍后再试'), findsWidgets);
+      expect(find.text('请求太频繁，被贴吧限制了'), findsOneWidget);
+      expect(find.textContaining('再试'), findsWidgets);
       expect(find.text('重试'), findsOneWidget);
     });
 
@@ -696,7 +696,7 @@ void main() {
       await tester.tap(find.text('贴吧在线搜索'));
       await tester.pumpAndSettle();
 
-      expect(find.text('实时联网·匿名'), findsOneWidget, reason: '已切到在线 Tab');
+      expect(find.text('在线 · 未登录'), findsOneWidget, reason: '已切到在线 Tab');
       expect(adapter.requests, hasLength(1), reason: '入口点击 = 手动触发一次');
       expect(find.text('在线命中帖'), findsOneWidget);
     });
@@ -786,13 +786,13 @@ void main() {
       await tester.tap(find.text('搜索贴吧'));
       await tester.pumpAndSettle();
 
-      expect(find.text('选择左侧内容查看详情'), findsOneWidget);
+      expect(find.text('在左侧点选内容即可查看详情'), findsOneWidget);
       await tester.tap(find.text('右槽在线帖'));
       await tester.pumpAndSettle();
 
       expect(find.byType(OnlinePostPage), findsOneWidget);
       expect(find.text('在线帖正文'), findsOneWidget);
-      expect(find.text('选择左侧内容查看详情'), findsNothing);
+      expect(find.text('在左侧点选内容即可查看详情'), findsNothing);
       // 右槽：页面中心应落在窗口右半区（1440 宽下 > 720）。
       expect(tester.getCenter(find.byType(OnlinePostPage)).dx, greaterThan(720));
       expect(find.text('贴吧在线'), findsOneWidget, reason: '中间功能区仍在，未被全窗详情压掉');

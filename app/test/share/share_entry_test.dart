@@ -126,7 +126,7 @@ void main() {
       await tester.tap(find.text('文字转图'));
       await tester.pumpAndSettle();
       expect(find.byType(ShareSheet), findsOneWidget);
-      expect(find.text('自由模式 · 手动输入或粘贴文本'), findsOneWidget);
+      expect(find.text('自己输入或粘贴内容来生成图片'), findsOneWidget);
       // 书名/作者/正文/水印 = 4 框。
       expect(find.byType(TextField), findsNWidgets(4));
       expect(cardSpecOf(tester).quote, isEmpty);

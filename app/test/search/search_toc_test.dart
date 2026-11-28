@@ -52,7 +52,7 @@ void main() {
       await tester.pumpWidget(testApp(repo, initial: searchRoute(kQuery)));
       await tester.pumpAndSettle();
 
-      final Finder countText = find.text('1 结果');
+      final Finder countText = find.text('1 条结果');
       final Finder exportBtn = find.byTooltip('导出书单');
       expect(countText, findsOneWidget);
       expect(exportBtn, findsOneWidget);
@@ -89,7 +89,7 @@ void main() {
 
       expect(find.text('1 条'), findsOneWidget);
       expect(
-        tester.getCenter(find.text('实时联网·匿名')).dy,
+        tester.getCenter(find.text('在线 · 未登录')).dy,
         closeTo(tester.getCenter(find.text('1 条')).dy, 0.5),
       );
     });
@@ -102,8 +102,8 @@ void main() {
       await tester.pumpWidget(testApp(repo, initial: '/search?q=')); // 空词提交 = 条件浏览（6 书组）
       await tester.pumpAndSettle();
 
-      expect(find.text('条件浏览'), findsOneWidget);
-      expect(find.text('6 结果'), findsOneWidget);
+      expect(find.text('按条件筛选'), findsOneWidget);
+      expect(find.text('6 条结果'), findsOneWidget);
 
       // 目录钮在 Tab 切换行同一行的最右端（list 图标 = 帖子详情目录同款语义）。
       final Finder tocBtn = find.byTooltip('目录');
@@ -201,7 +201,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250)); // 联想 debounce（TESTING.md §3.5）
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
-      expect(find.text('1 结果'), findsOneWidget);
+      expect(find.text('1 条结果'), findsOneWidget);
 
       await tester.tap(find.byTooltip('目录'));
       await tester.pumpAndSettle();

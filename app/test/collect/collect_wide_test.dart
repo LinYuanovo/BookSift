@@ -40,15 +40,15 @@ void main() {
     expect(find.byType(CollectWideDashboard), findsOneWidget);
     expect(find.text('总进度'), findsNWidgets(2)); // 卡头 b + ring 中心 small
     expect(find.text('步骤 ②/④'), findsOneWidget); // dash-ring badge kind
-    expect(find.text('并发吧 · 2'), findsOneWidget);
+    expect(find.text('同时采集的贴吧 · 2'), findsOneWidget);
     expect(find.text('匿名 · 并发 2'), findsOneWidget); // badge origin-self
-    expect(find.text('四步流水'), findsOneWidget);
-    expect(find.text('实时日志 · 表格变体（宽屏）'), findsOneWidget);
+    expect(find.text('采集步骤'), findsOneWidget);
+    expect(find.text('实时日志'), findsOneWidget);
     // dash-wm 卡（watermark 透明变体 + sub）。
     expect(find.textContaining('2026-10-11 18:32', findRichText: true), findsOneWidget);
-    expect(find.text('完成后自动重建 FTS 增量索引 · 约 3s'), findsOneWidget);
+    expect(find.text('采完后会自动更新搜索索引（约 3 秒）'), findsOneWidget);
     // dash-forums 卡底 sub。
-    expect(find.text('各吧水位独立推进 · 杀进程 / 断网 / 取消 三态可重入'), findsOneWidget);
+    expect(find.text('每个吧单独记录进度 · 退出、断网或取消后都能接着采'), findsOneWidget);
     // medium 下 stat-grid c6 降为 3 列 ×2 行（index.html:994）。
     expect(tester.widget<StatGrid>(find.byType(StatGrid)).columns, 3);
     // dtable 表头五列（index.html:2890）。
@@ -81,9 +81,9 @@ void main() {
     expect(find.text('并发 2 · 仅 WiFi'), findsOneWidget);
     expect(find.text('立即采集'), findsOneWidget);
     // 三列行仍在：ring / forums / steps / wm / log。
-    expect(find.text('并发吧 · 2'), findsOneWidget);
-    expect(find.text('四步流水'), findsOneWidget);
-    expect(find.text('实时日志 · 表格变体（宽屏）'), findsOneWidget);
+    expect(find.text('同时采集的贴吧 · 2'), findsOneWidget);
+    expect(find.text('采集步骤'), findsOneWidget);
+    expect(find.text('实时日志'), findsOneWidget);
     for (final String th in <String>['时间', '来源', '事件', '详情', '状态']) {
       expect(find.text(th), findsOneWidget);
     }

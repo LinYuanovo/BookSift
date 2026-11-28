@@ -225,7 +225,7 @@ void main() {
 
       double panelHeight() => tester.getSize(find.byKey(kFilterCollapseKey)).height;
       expect(panelHeight(), greaterThan(0), reason: '初始展开');
-      expect(find.text('条件浏览'), findsOneWidget);
+      expect(find.text('按条件筛选'), findsOneWidget);
 
       // 下滑（手势上拖、offset 增大）超阈值 → 收起（高度 0）。
       await tester.drag(listFinder, const Offset(0, -400));

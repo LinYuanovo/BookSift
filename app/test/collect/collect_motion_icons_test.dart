@@ -34,7 +34,7 @@ void main() {
     // 关键断言：常规态会因 pulseRing 无限动画挂死；reduceMotion 通道必须能 settle。
     await tester.pumpAndSettle();
     expect(find.text('68%'), findsOneWidget);
-    expect(find.text('② 解析楼层 + 分类'), findsOneWidget);
+    expect(find.text('② 解析楼层与分类'), findsOneWidget);
   });
 
   testWidgets('调试演示态：长按「匿名模式」徽标注入设计稿快照，取消退出（kDebugMode 限定）', (WidgetTester tester) async {
@@ -57,7 +57,7 @@ void main() {
     expect(find.textContaining('冷却中 48m', findRichText: true), findsOneWidget);
 
     // 演示态取消 = 退出演示回空闲，不触真实控制器。
-    await tester.tap(find.text('取消采集（水位不推进）'));
+    await tester.tap(find.text('取消采集（下次会补采）'));
     await tester.pump();
     await tester.pump();
     expect(find.text('立即采集（预计2分钟）'), findsOneWidget);
