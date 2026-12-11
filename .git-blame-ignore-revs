@@ -1,0 +1,4 @@
+# git blame 忽略的纯格式化提交（GitHub 会自动识别；本地执行 git config blame.ignoreRevsFile .git-blame-ignore-revs）
+
+# style: 统一 dart format 格式
+8a413801bc047550320a485807ec438e117186d2
