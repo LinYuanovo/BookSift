@@ -39,7 +39,8 @@ import 'support/harness.dart';
 
 int _tmpSeq = 0;
 
-/// 打开 fixture 的独立可写副本（drift NativeDatabase；触发 beforeOpen，user_version=2 无迁移）。
+/// 打开 fixture 的独立可写副本（drift NativeDatabase；触发 beforeOpen）。fixture 刻意保持为
+/// 真实 v4 旧库（content_store_test 依赖它验证旧库只读与升级），打开副本时会迁移到当前 schemaVersion。
 ///
 /// **只能在 plain test() / setUp 里调用**：内含 Directory.createTemp、File.copy 等真实
 /// dart:io 异步，放进 testWidgets 会在假时钟区永不返回。
