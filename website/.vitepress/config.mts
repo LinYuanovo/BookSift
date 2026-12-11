@@ -15,7 +15,7 @@ export default defineConfig({
   base: '/BookSift/',
   lang: 'zh-CN',
   title: '扫书汇',
-  description: '贴吧「扫书帖」离线书单浏览器 —— 使用文档与图文教程',
+  description: '贴吧扫书帖离线整理工具 —— 使用指南与说明文档',
   cleanUrls: true,
   lastUpdated: true,
 
@@ -58,22 +58,22 @@ export default defineConfig({
           items: [
             { text: '下载与安装', link: '/guide/getting-started' },
             { text: '首页、榜单与随机书荒', link: '/guide/browse' },
-            { text: '搜索与五维筛选', link: '/guide/search' },
-            { text: '书聚合页与帖子阅读', link: '/guide/read' },
+            { text: '搜索与筛选', link: '/guide/search' },
+            { text: '看书单与看原帖', link: '/guide/read' },
           ],
         },
         {
-          text: '进阶',
+          text: '进阶使用',
           items: [
-            { text: '采集中心', link: '/guide/collect' },
-            { text: '分享与导出', link: '/guide/share' },
+            { text: '自己采集新帖', link: '/guide/collect' },
+            { text: '分享图与导出书单', link: '/guide/share' },
             { text: '主题、字体与宽屏', link: '/guide/personalize' },
-            { text: 'App 更新与数据包', link: '/guide/update' },
+            { text: '版本更新与数据包', link: '/guide/update' },
           ],
         },
         {
-          text: '说明',
-          items: [{ text: '数据来源与合规', link: '/guide/data' }],
+          text: '更多说明',
+          items: [{ text: '数据来源与隐私', link: '/guide/data' }],
         },
       ],
       '/development/': [

@@ -122,7 +122,7 @@ UpdateFetchException toUpdateFetchException(Object error) {
 /// 更新源类别（UI「来源」标注用）。
 enum UpdateSourceKind {
   github('GitHub Releases'),
-  staticJson('静态备源');
+  staticJson('备用更新源');
 
   const UpdateSourceKind(this.label);
 

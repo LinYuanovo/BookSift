@@ -139,7 +139,7 @@ class CollectRunningView extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(top: s.space4),
           child: CollectButton(
-            label: state.phase == CollectPhase.stopping ? '正在停止…' : '取消采集（水位不推进）',
+            label: state.phase == CollectPhase.stopping ? '正在停止…' : '取消采集（下次会补采）',
             kind: CollectButtonKind.dangerSoft,
             block: true,
             onPressed: state.phase == CollectPhase.stopping ? null : onCancel,

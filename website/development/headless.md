@@ -1,40 +1,40 @@
 # Headless CLI 与 API
 
-App 的采集编排（`CollectService`）、检索（`Queries`）、分类器与入库管线都是**纯 Dart**，可以在不启动 Flutter 的前提下驱动 —— 排错、验证、脚本化采集都走这条路，不用起 GUI。
+采集调度（`CollectService`）、本地检索（`Queries`）、分类器和入库逻辑都是**纯 Dart** 实现，不需要启动 Flutter 图形界面就能跑——平时排错、自动化测试或者在命令行脚本里跑采集都走这条路。
 
-`app/lib/booksift.dart` 是它们对外的门面 barrel，刻意**只导出不依赖 flutter 的库**。
+`app/lib/booksift.dart` 是对外暴露的纯 Dart 入口，里面刻意不引入任何依赖 `package:flutter` 的代码。
 
 ## 编译并自检
 
 ```powershell
 cd app
-& C:\flutter\bin\dart.bat build cli          # 一次编译，bundle 自带 sqlite3.dll
+& C:\flutter\bin\dart.bat build cli          # 编译 CLI，产物目录自带 sqlite3.dll
 $exe = ".\build\cli\windows_x64\bundle\bin\booksift.exe"
 
-& $exe doctor                                 # 环境自检（零网络）
-& $exe --version                             # 输出 CLI 版本
+& $exe doctor                                 # 本地环境自检（不联网）
+& $exe --version                             # 查看当前 CLI 版本
 ```
 
-发布前可用仓库根目录的 `pwsh tools/smoke_cli.ps1` 复建 bundle，并检查版本、分类、doctor、只读采集计划和网络闸门输出；整个过程有墙钟超时。
+发布前可以用根目录的 `pwsh tools/smoke_cli.ps1` 重新编译 bundle，顺便验证版本号、分类、自检、只读采集计划和网络开关控制；整个脚本自带超时保护。
 
-也可以用 `dart run bin/booksift.dart` 直接跑，但每次都会往 **stdout** 打一行 `Running build hooks...`，会污染 `--json` 输出 —— 要管道给 `jq` 就用编译好的 exe。
+开发时也能直接用 `dart run bin/booksift.dart` 跑，不过每次都会先往 **stdout** 输出一行 `Running build hooks...`，会混进 `--json` 输出里——如果需要用管道接 `jq`，建议跑编译好的 `booksift.exe`。
 
-## 子命令
+## 常用子命令
 
-| 命令 | 作用 | 网络 |
+| 命令 | 作用 | 是否联网 |
 | --- | --- | --- |
-| `doctor` | 环境自检：runtime / sqlite3 / 库 / 词典 / 种子包 | 零 |
-| `stats` | 各表行数、五维计数、关注吧水位、settings、数据截至日 | 零 |
-| `query <词>` | 六维检索（≥3 字走 FTS，2 字词 LIKE 兜底）；`--suggest` 走书名联想 | 零 |
-| `facets` | 按已选年份/月/旬/来源/类别返回五维联动候选计数 | 零 |
-| `hot` / `random` / `timeline` | 热门书名、随机书荒与最新时间线 | 零 |
-| `rank` | 推荐次数榜或字数榜；支持全时段、本年、本月、近 30 天 | 零 |
-| `show book <gid>` | 书聚合头、三分计数和评价列表；支持筛选、排序与分页 | 零 |
-| `show post <pid>` | 帖子、楼层、楼层图片和提及书目计数 | 零 |
-| `classify` | 离线跑 v3 分类器：kind / flag / 命中规则 / 书名 / 词典锚点 | 零 |
-| `logs` | 导出库里 `collection_logs` 的历史运行汇总 | 零 |
-| `seed` | 体检内置种子包：manifest + zip 大小 / SHA256 | 零 |
-| `collect` | 增量采集；**默认只出计划（零请求）** | `--net` + 环境变量双闸 |
+| `doctor` | 环境自检：运行环境 / sqlite3 / 数据库 / 词典 / 种子包 | 否 |
+| `stats` | 统计各表行数、筛选维度计数、关注吧进度、设置和数据截至日 | 否 |
+| `query <词>` | 关键词加条件搜索（≥3 字走 FTS，2 字用 LIKE）；加 `--suggest` 走书名联想 | 否 |
+| `facets` | 按当前选好的年/月/旬/来源/类别返回联动计数 | 否 |
+| `hot` / `random` / `timeline` | 查看热门书名、随机书荒和最新时间线 | 否 |
+| `rank` | 推荐次数榜或字数榜；支持全时段、本年、本月、近 30 天 | 否 |
+| `show book <gid>` | 看单本书的汇总统计和评价列表；支持筛选、排序与分页 | 否 |
+| `show post <pid>` | 看帖子信息、楼层正文、图片和提到的书目 | 否 |
+| `classify` | 离线运行 v3 分类器：查看判定类型、命中规则、提取书名和词典匹配 | 否 |
+| `logs` | 回放或导出历史采集日志 | 否 |
+| `seed` | 检查内置种子包：读取 manifest、核对文件大小和 SHA256 | 否 |
+| `collect` | 增量采集；**默认只输出计划，不发请求** | 需同时传 `--net` 与环境变量 |
 
 ```powershell
 & $exe --json --db <path> stats
@@ -47,22 +47,22 @@ $exe = ".\build\cli\windows_x64\bundle\bin\booksift.exe"
 & $exe --json --db $HOME\Documents\app.sqlite query 无限 --limit 5 | jq '.total,.items[0].name'
 ```
 
-## 输出与日志约定
+## 输出和日志格式
 
-- 默认：人读文本 → stdout，运行日志同样 → stdout；
-- `--json`：**结果 JSON → stdout，运行日志 JSONL → stderr**；失败时 stdout 仍为单个 `{"error":...}` 对象，所以 `... --json | jq .` 输出干净；
-- `logs --run <run-id>` 或 `logs --file <path>`：回放逐条 JSONL 事件；可用 `--scope`、`--level`、`--event` 精确筛选，`--limit` 返回筛选结果末尾 N 条（0 为全部），不需要数据库；
-- `--log-dir`（默认 `logs/`，已 gitignore）：每次运行落一份 `logs/<run_id>.jsonl`，一行一事件，字段固定 `run/seq/ts/level/scope/event/detail/data`；`seq` 单调，可查丢行；`run_id` = `yyyyMMdd-HHmmss-<pid>`；`--no-log-file` 可关；
-- 退出码：`0` 成功 / `1` 采集或运行失败 / `2` 参数错误 / `3` 网络闸门未放行；运行中切离 Wi-Fi 也返回 3，并在结果里标记 `networkGateBlocked`。采集或解析失败结果带 `failed: true` 并返回 1。
+- 默认输出：可读文本打印到 stdout，运行日志同样输出到 stdout；
+- `--json` 模式：**结果 JSON 输出到 stdout，JSONL 运行日志输出到 stderr**；就算出错，stdout 也只会打印一个合法的 `{"error":...}` 对象，接 `| jq .` 不会乱掉；
+- `logs --run <run-id>` 或 `logs --file <path>`：把 JSONL 日志里的事件逐条回放出来，支持 `--scope`、`--level`、`--event` 过滤，以及用 `--limit` 取末尾几条（传 0 返回全部），不需要指定数据库；
+- `--log-dir`（默认 `logs/`，已被 gitignore）：每次运行都会写一份 `logs/<run_id>.jsonl`，一行一条记录，包含 `run/seq/ts/level/scope/event/detail/data`，`seq` 严格递增方便查漏；`run_id` 格式为 `yyyyMMdd-HHmmss-<pid>`；加 `--no-log-file` 可不落盘；
+- 退出码：`0` 成功 / `1` 运行或采集失败 / `2` 参数有误 / `3` 未放行网络开关或途中切离 Wi-Fi；其中途中断网在结果里会标出 `networkGateBlocked`。采集失败会返回 `failed: true` 并以退出码 1 结束。
 
-## 网络闸门
+## 网络保护开关
 
-只有 `collect --net` 会发真实请求，且必须**双闸同时放行**：命令行 `--net` + 环境变量 `BOOKSIFT_NET=1`，并受 `--budget` 上限约束。缺一个就直接以退出码 `3` 退出，不会偷偷发请求。启用「仅 Wi-Fi」时，Android / iOS / macOS App 查询系统活动网络；Windows CLI 查询默认路由网卡，Linux CLI 检查无线默认路由；无法确认时不发送请求。
+只有 `collect --net` 会真的发起网络请求，而且必须**同时满足两个条件**：命令行传 `--net`，并且环境变量设置 `BOOKSIFT_NET=1`，同时还要受 `--budget` 上限约束。缺任何一个都会直接返回退出码 `3`，绝不会悄悄联网。开启「仅 Wi-Fi」时，移动端和 macOS 会查系统当前活动网络，Windows CLI 查默认路由网卡，Linux CLI 查无线默认路由；只要确认不了是 Wi-Fi 就不发请求。
 
-## 编程接入（不走 CLI）
+## 在 Dart 代码里直接调用
 
 ```dart
-import 'package:booksift/booksift.dart';   // 纯 Dart barrel，零 flutter 依赖
+import 'package:booksift/booksift.dart';   // 纯 Dart 入口，不依赖 flutter
 
 final AppDatabase db = HeadlessEnv.openDb('path/to/app.sqlite');
 final BookQueryApi api = BookQueryApi(db);
@@ -70,18 +70,18 @@ final SearchOutcome hits = await api.search(const SearchFilter(query: '无限流
 await db.close();
 ```
 
-装配约定：
+维护这部分代码时要注意几条边界：
 
-- `lib/booksift.dart` **只导出不依赖 flutter 的库** —— 漏进一个 `package:flutter` 依赖，`dart run` 就会直接解析失败；
-- riverpod 装配单独放在 `collect_providers.dart` / `collect_repository_providers.dart` / `queries_providers.dart`，不进 barrel；
-- `CollectService` / `Queries` / `CollectRepository` 三个实现文件必须保持纯 Dart；
-- 采集逐条日志走 `CollectService(onLog:)`（不裁剪），UI 快照的 `logs` 有 200 条上限，两者分工不同。
+- `lib/booksift.dart` **绝不能导出任何直接或间接依赖 `package:flutter` 的文件**，一旦混进来，`dart run` 就会报错；
+- Riverpod provider 装配独立写在 `collect_providers.dart`、`collect_repository_providers.dart`、`queries_providers.dart` 里，不放进纯 Dart 入口；
+- `CollectService`、`Queries`、`CollectRepository` 这三个核心实现文件要保持纯 Dart；
+- 采集时的完整逐条日志通过 `CollectService(onLog:)` 回调流出，而 UI 状态里的 `logs` 只缓存最近 200 条用来展示。
 
-## 已知边界
+## 已知限制
 
-- `--db` 缺省猜 macOS/Linux/Windows 的桌面落点（Windows 为 `~\Documents\app.sqlite`）；App 没跑过则文件不存在，需要显式 `--db`；
-- CLI **不做种子导入**（`seed_import.dart` 依赖 `AssetBundle`，需要 Flutter 环境），`seed` 子命令只校验完整性；
-- `show book` 返回聚合头、三分计数和评价列表；支持语义筛选、排序及 `--limit` / `--offset` 分页；
-- 不要把 `--db` 指向研究产物库：drift 打开时会跑迁移并**改写文件**，先拷副本。
+- `--db` 不传时会按平台默认位置去找桌面端数据库（Windows 为 `~\Documents\app.sqlite`）；如果桌面端 App 从没启动过，需要自己显式传 `--db`；
+- CLI **不负责导入种子包**（导入实现依赖 Flutter 的 `AssetBundle`），`seed` 命令只做包完整性检查；
+- `show book` 会返回书本汇总、三种分类计数和评价列表，支持筛选、排序与 `--limit` / `--offset` 分页；
+- 调试时千万别把 `--db` 直接指向 `work/` 下的研究库：drift 打开数据库时会跑迁移改写文件，先拷个副本再测。
 
-完整字段契约、不变量与待补缺口清单见 `app/HEADLESS.md`。
+更细的字段定义和边界说明可以翻 `app/HEADLESS.md`。

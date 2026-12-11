@@ -161,7 +161,7 @@ void main() {
       expect(segmentText(tester, '深色').style?.fontWeight, FontWeight.w400);
 
       expect(find.text('减弱动效'), findsOneWidget);
-      expect(find.text('全部动效退化为 ≤100ms opacity · 实时生效'), findsOneWidget);
+      expect(find.text('减少滑动和弹出动画，改为快速淡入淡出'), findsOneWidget);
       final Switch sw = tester.widget<Switch>(
         find.descendant(of: find.widgetWithText(ListTile, '减弱动效'), matching: find.byType(Switch)),
       );

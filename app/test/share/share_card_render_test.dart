@@ -117,7 +117,7 @@ void main() {
         throwsA(isA<ShareRenderException>().having(
           (ShareRenderException e) => e.message,
           'message',
-          contains('不在当前界面'),
+          contains('卡片还没准备好，请确认预览已显示后再试'),
         )),
       );
     });

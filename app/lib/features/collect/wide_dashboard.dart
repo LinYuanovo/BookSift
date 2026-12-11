@@ -253,7 +253,7 @@ class _DashRing extends StatelessWidget {
                     style: AppTypography.tabular(t.title.copyWith(color: c.text)),
                   ),
                   Text(
-                    '帖 · 今日新入库，首页将出现「自采」徽标',
+                    '帖 · 今日新采入库，首页将标出「自采」',
                     style: t.caption.copyWith(color: c.textMuted),
                   ),
                 ],
@@ -262,7 +262,7 @@ class _DashRing extends StatelessWidget {
           ],
         ),
         CollectButton(
-          label: stopping ? '正在停止…' : '取消采集（水位不推进）',
+          label: stopping ? '正在停止…' : '取消采集（下次会补采）',
           kind: CollectButtonKind.dangerSoft,
           block: true,
           small: true,
@@ -289,7 +289,7 @@ class _DashForums extends ConsumerWidget {
     return DashCard(
       children: <Widget>[
         _DashHd(
-          title: '并发吧 · ${state.forums.length}',
+          title: '同时采集的贴吧 · ${state.forums.length}',
           badge: CollectBadge(
             label: '$mode · 并发 $concurrency',
             variant: CollectBadgeVariant.originSelf,
@@ -299,7 +299,7 @@ class _DashForums extends ConsumerWidget {
         // 卡底 sub（index.html:2858 margin-top:auto）。
         const Spacer(),
         Text(
-          '各吧水位独立推进 · 杀进程 / 断网 / 取消 三态可重入',
+          '每个吧单独记录进度 · 退出、断网或取消后都能接着采',
           style: t.caption.copyWith(color: c.textMuted),
         ),
       ],
@@ -375,7 +375,7 @@ class _DashSteps extends StatelessWidget {
     final AppSpacing s = AppSpacing.of(context);
     return DashCard(
       children: <Widget>[
-        PanelTitle(label: '四步流水', iconName: 'play', marginBottom: s.space2),
+        PanelTitle(label: '采集步骤', iconName: 'play', marginBottom: s.space2),
         StepsTimeline(globalStep: globalStep, activeDetail: activeDetail),
       ],
     );
@@ -400,7 +400,7 @@ class _DashWm extends StatelessWidget {
           plain: true,
         ),
         Text(
-          '完成后自动重建 FTS 增量索引 · 约 3s',
+          '采完后会自动更新搜索索引（约 3 秒）',
           style: t.caption.copyWith(color: c.textMuted),
         ),
       ],
@@ -418,7 +418,7 @@ class _DashLog extends StatelessWidget {
   Widget build(BuildContext context) {
     return DashCard(
       children: <Widget>[
-        PanelTitle(label: '实时日志 · 表格变体（宽屏）', iconName: 'list', marginBottom: 0),
+        PanelTitle(label: '实时日志', iconName: 'list', marginBottom: 0),
         LogTable(entries: entries),
       ],
     );

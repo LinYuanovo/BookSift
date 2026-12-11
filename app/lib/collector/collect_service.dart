@@ -52,7 +52,7 @@ const int kPostRn = 30;
 const int kListRetries = 3;
 
 /// §8.12 全局降级横幅文案。
-const String kBannerApiBroken = '贴吧接口似乎已变更或网络持续异常，本轮采集已暂停；离线检索与阅读不受影响';
+const String kBannerApiBroken = '贴吧接口似乎有变化或网络不太稳定，本轮采集已暂停；本地离线看书和搜索不受影响';
 
 typedef CollectStateSink = void Function(CollectRunState state);
 
@@ -674,7 +674,7 @@ class CollectService {
         return;
       } on BudgetExhaustedException catch (e) {
         _budgetExhausted = true;
-        _banner ??= '今日请求预算已用完（≤${e.limit}），明日 0 点自动恢复';
+        _banner ??= '今天的采集次数已达上限（${e.limit} 次），明天零点后自动恢复';
         _log('全局', '频控', _banner!, level: CollectLogLevel.warn);
         ctx.outcome = _ForumOutcome.budget;
         return;
@@ -993,7 +993,7 @@ class CollectService {
     _log(
       '全局',
       '降级',
-      '登录态失效（${e.message}）→ 本轮起回退匿名档；请到设置页「BDUSS 导入」行重新导入',
+      'BDUSS 登录已失效（${e.message}）→ 本轮起按未登录模式运行；请去设置页重新填写',
       level: CollectLogLevel.warn,
     );
     onAccountInvalid?.call();
@@ -1027,7 +1027,7 @@ class CollectService {
         return v;
       } on BudgetExhaustedException {
         _budgetExhausted = true;
-        _banner ??= '今日请求预算已用完（≤$budgetLimit），明日 0 点自动恢复';
+        _banner ??= '今天的采集次数已达上限（$budgetLimit 次），明天零点后自动恢复';
         throw const _StopSignal(_StopReason.budget);
       } on CollectCanceledException {
         throw const _StopSignal(_StopReason.canceled);

@@ -167,7 +167,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250)); // 联想 debounce（TESTING.md §3.5）
       await tester.pumpAndSettle();
 
-      expect(find.text('联想'), findsOneWidget);
+      expect(find.text('书名联想'), findsOneWidget);
       expect(find.text('《十日终焉》'), findsWidgets, reason: '联想行（设计 .sg 行 :1289）');
       expect(pageMaterialIcons(), findsNothing);
       expect(pageIconAssets(tester), contains('assets/icons/search.svg'));
@@ -177,7 +177,7 @@ void main() {
       final ProviderContainer container = containerOf(tester, find.byType(SearchPage));
       expect(container.read(searchDraftProvider).submitted, isTrue);
       expect(container.read(searchDraftProvider).filter.query, '十日终焉');
-      expect(find.text('1 结果'), findsOneWidget);
+      expect(find.text('1 条结果'), findsOneWidget);
       expect(pageMaterialIcons(), findsNothing, reason: '结果态守卫同样为零');
     });
 
@@ -186,7 +186,7 @@ void main() {
       await tester.pumpWidget(searchApp(repo, initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89'));
       await tester.pumpAndSettle();
 
-      final Finder clearBtn = find.byTooltip('清空并回搜索台');
+      final Finder clearBtn = find.byTooltip('清空并返回');
       expect(clearBtn, findsOneWidget);
       expect(
         tester.widget<AppIcon>(find.descendant(of: clearBtn, matching: find.byType(AppIcon))).assetName,
@@ -221,7 +221,7 @@ void main() {
       expect(container.read(searchDraftProvider).filter.query, '十日终焉');
 
       // 回搜索台做长按/左滑回归。
-      await tester.tap(find.byTooltip('清空并回搜索台'));
+      await tester.tap(find.byTooltip('清空并返回'));
       await tester.pumpAndSettle();
 
       await tester.longPress(find.widgetWithText(InkWell, '十日终焉'));
@@ -243,7 +243,7 @@ void main() {
       await tester.pumpWidget(searchApp(repo, initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89'));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 结果'), findsOneWidget);
+      expect(find.text('1 条结果'), findsOneWidget);
       final Finder exportBtn = find.byTooltip('导出书单');
       expect(exportBtn, findsOneWidget);
       expect(

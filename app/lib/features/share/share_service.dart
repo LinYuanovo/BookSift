@@ -138,11 +138,11 @@ Future<Uint8List> renderPng(
 }) async {
   final BuildContext? context = boundaryKey.currentContext;
   if (context == null) {
-    throw const ShareRenderException('卡片不在当前界面，请确认预览已显示后再导出');
+    throw const ShareRenderException('卡片还没准备好，请确认预览已显示后再试');
   }
   final RenderObject? object = context.findRenderObject();
   if (object is! RenderRepaintBoundary) {
-    throw const ShareRenderException('导出锚点未指向 RepaintBoundary');
+    throw const ShareRenderException('图片生成失败，请重试');
   }
   try {
     final ui.Image image = await object.toImage(pixelRatio: pixelRatio);
@@ -151,7 +151,7 @@ Future<Uint8List> renderPng(
         format: ui.ImageByteFormat.png,
       );
       if (data == null) {
-        throw const ShareRenderException('栅格化返回空字节');
+        throw const ShareRenderException('图片生成失败，请重试');
       }
       return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } finally {
@@ -161,7 +161,7 @@ Future<Uint8List> renderPng(
     rethrow;
   } on Object catch (error) {
     // 未完成绘制（layer 未生成）等：转成可操作提示，不把裸断言抛给 UI。
-    throw ShareRenderException('卡片栅格化失败：$error');
+    throw ShareRenderException('图片生成失败：$error');
   }
 }
 
@@ -248,7 +248,7 @@ final class PlatformShareSink implements ShareSink {
       return ShareOutcome(
         ShareOutcomeKind.saved,
         path: path,
-        message: '已存到应用目录；点「分享…」可在系统面板保存到相册',
+        message: '已保存到应用文件夹；点「分享…」可以存到相册或发给好友',
       );
     }
     try {
@@ -272,7 +272,7 @@ final class PlatformShareSink implements ShareSink {
       return ShareOutcome(
         ShareOutcomeKind.saved,
         path: path,
-        message: '保存对话框不可用（$error），已写入应用文档目录',
+        message: '无法打开保存窗口（$error），已保存到文档文件夹',
       );
     }
   }
@@ -307,13 +307,13 @@ final class PlatformShareSink implements ShareSink {
       if (fallback.kind == ShareOutcomeKind.cancelled) {
         return ShareOutcome(
           ShareOutcomeKind.unsupported,
-          message: '系统分享不可用（$error），保存对话框也已取消',
+          message: '当前系统不支持直接分享（$error），保存也已取消',
         );
       }
       return ShareOutcome(
         fallback.kind,
         path: fallback.path,
-        message: '系统分享不可用（$error），已改为保存到：${fallback.path}',
+        message: '当前系统不支持直接分享（$error），已改为保存到：${fallback.path}',
       );
     }
   }

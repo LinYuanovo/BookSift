@@ -156,7 +156,7 @@ void main() {
     final double center0 = centerPaneWidth(tester);
 
     // ① 拖导航栏分隔条：向右 60 → 导航栏宽 +60，中间功能区随之变窄（详情栏按比例分余量）。
-    await longPressDrag(tester, find.byTooltip('拖动 · 调整导航栏宽度'), 60);
+    await longPressDrag(tester, find.byTooltip('拖动调整导航栏宽度'), 60);
     expect(railWidth(tester), closeTo(316, 1));
     expect(centerPaneWidth(tester), lessThan(center0));
 
@@ -164,11 +164,11 @@ void main() {
     //    中间功能区等量变窄（用户反馈修正：旧实现与指针反向）。
     final double center1 = centerPaneWidth(tester);
     final double splitter1 = tester
-        .getCenter(find.byTooltip('拖动 · 调整详情栏占比'))
+        .getCenter(find.byTooltip('拖动调整详情栏宽度'))
         .dx;
-    await longPressDrag(tester, find.byTooltip('拖动 · 调整详情栏占比'), -120);
+    await longPressDrag(tester, find.byTooltip('拖动调整详情栏宽度'), -120);
     expect(
-      tester.getCenter(find.byTooltip('拖动 · 调整详情栏占比')).dx,
+      tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx,
       closeTo(splitter1 - 120, 2),
       reason: '分隔条跟着指针走（左拖 = 左移）',
     );
@@ -220,13 +220,13 @@ void main() {
     final TestGesture mouse = await createTestMouse(tester);
 
     // 导航栏分隔条：右拖 +60 → 变宽 60；再左拖 -60 → 回到原宽。
-    await mouseDrag(tester, mouse, find.byTooltip('拖动 · 调整导航栏宽度'), 60);
+    await mouseDrag(tester, mouse, find.byTooltip('拖动调整导航栏宽度'), 60);
     expect(
       railWidth(tester),
       closeTo(rail0 + 60, 1.5),
       reason: '指针向右 → 分隔条向右（导航栏变宽）',
     );
-    await mouseDrag(tester, mouse, find.byTooltip('拖动 · 调整导航栏宽度'), -60);
+    await mouseDrag(tester, mouse, find.byTooltip('拖动调整导航栏宽度'), -60);
     expect(
       railWidth(tester),
       closeTo(rail0, 1.5),
@@ -236,11 +236,11 @@ void main() {
     // 中间 | 详情分隔条：左拖 -120 → 分隔条左移 120 = 详情栏变宽 120（与左导航那条反向，
     // 因为详情栏在分隔条右侧）。
     final double splitter0 = tester
-        .getCenter(find.byTooltip('拖动 · 调整详情栏占比'))
+        .getCenter(find.byTooltip('拖动调整详情栏宽度'))
         .dx;
-    await mouseDrag(tester, mouse, find.byTooltip('拖动 · 调整详情栏占比'), -120);
+    await mouseDrag(tester, mouse, find.byTooltip('拖动调整详情栏宽度'), -120);
     expect(
-      tester.getCenter(find.byTooltip('拖动 · 调整详情栏占比')).dx,
+      tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx,
       closeTo(splitter0 - 120, 2),
       reason: '指针向左 → 分隔条向左（跟手）',
     );
@@ -249,9 +249,9 @@ void main() {
       closeTo(center0 - 120, 2),
       reason: '详情栏变宽 → 中间栏等量变窄',
     );
-    await mouseDrag(tester, mouse, find.byTooltip('拖动 · 调整详情栏占比'), 120);
+    await mouseDrag(tester, mouse, find.byTooltip('拖动调整详情栏宽度'), 120);
     expect(
-      tester.getCenter(find.byTooltip('拖动 · 调整详情栏占比')).dx,
+      tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx,
       closeTo(splitter0, 2),
       reason: '指针向右 → 分隔条向右（回到原位）',
     );

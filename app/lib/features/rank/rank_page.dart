@@ -172,7 +172,7 @@ class _RankPageState extends ConsumerState<RankPage> {
                 Padding(
                   padding: EdgeInsets.fromLTRB(s.space1, 0, s.space1, s.space3),
                   child: Text(
-                    '按小说字数排序，提取原文中的明确字数标注；书评长度不计入，未知字数不入榜',
+                    '按小说字数排序（提取原帖里标明的字数，不算书评长度，没写字数的不入榜）',
                     style: t.caption.copyWith(color: c.textMuted),
                   ),
                 ),
@@ -217,8 +217,8 @@ class _RankPageState extends ConsumerState<RankPage> {
       // §5.13 空态：该时段无数据（如自采初期「本月」为空）。
       return AppEmptyState(
         key: ValueKey<String>('rank-empty-$query'),
-        title: '该时段暂无推荐',
-        message: '自采入库后会实时更新本月/近30天榜单',
+        title: '这段时间还没有上榜的书',
+        message: '自己采入新帖后，本月和近 30 天榜单会跟着更新',
         svgIcon: 'flame', // 热门榜空态用设计稿 SVG 线稿（页内零 Material Icon 红线，index.html:1942）
         action: AppButton(
           label: '看看全时段',
@@ -326,7 +326,7 @@ class _RankListRow extends StatelessWidget {
     final AppTypography t = AppTypography.of(context);
     final AppSpacing s = AppSpacing.of(context);
     final bool top3 = rank < 3;
-    final String author = (row.author ?? '').isEmpty ? '作者佚' : row.author!;
+    final String author = (row.author ?? '').isEmpty ? '作者未知' : row.author!;
     return InkWell(
       key: ValueKey<String>('rank-row-$rank'),
       onTap: () {
@@ -417,7 +417,7 @@ class _RankNote extends StatelessWidget {
           SizedBox(width: s.space2),
           Expanded(
             child: Text(
-              '数据截至 $cutoff · 内置库',
+              '数据统计至 $cutoff · 内置书库',
               style: AppTypography.tabular(t.caption.copyWith(color: c.textMuted)),
             ),
           ),

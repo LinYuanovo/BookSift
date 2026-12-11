@@ -347,7 +347,7 @@ class DefaultSeedImporter implements SeedImporter {
       yield const SeedImportState(
         phase: SeedImportPhase.extracting,
         progress: 0.02,
-        message: '读取内置种子包…',
+        message: '正在读取内置书库…',
       );
       // asset 一次性物化为 ByteData（≈54MB，rootBundle 无真流式 API；对标扫书 App 首启同款做法），
       // 之后的 sha256/解压全部落盘流式处理，不再双份驻留内存。
@@ -357,7 +357,7 @@ class DefaultSeedImporter implements SeedImporter {
       yield const SeedImportState(
         phase: SeedImportPhase.extracting,
         progress: 0.08,
-        message: '校验并解压 seed.db…',
+        message: '正在校验并解压书库…',
       );
       final Uint8List bytes = zipBytes.buffer.asUint8List(
         zipBytes.offsetInBytes,
@@ -378,7 +378,7 @@ class DefaultSeedImporter implements SeedImporter {
       yield const SeedImportState(
         phase: SeedImportPhase.importing,
         progress: 0.40,
-        message: '导入内容表…',
+        message: '正在写入本地书库…',
       );
       final _ImportOutcome outcome = await _importAttached(
         prepared.seedDbPath,
@@ -390,8 +390,8 @@ class DefaultSeedImporter implements SeedImporter {
         phase: SeedImportPhase.done,
         progress: 1,
         message:
-            '基础包 v${manifest.version} 导入完成 ${_countsSummary(outcome.counts)}'
-            '${outcome.ftsReady || desired == FtsMode.off ? '' : '（FTS 待后台重建 rebuildFts()）'}',
+            '基础书库 v${manifest.version} 已导入 ${_countsSummary(outcome.counts)}'
+            '${outcome.ftsReady || desired == FtsMode.off ? '' : '（搜索索引将在后台接着建好）'}',
       );
     } on SeedImportException catch (e) {
       yield SeedImportState(phase: SeedImportPhase.error, message: e.message);
@@ -425,7 +425,7 @@ class DefaultSeedImporter implements SeedImporter {
       yield const SeedImportState(
         phase: SeedImportPhase.extracting,
         progress: 0.05,
-        message: '校验并解压完整包…',
+        message: '正在校验并解压完整书库…',
       );
       final String? expectedZipSha = assetManifest?.sha256;
       final _PrepareResult prepared = await Isolate.run(
@@ -446,7 +446,7 @@ class DefaultSeedImporter implements SeedImporter {
       yield SeedImportState(
         phase: SeedImportPhase.importing,
         progress: 0.40,
-        message: embedded.ftsPrebuilt ? '导入内容表（含预建 FTS 影子表）…' : '导入内容表…',
+        message: embedded.ftsPrebuilt ? '正在写入完整书库（含预建索引）…' : '正在写入完整书库…',
       );
       final _ImportOutcome outcome = await _importAttached(
         prepared.seedDbPath,
@@ -458,9 +458,9 @@ class DefaultSeedImporter implements SeedImporter {
         phase: SeedImportPhase.done,
         progress: 1,
         message:
-            '完整包 v${embedded.version} 导入完成 ${_countsSummary(outcome.counts)}；'
-            '${outcome.ftsReady || desired == FtsMode.off ? 'FTS 预建已就位，跳过重建' : 'FTS 待后台重建 rebuildFts()'
-                      '${outcome.ftsError == null ? '' : '（影子表复制失败: ${outcome.ftsError}）'}'}',
+            '完整书库 v${embedded.version} 导入完成 ${_countsSummary(outcome.counts)}；'
+            '${outcome.ftsReady || desired == FtsMode.off ? '搜索索引已就绪，跳过重建' : '搜索索引将在后台接着建好'
+                      '${outcome.ftsError == null ? '' : '（索引复制失败: ${outcome.ftsError}）'}'}',
       );
     } on SeedImportException catch (e) {
       yield SeedImportState(phase: SeedImportPhase.error, message: e.message);
@@ -540,7 +540,7 @@ class DefaultSeedImporter implements SeedImporter {
               yield msg.cancelled
                   ? const SeedImportState(
                       phase: SeedImportPhase.error,
-                      message: 'FTS 重建已取消（可重新发起）',
+                      message: '搜索索引重建已取消（下次打开会自动继续）',
                     )
                   : SeedImportState(
                       phase: SeedImportPhase.done,
@@ -1607,7 +1607,7 @@ Future<void> _ftsRebuildIsolate(_FtsJob job) async {
           _FtsEventKind.done,
           progress: 1,
           message:
-              'FTS 重建完成：$processed 行 / ${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s',
+              '搜索索引重建完成：$processed 行 / ${(sw.elapsedMilliseconds / 1000).toStringAsFixed(1)}s',
         ),
       );
     }

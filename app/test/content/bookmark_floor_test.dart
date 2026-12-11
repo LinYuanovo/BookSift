@@ -224,7 +224,7 @@ void main() {
       );
       expect(bookmark.child?.key, const ValueKey<bool>(true));
 
-      expect(find.text('已加入书签（含楼层位置）'), findsOneWidget);
+      expect(find.text('已加入书签，会记住当前楼层'), findsOneWidget);
       final Bookmark bm = repo.bookmarks.single;
       expect(bm.postRef, 18293);
       expect(bm.floorSeq, 1, reason: '单楼帖首个可见楼层 = 1 楼');

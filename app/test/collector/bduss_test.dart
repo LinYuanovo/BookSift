@@ -452,8 +452,8 @@ void main() {
           .where((CollectLogEntry e) => e.event == '降级')
           .toList();
       expect(logs, hasLength(1));
-      expect(logs.single.detail, contains('登录态失效'));
-      expect(logs.single.detail, contains('重新导入'));
+      expect(logs.single.detail, contains('登录已失效'));
+      expect(logs.single.detail, contains('重新填写'));
     });
 
     test('匿名档（未导入）不触发降级；429 风控不算登录失效', () async {
@@ -556,14 +556,14 @@ void main() {
 
     testWidgets('未导入：匿名模式徽标 + 每日配额 300', (WidgetTester tester) async {
       await pumpCollect(tester);
-      expect(find.text('未导入 BDUSS · 每日配额 300'), findsOneWidget);
+      expect(find.text('未登录 · 每天最多请求 300 次'), findsOneWidget);
       expect(find.text('匿名模式'), findsWidgets);
       expect(find.text('账号模式'), findsNothing);
     });
 
     testWidgets('已导入：账号模式徽标 + 每日配额 600', (WidgetTester tester) async {
       await pumpCollect(tester, bduss: kFakeBduss);
-      expect(find.text('已导入 BDUSS · 每日配额 600'), findsOneWidget);
+      expect(find.text('已填 BDUSS · 每天最多请求 600 次'), findsOneWidget);
       // AppBar 徽标（collect_page.dart）与账号卡徽标同口径 → 同屏两处命中。
       expect(find.text('账号模式'), findsNWidgets(2));
     });
@@ -584,12 +584,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('BDUSS 已失效 · 请到设置页重新导入 · 当前每日配额 300'),
+      expect(find.text('BDUSS 已失效 · 请去设置页重新填写（当前每天最多 300 次）'),
           findsOneWidget);
       expect(find.text('账号模式'), findsNothing, reason: '失效后按匿名档运行');
       expect(find.text('匿名模式'), findsWidgets);
       // 新标记落定 → 顶部 toast 说明（需求 5「toast/日志说明」的 toast 侧）。
-      expect(find.textContaining('BDUSS 已失效，已自动回退匿名档'), findsOneWidget);
+      expect(find.textContaining('BDUSS 已失效，已自动切换回未登录模式'), findsOneWidget);
       await dismissSnackBars(tester);
     });
   });

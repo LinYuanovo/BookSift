@@ -152,7 +152,7 @@ void main() {
       await pumpSettings(tester, MemorySecrets());
       expect(find.text('BDUSS 导入'), findsOneWidget);
       expect(
-        find.text('匿名模式 · 每日配额 300 · 导入后 600 · 详见「关于与合规」'),
+        find.text('未登录 · 每天最多 300 次（导入后 600 次 · 详见「关于与合规」）'),
         findsOneWidget,
       );
       expect(find.text('清除'), findsNothing);
@@ -204,13 +204,13 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpSettings(tester, MemorySecrets());
-      expect(find.textContaining('上限 3（匿名档）'), findsOneWidget);
-      expect(find.textContaining('上限 4（BDUSS 档）'), findsNothing);
+      expect(find.textContaining('上限 3（未登录）'), findsOneWidget);
+      expect(find.textContaining('上限 4（已填 BDUSS）'), findsNothing);
 
       final MemorySecrets secrets = MemorySecrets(kFakeBduss);
       await pumpSettings(tester, secrets);
-      expect(find.textContaining('上限 4（BDUSS 档）'), findsOneWidget);
-      expect(find.textContaining('上限 3（匿名档）'), findsNothing);
+      expect(find.textContaining('上限 4（已填 BDUSS）'), findsOneWidget);
+      expect(find.textContaining('上限 3（未登录）'), findsNothing);
       await dismissSnackBars(tester);
     });
   });
@@ -291,7 +291,7 @@ void main() {
         reason: '测试失效与采集侧自动降级同源标记',
       );
       expect(find.text('BDUSS 已失效'), findsOneWidget);
-      expect(find.text('已失效 · 请重新导入（当前按匿名档运行）'), findsOneWidget);
+      expect(find.text('已失效，请重新导入（目前按未登录状态运行）'), findsOneWidget);
       await dismissSnackBars(tester);
 
       // 重新导入：清除标记 → 回到「BDUSS 已导入」。

@@ -421,14 +421,14 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: _rail(context, extended: rail >= _railExpandedWidth, showToggle: true),
             ),
             _Splitter(
-              tooltip: '拖动 · 调整导航栏宽度',
+              tooltip: '拖动调整导航栏宽度',
               onDragStart: _railDragStart,
               onDragTo: _railDragTo,
               onDragEnd: _dragEnd,
             ),
             SizedBox(width: centerWidth, child: _centerPane(context)),
             _Splitter(
-              tooltip: '拖动 · 调整详情栏占比',
+              tooltip: '拖动调整详情栏宽度',
               onDragStart: _detailDragStart,
               onDragTo: _detailDragTo,
               onDragEnd: _dragEnd,
@@ -685,7 +685,7 @@ class _RailBrand extends ConsumerWidget {
     final AppSpacing s = AppSpacing.of(context);
     final int? total = ref.watch(librarySizeProvider).value;
     // 库容量未就绪时退化为纯标签，不显示假 0（§5.12 诚实标注同源口径）。
-    final String capacity = total == null ? '内置库' : '内置库 · $total 条';
+    final String capacity = total == null ? '本地书库' : '本地书库 · $total 条';
     return Padding(
       padding: EdgeInsets.fromLTRB(s.space4, s.space5, s.space4, s.space4),
       child: SizedBox(
@@ -763,7 +763,7 @@ class _DetailSlot extends ConsumerWidget {
           children: <Widget>[
             AppIcon('book', size: AppMetrics.emptyStateIconSize, color: colors.accent),
             SizedBox(height: AppSpacing.of(context).space4),
-            Text('选择左侧内容查看详情', style: typography.secondary.copyWith(color: colors.textMuted)),
+            Text('在左侧点选内容即可查看详情', style: typography.secondary.copyWith(color: colors.textMuted)),
           ],
         ),
       );

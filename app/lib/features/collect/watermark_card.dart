@@ -53,11 +53,11 @@ class WatermarkCard extends StatelessWidget {
             TextSpan(
               style: body,
               children: <InlineSpan>[
-                const TextSpan(text: '水位 '),
+                const TextSpan(text: '已采到 '),
                 TextSpan(text: formatWatermark(fromEpoch), style: _valueStyle(context)),
-                const TextSpan(text: ' → 本轮成功后推进至 '),
+                const TextSpan(text: ' → 完成后更新至 '),
                 TextSpan(text: formatWatermark(targetEpoch), style: _valueStyle(context)),
-                const TextSpan(text: '（取消可重入）'),
+                const TextSpan(text: '（中途取消也不会重复）'),
               ],
             ),
           ),

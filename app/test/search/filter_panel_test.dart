@@ -98,6 +98,6 @@ void main() {
     for (final String label in kChipLabels) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('1 结果'), findsOneWidget, reason: '竖屏搜索仍能出结果（$kQuery，demo 语料 1 条）');
+    expect(find.text('1 条结果'), findsOneWidget, reason: '竖屏搜索仍能出结果（$kQuery，demo 语料 1 条）');
   });
 }

@@ -330,9 +330,9 @@ void main() {
     expect(find.text('关于'), findsOneWidget);
     expect(find.text('当前版本'), findsOneWidget);
     expect(find.text('v1.0.0 (100)'), findsOneWidget);
-    expect(find.text('GitHub 主源和静态备源 · 主源失败时自动切换'), findsOneWidget);
+    expect(find.text('优先检查 GitHub，连不上时自动切到备用地址'), findsOneWidget);
     expect(find.text('更新备源'), findsOneWidget);
-    expect(find.text('默认设置 · 仅检查 GitHub 主源'), findsOneWidget);
+    expect(find.text('未设置（只检查 GitHub）'), findsOneWidget);
     expect(adapter.requests, isEmpty); // 打开设置页不发任何检查请求（静默检查只由 app 接线调度）
   });
 
@@ -461,7 +461,7 @@ void main() {
             TargetPlatform.iOS,
             'BookSift-ios-v1.2.0.ipa',
             '打开文件位置',
-            '将打开系统文件面板；IPA 仍需自行签名安装',
+            '会打开文件位置；iOS 安装包仍需自己签名后安装',
           ),
           (
             TargetPlatform.windows,
@@ -473,7 +473,7 @@ void main() {
             TargetPlatform.macOS,
             'BookSift-macos-universal-v1.2.0.zip',
             '打开更新包',
-            '将打开 macOS 程序包；未签名包可能被 Gatekeeper 拦截',
+            '会打开更新包；未签名应用如果被系统拦截，请在隐私与安全性里允许打开',
           ),
           (
             TargetPlatform.linux,
@@ -586,7 +586,7 @@ void main() {
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('检查失败，请稍后再试'), findsOneWidget); // SnackBar（手动检查必须给反馈）
-    expect(find.text('检查失败 · 双源均不可达'), findsOneWidget); // 行内文案
+    expect(find.text('检查失败，主备更新源都连不上'), findsOneWidget); // 行内文案
     expect(adapter.requestedUrls, <String>[
       kControllerGithubUrl,
       kTestFallbackUrl,
@@ -594,7 +594,7 @@ void main() {
     await dismissSnackBars(tester);
   });
 
-  testWidgets('主源 403 → 自动切备源：更新卡片标注静态备源', (WidgetTester tester) async {
+  testWidgets('主源 403 → 自动切备源：更新卡片标注备用更新源', (WidgetTester tester) async {
     final InMemoryUpdateSettingsStore store = InMemoryUpdateSettingsStore()
       ..values[kUpdateFallbackUrlKey] = kTestFallbackUrl;
     final ScriptedAdapter adapter = ScriptedAdapter(<String, ScriptedResponse>{
@@ -611,7 +611,7 @@ void main() {
 
     expect(find.text('发现新版本'), findsOneWidget);
     expect(find.text('v1.2.0'), findsOneWidget);
-    expect(find.text('来源 静态备源'), findsOneWidget);
+    expect(find.text('来源 备用更新源'), findsOneWidget);
     expect(find.text('备源更新日志'), findsOneWidget);
     expect(adapter.requestedUrls, <String>[
       kControllerGithubUrl,
@@ -864,7 +864,7 @@ void main() {
 
     expect(store.values, isEmpty);
     expect(find.text('请输入合法的 http(s) 地址'), findsOneWidget);
-    expect(find.text('默认设置 · 仅检查 GitHub 主源'), findsOneWidget);
+    expect(find.text('未设置（只检查 GitHub）'), findsOneWidget);
     await dismissSnackBars(tester);
   });
 

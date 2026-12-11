@@ -96,7 +96,7 @@ final class PlatformTextFileSink implements TextFileSink {
       return ShareOutcome(
         ShareOutcomeKind.saved,
         path: path,
-        message: '已存到应用文档目录；点「分享」可在系统面板存到文件',
+        message: '已保存到应用文件夹；点「分享」可以另存到文件或发给好友',
       );
     }
     try {
@@ -121,7 +121,7 @@ final class PlatformTextFileSink implements TextFileSink {
       return ShareOutcome(
         ShareOutcomeKind.saved,
         path: path,
-        message: '保存对话框不可用（$error），已写入应用文档目录',
+        message: '无法打开保存窗口（$error），已保存到文档文件夹',
       );
     }
   }
@@ -158,13 +158,13 @@ final class PlatformTextFileSink implements TextFileSink {
       if (fallback.kind == ShareOutcomeKind.cancelled) {
         return ShareOutcome(
           ShareOutcomeKind.unsupported,
-          message: '系统分享不可用（$error），保存对话框也已取消',
+          message: '当前系统不支持直接分享（$error），保存也已取消',
         );
       }
       return ShareOutcome(
         fallback.kind,
         path: fallback.path,
-        message: '系统分享不可用（$error），已改为保存到：${fallback.path}',
+        message: '当前系统不支持直接分享（$error），已改为保存到：${fallback.path}',
       );
     }
   }
@@ -309,7 +309,7 @@ class _BooklistExportSheetState extends State<BooklistExportSheet> {
     final String text = switch (outcome.kind) {
       ShareOutcomeKind.saved =>
         '${outcome.message ?? '已保存'}${outcome.path == null ? '' : '\n${outcome.path}'}',
-      ShareOutcomeKind.shared => '已交给系统分享面板',
+      ShareOutcomeKind.shared => '已打开系统分享',
       ShareOutcomeKind.cancelled => outcome.message ?? '已取消',
       ShareOutcomeKind.unsupported => outcome.message ?? '当前平台不支持该操作',
       ShareOutcomeKind.failed => outcome.message ?? '导出失败',
@@ -355,7 +355,7 @@ class _BooklistExportSheetState extends State<BooklistExportSheet> {
                   _preview(c, s),
                   SizedBox(height: s.space2),
                   Text(
-                    '将导出: $_fileName',
+                    '文件名: $_fileName',
                     style: AppTypography.tabular(
                       AppTypography.of(
                         context,

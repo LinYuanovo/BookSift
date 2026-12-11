@@ -76,7 +76,7 @@ class SettingsPage extends ConsumerWidget {
     final AppColors colors = AppColors.of(context);
     final AppSpacing space = AppSpacing.of(context);
     final String fontSummary = fonts.registry.isEmpty
-        ? '系统默认字体 · 可按角色换字体'
+        ? '跟随系统 · 可按页面位置分别设置'
         : '已导入 ${fonts.registry.length} 个字体';
 
     return PopScope<void>(
@@ -229,7 +229,7 @@ class _ThemeModeSection extends ConsumerWidget {
             SizedBox(height: space.space2),
             Text(
               // 设计稿 07 helper 原文。
-              '深色 = 暖炭灰而非纯黑 · 与浅色共用同一套动效 token',
+              '深色模式采用柔和的暖炭灰底色，晚上看更舒服',
               style: t.caption.copyWith(color: colors.textMuted),
             ),
           ],
@@ -257,7 +257,7 @@ class _ReduceMotionSection extends ConsumerWidget {
         leading: AppIcon('motion', color: colors.textMuted),
         title: Text('减弱动效', style: t.bodyStrong.copyWith(color: colors.text)),
         subtitle: Text(
-          '全部动效退化为 ≤100ms opacity · 实时生效',
+          '减少滑动和弹出动画，改为快速淡入淡出',
           style: t.caption.copyWith(color: colors.textMuted),
         ),
         trailing: Switch(
@@ -334,7 +334,7 @@ class _CollectSection extends ConsumerWidget {
                 style: t.bodyStrong.copyWith(color: colors.text),
               ),
               subtitle: Text(
-                '默认 2 · 上限 $maxConcurrency（${bdussImported ? 'BDUSS 档' : '匿名档'}）· 提高并发有风控风险',
+                '默认 2 · 上限 $maxConcurrency（${bdussImported ? '已填 BDUSS' : '未登录'}）· 调太高更容易被限流',
                 style: t.caption.copyWith(color: colors.textMuted),
               ),
               trailing: SegmentedPill<int>(
@@ -358,10 +358,10 @@ class _CollectSection extends ConsumerWidget {
               ),
               child: Text(
                 // §8.8 风险说明（设置页并发配置项旁明示；上限数字按档位内插）。
-                '并发调得越高，单位时间内的请求就越多，触发风控的概率也越高。'
-                '调到上限（匿名 $kMaxConcurrencyAnonymous / BDUSS 档 $kMaxConcurrencyBduss）风险自担。'
-                '另外，同一吧连续失败 $kForumFailureCooldown 次会进入 '
-                '${kForumCooldownDuration.inHours} 小时冷却，全局连续失败 $kGlobalFailurePause 次会暂停整轮采集。',
+                '同时采集的贴吧越多，发出的请求越密，越容易被贴吧限制'
+                '（未登录上限 $kMaxConcurrencyAnonymous 个，填入 BDUSS 后上限 $kMaxConcurrencyBduss 个）。'
+                '同一个吧连续出错 $kForumFailureCooldown 次会暂停 '
+                '${kForumCooldownDuration.inHours} 小时，连续多次整体出错时会自动停下本轮采集。',
                 style: t.caption.copyWith(color: colors.textMuted),
               ),
             ),
@@ -702,8 +702,8 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              '从贴吧 App / 网页版的 Cookie 里复制 BDUSS 粘贴到此处（只需 BDUSS，'
-              '不要填账号密码）。凭证只存本机系统加密存储：不入库、不上传，可随时清除。',
+              '从贴吧网页版或 App 的 Cookie 里复制 BDUSS 粘到这里就行（千万别填账号和密码）。'
+              '它会加密保存在你自己的设备上，不进数据库也不会上传，随时能删。',
               style: t.caption.copyWith(color: colors.textMuted),
             ),
             SizedBox(height: space.space3),
@@ -736,12 +736,12 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
     if (submitted == null || !mounted) return;
     final String? bduss = parseBdussInput(submitted);
     if (bduss == null) {
-      showAppToast(context, '看起来不是 BDUSS（应为 40 位以上字母数字串）');
+      showAppToast(context, '看起来不是 BDUSS（通常是 40 位以上的字母和数字）');
       return;
     }
     try {
       await ref.read(bdussControllerProvider).save(bduss);
-      if (mounted) showAppToast(context, '已导入 BDUSS · 每日配额 $kDailyBudgetBduss');
+      if (mounted) showAppToast(context, '已导入 BDUSS · 每天最多请求 $kDailyBudgetBduss 次');
     } catch (_) {
       if (mounted) showAppToast(context, '保存失败');
     }
@@ -761,9 +761,9 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
         TiebaAccountProbeKind.ok =>
           'BDUSS 有效 · ${r.nickname.isEmpty ? '（昵称未取到）' : r.nickname}',
         TiebaAccountProbeKind.invalid => 'BDUSS 无效或已失效 · 请重新导入',
-        TiebaAccountProbeKind.risk => '测试被风控拦截（${r.message}）· 稍后再试',
-        TiebaAccountProbeKind.network => '测试失败：网络异常（${r.message}）',
-        TiebaAccountProbeKind.server => '测试失败：接口异常（${r.message}）',
+        TiebaAccountProbeKind.risk => '验证时被贴吧暂时限制（${r.message}）· 稍后再试',
+        TiebaAccountProbeKind.network => '验证失败：连不上贴吧（${r.message}）',
+        TiebaAccountProbeKind.server => '验证失败：贴吧返回异常（${r.message}）',
       };
       showAppToast(context, message);
       if (r.kind == TiebaAccountProbeKind.invalid) {
@@ -771,7 +771,7 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
         await ref.read(bdussControllerProvider).markInvalid();
       }
     } catch (_) {
-      if (mounted) showAppToast(context, '测试失败：无法发起请求');
+      if (mounted) showAppToast(context, '验证失败：无法发起请求');
     } finally {
       if (mounted) setState(() => _testing = false);
     }
@@ -780,7 +780,7 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
   Future<void> _clear() async {
     try {
       await ref.read(bdussControllerProvider).clear();
-      if (mounted) showAppToast(context, '已清除 BDUSS · 回到匿名模式');
+      if (mounted) showAppToast(context, '已清除 BDUSS，恢复未登录模式');
     } catch (_) {
       if (mounted) showAppToast(context, '清除失败');
     }
@@ -800,10 +800,10 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
       ),
       subtitle: Text(
         bduss == null
-            ? '匿名模式 · 每日配额 $kDailyBudgetAnonymous · 导入后 $kDailyBudgetBduss · 详见「关于与合规」'
+            ? '未登录 · 每天最多 $kDailyBudgetAnonymous 次（导入后 $kDailyBudgetBduss 次 · 详见「关于与合规」）'
             : (invalid
-                  ? '已失效 · 请重新导入（当前按匿名档运行）'
-                  : '${maskBduss(bduss)} · 每日配额 $kDailyBudgetBduss · 仅存本机加密存储'),
+                  ? '已失效，请重新导入（目前按未登录状态运行）'
+                  : '${maskBduss(bduss)} · 每天最多 $kDailyBudgetBduss 次 · 仅加密存在本地'),
         style: t.caption.copyWith(color: colors.textMuted),
       ),
       // 已导入：行尾给「测试 / 清除」；点行本身 = 重新导入（替换）。
@@ -1206,8 +1206,8 @@ class _AboutSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              '静态 version.json 地址；GitHub 主源不可达、被限流或返回 403 时自动切换。'
-              '留空则恢复默认设置。',
+              '填一个自定义的 version.json 链接，连不上 GitHub 时会自动改从这里检查更新；'
+              '留空则只检查 GitHub。',
               style: t.caption.copyWith(color: colors.textMuted),
             ),
             SizedBox(height: space.space3),
@@ -1272,11 +1272,11 @@ class _AboutSection extends ConsumerWidget {
         : 'v${local.version} (${local.buildNumber})';
     final bool checking = check.status == UpdateStatus.checking;
     final String checkHint = switch (check.status) {
-      UpdateStatus.idle => 'GitHub 主源和静态备源 · 主源失败时自动切换',
+      UpdateStatus.idle => '优先检查 GitHub，连不上时自动切到备用地址',
       UpdateStatus.checking => '检查中…',
       UpdateStatus.updateAvailable => '发现新版本 v${check.info?.version ?? ''}',
       UpdateStatus.upToDate => '已是最新版本',
-      UpdateStatus.failed => '检查失败 · 双源均不可达',
+      UpdateStatus.failed => '检查失败，主备更新源都连不上',
     };
 
     return Card(
@@ -1346,7 +1346,7 @@ class _AboutSection extends ConsumerWidget {
               style: t.bodyStrong.copyWith(color: colors.text),
             ),
             subtitle: Text(
-              fallbackUrl.isEmpty ? '默认设置 · 仅检查 GitHub 主源' : fallbackUrl,
+              fallbackUrl.isEmpty ? '未设置（只检查 GitHub）' : fallbackUrl,
               style: t.caption.copyWith(color: colors.textMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1366,8 +1366,8 @@ class _AboutSection extends ConsumerWidget {
             ),
             child: Text(
               // §10.1 免 token 双源口径（与并发风险说明同款：设置页明示，不做黑盒）。
-              '检查更新无需 token：优先访问 GitHub Releases API，失败时切换到自定义的'
-              '静态 version.json 地址。两个源都不可用时保持静默，不打扰你。',
+              '检查更新全程匿名，不传任何个人或设备信息；优先访问 GitHub Releases，连不上时'
+              '自动切换自定义的 version.json，两边都连不上时不会弹窗打扰。',
               style: t.caption.copyWith(color: colors.textMuted),
             ),
           ),
@@ -1380,7 +1380,7 @@ class _AboutSection extends ConsumerWidget {
               style: t.bodyStrong.copyWith(color: colors.text),
             ),
             subtitle: Text(
-              '数据来源署名 · 贴吧使用提示 · BDUSS 与隐私',
+              '数据来源 · 贴吧使用提醒 · BDUSS 与隐私',
               style: t.caption.copyWith(color: colors.textMuted),
             ),
             trailing: RotatedBox(
@@ -1452,12 +1452,12 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
   String _downloadHint(UpdateDownloadState state, AppColors colors) {
     final UpdateDownloadProgress? progress = state.progress;
     return switch (state.status) {
-      UpdateDownloadStatus.idle => '下载到应用缓存，支持断点续传',
+      UpdateDownloadStatus.idle => '下载到缓存，断开了也能接着下',
       UpdateDownloadStatus.downloading =>
         progress == null
             ? '下载中…'
             : progress.totalBytes <= 0
-            ? '正在接收数据 · ${_formatBytes(progress.downloadedBytes)}'
+            ? '正在下载 · ${_formatBytes(progress.downloadedBytes)}'
             : '已完成 ${(progress.fraction! * 100).round()}%',
       UpdateDownloadStatus.ready =>
         '更新包已就绪 · ${_formatBytes(state.result?.bytes ?? 0)}',
@@ -1491,9 +1491,9 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
 
   String _readyAction(TargetPlatform target) => switch (target) {
     TargetPlatform.android => '将唤起系统安装器；首次安装需允许“安装未知应用”',
-    TargetPlatform.iOS => '将打开系统文件面板；IPA 仍需自行签名安装',
+    TargetPlatform.iOS => '会打开文件位置；iOS 安装包仍需自己签名后安装',
     TargetPlatform.windows => '将自动解压、备份并替换当前安装，然后重新启动',
-    TargetPlatform.macOS => '将打开 macOS 程序包；未签名包可能被 Gatekeeper 拦截',
+    TargetPlatform.macOS => '会打开更新包；未签名应用如果被系统拦截，请在隐私与安全性里允许打开',
     TargetPlatform.linux => '将自动解压、备份并替换当前安装，然后重新启动',
     TargetPlatform.fuchsia => '当前平台不支持自动打开更新包',
   };
@@ -1556,7 +1556,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
           Text(
             state.status == UpdateDownloadStatus.ready
                 ? _readyAction(target)
-                : '支持断点续传 · 完成后校验文件完整性',
+                : '支持断点续传，下载完会自动校验文件',
             style: t.caption.copyWith(color: colors.textMuted),
           ),
           if (state.status == UpdateDownloadStatus.downloading) ...<Widget>[
@@ -1574,9 +1574,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
             Text(
               progress == null || progress.totalBytes <= 0
                   ? _formatBytes(progress?.downloadedBytes ?? 0)
-                  : '${_formatBytes(progress.downloadedBytes)} / ${_formatBytes(progress.totalBytes)}'
-                        ' · ${progress.completedChunks}/${progress.totalChunks} 分块'
-                        ' · ${progress.activeChunks} 路并发',
+                  : '${_formatBytes(progress.downloadedBytes)} / ${_formatBytes(progress.totalBytes)}',
               style: AppTypography.tabular(
                 t.caption,
               ).copyWith(color: colors.textSecondary),

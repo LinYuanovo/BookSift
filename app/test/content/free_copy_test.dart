@@ -236,13 +236,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // 阅读模式：进/出两条文案都不在。
-      expect(find.text('自由复制：长按楼层正文选择文字'), findsNothing);
+      expect(find.text('已开启文字选择：长按楼层正文即可选词复制'), findsNothing);
       expect(find.text('自由复制模式：长按楼层正文选择文字'), findsNothing);
 
       // 进入：弹一条用法说明 toast；固定提示条已删除。
       await tester.tap(find.byTooltip('自由复制'));
       await tester.pumpAndSettle();
-      expect(find.text('自由复制：长按楼层正文选择文字'), findsOneWidget, reason: '进入 toast 用法说明');
+      expect(find.text('已开启文字选择：长按楼层正文即可选词复制'), findsOneWidget, reason: '进入 toast 用法说明');
       expect(
         find.text('自由复制模式：长按楼层正文选择文字'),
         findsNothing,
@@ -252,16 +252,16 @@ void main() {
 
       // toast 自行淡出后页面不残留提示；选择模式本身仍在（页面级状态）。
       await dismissSnackBars(tester);
-      expect(find.text('自由复制：长按楼层正文选择文字'), findsNothing, reason: 'toast 自行消失');
+      expect(find.text('已开启文字选择：长按楼层正文即可选词复制'), findsNothing, reason: 'toast 自行消失');
       expect(find.byType(SelectionArea), findsNWidgets(2), reason: '选择模式持续有效');
 
       // 退出：再弹一条 toast（AppBar 开关是同一出口）；SelectionArea 撤销。
       await tester.tap(find.byTooltip('退出自由复制'));
       await tester.pumpAndSettle();
-      expect(find.text('已退出自由复制'), findsOneWidget, reason: '退出 toast');
+      expect(find.text('已退出文字选择'), findsOneWidget, reason: '退出 toast');
       expect(find.byType(SelectionArea), findsNothing);
       await dismissSnackBars(tester);
-      expect(find.text('已退出自由复制'), findsNothing, reason: 'toast 自行淡出，无需关闭钮');
+      expect(find.text('已退出文字选择'), findsNothing, reason: 'toast 自行淡出，无需关闭钮');
     });
   });
 

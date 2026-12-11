@@ -56,9 +56,9 @@ void main() {
 
   testWidgets('idle：正常时间线，无进度/失败面板（默认路径回归）', (WidgetTester tester) async {
     await pumpHome(tester);
-    expect(find.text('首次启动 · 正在导入内置书库'), findsNothing);
-    expect(find.text('种子包导入失败'), findsNothing);
-    expect(find.text('书库为空'), findsNothing, reason: 'demo 仓有数据，应显示时间线');
+    expect(find.text('第一次启动 · 正在导入内置书库'), findsNothing);
+    expect(find.text('内置书库导入失败'), findsNothing);
+    expect(find.text('书库里还没有内容'), findsNothing, reason: 'demo 仓有数据，应显示时间线');
     expect(find.text('最新扫书'), findsOneWidget);
   });
 
@@ -70,17 +70,17 @@ void main() {
       message: '导入内容表…',
     ));
     await tester.pumpAndSettle();
-    expect(find.text('首次启动 · 正在导入内置书库'), findsOneWidget);
+    expect(find.text('第一次启动 · 正在导入内置书库'), findsOneWidget);
     expect(find.text('40%'), findsOneWidget);
     expect(find.text('导入内容表…'), findsOneWidget);
-    expect(find.text('书库为空'), findsNothing);
+    expect(find.text('书库里还没有内容'), findsNothing);
   });
 
   testWidgets('error：失败面板 + 消息 + 重试按钮再触发 ensureStarted', (WidgetTester tester) async {
     final ScriptedSeedController ctl = await pumpHome(tester);
     ctl.emit(const SeedImportState(phase: SeedImportPhase.error, message: 'zip sha256 不符'));
     await tester.pumpAndSettle();
-    expect(find.text('种子包导入失败'), findsOneWidget);
+    expect(find.text('内置书库导入失败'), findsOneWidget);
     expect(find.text('zip sha256 不符'), findsOneWidget);
     await tester.tap(find.text('重试导入'));
     await tester.pumpAndSettle();

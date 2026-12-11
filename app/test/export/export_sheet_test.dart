@@ -33,7 +33,7 @@ void main() {
       expect(find.text('保存文件'), findsOneWidget);
       expect(find.text('分享'), findsOneWidget);
       expect(find.text('存到文档目录'), findsNothing, reason: '桌面口径不谎称文档目录兜底');
-      expect(inExportSheet(find.text('将导出: booksift_booklist_20261013_120000.md')), findsOneWidget);
+      expect(inExportSheet(find.text('文件名: booksift_booklist_20261013_120000.md')), findsOneWidget);
     });
 
     testWidgets('图标守卫：弹层内零 Material Icon，关闭钮走设计 SVG', (WidgetTester tester) async {
@@ -61,7 +61,7 @@ void main() {
       expect(preview, contains('═'), reason: 'TXT 文档头分隔线');
       expect(preview, contains('作\u3000者: 杀虫队队员'), reason: '全角标签对齐');
       expect(preview, isNot(contains('# ')), reason: '不再是 Markdown');
-      expect(inExportSheet(find.text('将导出: booksift_booklist_20261013_120000.txt')), findsOneWidget);
+      expect(inExportSheet(find.text('文件名: booksift_booklist_20261013_120000.txt')), findsOneWidget);
 
       await tester.tap(inExportSheet(find.text('Markdown')));
       await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
       expect(sink.sharedNames.single, endsWith('.md'));
       expect(sink.shareText, '《逍遥小书生》推荐单');
       expect(sink.shareOrigin, isNotNull, reason: 'iPad popover 锚点');
-      expect(find.text('已交给系统分享面板'), findsOneWidget);
+      expect(find.text('已打开系统分享'), findsOneWidget);
       await dismissSnackBars(tester);
     });
 

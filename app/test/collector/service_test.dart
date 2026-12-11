@@ -498,7 +498,7 @@ void main() {
       await env.service.run();
 
       expect(env.api.calls.length, 3, reason: '第 4 个请求被预算拦截');
-      expect(env.last.banner, contains('预算'));
+      expect(env.last.banner, contains('上限'));
       final CollectionStateEntry a = (await env.repo.forum('A吧'))!;
       expect(a.lastStatus, 'partial');
       expect(a.lastThreadTime, 200, reason: '前缀推进到已成功的 T2');

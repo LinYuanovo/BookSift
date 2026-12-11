@@ -111,13 +111,13 @@ void main() {
     await tester.pumpWidget(wrap(const SettingsPage(), b.service));
 
     expect(find.text('字体管理'), findsOneWidget);
-    expect(find.text('系统默认字体 · 可按角色换字体'), findsOneWidget);
+    expect(find.text('跟随系统 · 可按页面位置分别设置'), findsOneWidget);
 
     await tester.tap(find.text('字体管理'));
     await tester.pumpAndSettle();
     expect(find.text('导入字体'), findsOneWidget);
     expect(find.text('恢复默认'), findsOneWidget);
-    expect(find.text('角色字体'), findsOneWidget);
+    expect(find.text('各位置字体'), findsOneWidget);
     expect(find.text('我的字体'), findsOneWidget);
   });
 
@@ -130,9 +130,9 @@ void main() {
 
     // 十角色行全部渲染（高视口下 ListView 不裁剪）
     for (final String label in <String>[
-      'Display · 大字', 'Title · 页面标题', 'Headline · 栏目标题', 'CardTitle · 卡片标题',
-      'Body · 正文', 'BodyRich · 富文本', 'Secondary · 次级', 'Caption · 元信息',
-      'Label · 徽标', 'Mono · 等宽',
+      '展示大字', '页面标题', '栏目标题', '卡片标题',
+      '常规正文', '帖子正文', '摘要文字', '辅助信息',
+      '标签徽标', '等宽字体',
     ]) {
       expect(find.text(label), findsOneWidget, reason: '$label 角色行缺失');
     }

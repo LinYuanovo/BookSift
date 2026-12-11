@@ -98,7 +98,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byTooltip('清除筛选'), findsOneWidget);
-        final results = find.text('条件浏览');
+        final results = find.text('按条件筛选');
         expect(results, findsOneWidget);
         final element = tester.element(results);
         await tester.tap(

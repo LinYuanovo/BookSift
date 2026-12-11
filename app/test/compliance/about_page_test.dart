@@ -235,7 +235,7 @@ void main() {
       await pumpSettingsWithRouter(tester);
 
       expect(find.text('关于与合规'), findsOneWidget);
-      expect(find.text('数据来源署名 · 贴吧使用提示 · BDUSS 与隐私'), findsOneWidget);
+      expect(find.text('数据来源 · 贴吧使用提醒 · BDUSS 与隐私'), findsOneWidget);
 
       await tester.tap(find.text('关于与合规'));
       await tester.pumpAndSettle();
@@ -251,7 +251,7 @@ void main() {
 
       expect(find.text('BDUSS 导入'), findsOneWidget);
       expect(
-        find.text('匿名模式 · 每日配额 300 · 导入后 600 · 详见「关于与合规」'),
+        find.text('未登录 · 每天最多 300 次（导入后 600 次 · 详见「关于与合规」）'),
         findsOneWidget,
       );
     });

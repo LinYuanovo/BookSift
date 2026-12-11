@@ -32,7 +32,7 @@ void main() {
       expect(find.text('年·全部'), findsOneWidget);
       expect(find.text('类别·全部'), findsOneWidget);
       expect(find.byTooltip('确认筛选'), findsOneWidget, reason: '确认动作在 Tab 行（与目录同排，设计令牌图标）');
-      expect(find.text('条件浏览'), findsOneWidget);
+      expect(find.text('按条件筛选'), findsOneWidget);
     });
 
     testWidgets('帖子详情：作者名可点；书架 chips + 查看/原帖外链在场', (WidgetTester tester) async {
