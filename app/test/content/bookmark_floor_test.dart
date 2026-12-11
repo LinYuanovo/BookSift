@@ -17,9 +17,9 @@ import '../support/harness.dart';
 // 任务 1：书签记录/恢复楼层位置。
 //
 // 分组（边界遵守 app/test/TESTING.md §3）：
-//   · 「schema v4 迁移」plain test() —— 用 sqlite3 包手工建 v1/v2/v3 形态的磁盘库，
+//   · 「旧库迁移」plain test() —— 用 sqlite3 包手工建 v1/v2/v3 形态的磁盘库，
 //     交给 AppDatabase 打开触发真实迁移，断言 floor_seq 加列 + 旧行 NULL + v4 查询索引
-//     就位（sqlite_master）+ user_version 落 4（真实 IO）；
+//     就位（sqlite_master）+ user_version 落 7（真实 IO）；
 //   · 「floor_seq 落库」plain test() —— 内存库直接断言 Queries 写入路径；
 //   · 「楼层书签 UI」testWidgets —— 全内存 fake（FakeBookRepository），零真实 IO。
 
@@ -79,6 +79,7 @@ Future<AppDatabase> _openLegacyDb(int userVersion) async {
     raw.execute(
       'CREATE TABLE book_entries ('
       'id INTEGER PRIMARY KEY AUTOINCREMENT, name_norm TEXT NOT NULL, book_group_id INTEGER,'
+      ' floor_ref INTEGER REFERENCES floors(id) ON DELETE SET NULL,'
       ' post_ref INTEGER, date TEXT, channel TEXT NOT NULL, sub_channel TEXT,'
       " origin TEXT NOT NULL DEFAULT 'builtin', category TEXT NOT NULL DEFAULT '扫书')",
     );
@@ -139,9 +140,9 @@ const Set<String> _v4QueryIndexes = <String>{
 };
 
 void main() {
-  group('schema v4 迁移', () {
+  group('旧库迁移', () {
     test(
-      'v2 → v4：bookmarks 加 floor_seq 列，旧行保持 NULL，补查询索引，user_version 落 4',
+      'v2 → v7：bookmarks 加 floor_seq 列，旧行保持 NULL，补查询索引',
       () async {
         final AppDatabase db = await _openLegacyDb(2);
 
@@ -152,11 +153,11 @@ void main() {
         expect(row.data['floor_seq'], isNull, reason: '旧书签无楼层记忆');
         expect(row.data['position'], 3, reason: '既有列不受迁移影响');
         expect(await _indexNames(db), containsAll(_v4QueryIndexes));
-        expect(await _userVersion(db), 6);
+        expect(await _userVersion(db), 7);
       },
     );
 
-    test('v1 → v4：迁移链依次加列（posts 分类列 + bookmarks.floor_seq）+ 补查询索引', () async {
+    test('v1 → v7：迁移链依次加列（posts 分类列 + bookmarks.floor_seq）+ 补查询索引', () async {
       final AppDatabase db = await _openLegacyDb(1);
 
       expect(
@@ -169,18 +170,18 @@ void main() {
           .getSingle();
       expect(row.data['floor_seq'], isNull);
       expect(await _indexNames(db), containsAll(_v4QueryIndexes));
-      expect(await _userVersion(db), 6);
+      expect(await _userVersion(db), 7);
     });
 
-    test('v3 → v4：无列变更，仅补查询索引（sqlite_master 验 12 个 idx_* 就位）', () async {
+    test('v3 → v7：保留已有列并补齐查询索引', () async {
       final AppDatabase db = await _openLegacyDb(3);
 
       // v3 已有的列不受影响（from<2 / from<3 分支均不触发）。
       expect(await _columnNames(db, 'posts'), contains('post_kind'));
       expect(await _columnNames(db, 'bookmarks'), contains('floor_seq'));
       // from<4 分支建齐全部查询索引。
-      expect(await _indexNames(db), containsAll(_v4QueryIndexes));
-      expect(await _userVersion(db), 6);
+      expect(await _indexNames(db), containsAll(<String>{..._v4QueryIndexes, 'idx_be_floorref'}));
+      expect(await _userVersion(db), 7);
     });
 
     test('togglePostBookmark 落库 floor_seq；缺省调用保持 NULL（v3 直建内存库）', () async {

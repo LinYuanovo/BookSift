@@ -152,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(railWidth(tester), 256, reason: 'extended Rail 展开宽');
-    expect(find.text('选择左侧内容查看详情'), findsOneWidget, reason: '右侧详情槽常驻');
+    expect(find.text('在左侧点选内容即可查看详情'), findsOneWidget, reason: '右侧详情槽常驻');
     final double center0 = centerPaneWidth(tester);
 
     // ① 拖导航栏分隔条：向右 60 → 导航栏宽 +60，中间功能区随之变窄（详情栏按比例分余量）。
@@ -200,7 +200,7 @@ void main() {
 
     expect(find.byType(SettingsPage), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget, reason: '不再盖住整窗：左导航仍在');
-    expect(find.text('选择左侧内容查看详情'), findsOneWidget, reason: '右详情槽仍在');
+    expect(find.text('在左侧点选内容即可查看详情'), findsOneWidget, reason: '右详情槽仍在');
     // 页面在中间栏内：宽度明显窄于整窗（1440 - 256 导航 - 详情栏）。
     expect(tester.getSize(find.byType(SettingsPage)).width, lessThan(900));
 

@@ -7,7 +7,7 @@ import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show QueryRow;
 import 'package:drift/native.dart';
-import 'package:flutter/foundation.dart' show FlutterError;
+import 'package:flutter/foundation.dart' show FlutterError, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -375,24 +375,13 @@ class DefaultSeedImporter implements SeedImporter {
         ),
       );
       // 基础包以随包 asset manifest 为权威（zip/db sha、版本闸门值）。
-      yield const SeedImportState(
-        phase: SeedImportPhase.importing,
-        progress: 0.40,
-        message: '正在写入本地书库…',
-      );
-      final _ImportOutcome outcome = await _importAttached(
+      await for (final SeedImportState state in _writePreparedSeed(
         prepared.seedDbPath,
         manifest,
         full: false,
-      );
-      final FtsMode desired = await readFtsMode() ?? FtsMode.full;
-      yield SeedImportState(
-        phase: SeedImportPhase.done,
-        progress: 1,
-        message:
-            '基础书库 v${manifest.version} 已导入 ${_countsSummary(outcome.counts)}'
-            '${outcome.ftsReady || desired == FtsMode.off ? '' : '（搜索索引将在后台接着建好）'}',
-      );
+      )) {
+        yield state;
+      }
     } on SeedImportException catch (e) {
       yield SeedImportState(phase: SeedImportPhase.error, message: e.message);
     } catch (e) {
@@ -443,25 +432,13 @@ class DefaultSeedImporter implements SeedImporter {
       final SeedManifest embedded = SeedManifest.fromJson(
         jsonDecode(prepared.embeddedManifestJson) as Map<String, Object?>,
       );
-      yield SeedImportState(
-        phase: SeedImportPhase.importing,
-        progress: 0.40,
-        message: embedded.ftsPrebuilt ? '正在写入完整书库（含预建索引）…' : '正在写入完整书库…',
-      );
-      final _ImportOutcome outcome = await _importAttached(
+      await for (final SeedImportState state in _writePreparedSeed(
         prepared.seedDbPath,
         embedded,
         full: true,
-      );
-      final FtsMode desired = await readFtsMode() ?? FtsMode.full;
-      yield SeedImportState(
-        phase: SeedImportPhase.done,
-        progress: 1,
-        message:
-            '完整书库 v${embedded.version} 导入完成 ${_countsSummary(outcome.counts)}；'
-            '${outcome.ftsReady || desired == FtsMode.off ? '搜索索引已就绪，跳过重建' : '搜索索引将在后台接着建好'
-                      '${outcome.ftsError == null ? '' : '（索引复制失败: ${outcome.ftsError}）'}'}',
-      );
+      )) {
+        yield state;
+      }
     } on SeedImportException catch (e) {
       yield SeedImportState(phase: SeedImportPhase.error, message: e.message);
     } catch (e) {
@@ -587,12 +564,96 @@ class DefaultSeedImporter implements SeedImporter {
 
   // ───────────────────────────── 导入内核 ─────────────────────────────
 
+  Stream<SeedImportState> _writePreparedSeed(
+    String seedDbPath,
+    SeedManifest manifest, {
+    required bool full,
+  }) async* {
+    final updates = StreamController<SeedImportState>();
+    final elapsed = Stopwatch()..start();
+    final String kind = full ? 'full' : 'basic';
+    var step = 'attach_seed';
+    var message = '正在打开内置书库…';
+    var waiting = false;
+
+    void log(String event, [Object? error]) {
+      final String errorType = error == null ? '' : ' error_type=${error.runtimeType}';
+      debugPrint(
+        'seed_import kind=$kind pack=${manifest.version} event=$event step=$step '
+        'elapsed_ms=${elapsed.elapsedMilliseconds}$errorType',
+      );
+    }
+
+    void emitProgress() {
+      final String notice = waiting
+          ? '\n已用时 ${elapsed.elapsed.inSeconds} 秒，书库较大时会久一些。如果很久都没有变化，可以截图反馈。'
+          : '';
+      updates.add(SeedImportState(
+        phase: SeedImportPhase.importing,
+        progress: 0.40,
+        message: '$message$notice',
+      ));
+    }
+
+    void advance(String nextStep, String nextMessage) {
+      step = nextStep;
+      message = nextMessage;
+      log('stage');
+      emitProgress();
+    }
+
+    final Timer notice = Timer.periodic(const Duration(seconds: 30), (_) {
+      waiting = true;
+      log('waiting');
+      emitProgress();
+    });
+    final Future<void> writing = () async {
+      try {
+        log('stage');
+        emitProgress();
+        final _ImportOutcome outcome = await _importAttached(
+          seedDbPath, manifest, full: full, onStep: advance,
+        );
+        advance('read_index_mode', '正在读取搜索设置…');
+        final FtsMode desired = await readFtsMode() ?? FtsMode.full;
+        final bool searchReady = outcome.ftsReady || desired == FtsMode.off;
+        final String counts = _countsSummary(outcome.counts);
+        final String summary = full
+            ? '完整书库 v${manifest.version} 导入完成 $counts；'
+                '${searchReady ? '可以直接搜索了' : '搜索索引会在后台继续建立'
+                    '${outcome.ftsError == null ? '' : '（索引复制失败：${outcome.ftsError}）'}'}'
+            : '基础书库 v${manifest.version} 已导入 $counts'
+                '${searchReady ? '' : '（搜索索引会在后台继续建立）'}';
+        log('done');
+        updates.add(SeedImportState(
+          phase: SeedImportPhase.done,
+          progress: 1,
+          message: summary,
+        ));
+      } catch (error, stackTrace) {
+        log('error', error);
+        updates.addError(error, stackTrace);
+      } finally {
+        notice.cancel();
+        unawaited(updates.close());
+      }
+    }();
+
+    try {
+      yield* updates.stream;
+    } finally {
+      notice.cancel();
+      await writing;
+    }
+  }
+
   /// ATTACH → 清触发器 → 单事务清理重写（§6.2 SQL 策略）→ 恢复触发器 → DETACH。
   /// ATTACH/DETACH 均须在事务外（SQLite 限制）。
   Future<_ImportOutcome> _importAttached(
     String seedDbPath,
     SeedManifest manifest, {
     required bool full,
+    required void Function(String step, String message) onStep,
   }) async {
     // 防御：上次异常中断可能残留 attach（同连接生命周期内）。
     try {
@@ -602,6 +663,7 @@ class DefaultSeedImporter implements SeedImporter {
       "ATTACH DATABASE '${seedDbPath.replaceAll("'", "''")}' AS seed",
     );
     try {
+      onStep('prepare_write', '正在检查本地书库…');
       final bool seedHasKindColumns = await _seedPostsHasKindColumns();
       // 预建 FTS 影子表的 rowid 是 seed 库里的 posts/floors/book_entries id。
       // 只要本地已有任何用户行（自采帖/用户条目），本次导入就可能重分配 id；
@@ -615,10 +677,12 @@ class DefaultSeedImporter implements SeedImporter {
       await _dropFtsTriggers();
       Map<String, int> counts;
       try {
+        onStep('begin_transaction', '正在准备写入书库…');
         counts = await _db.transaction(
-          () => _copyInTransaction(manifest, full, seedHasKindColumns),
+          () => _copyInTransaction(manifest, full, seedHasKindColumns, onStep),
         );
       } finally {
+        onStep('restore_triggers', '正在恢复搜索功能…');
         await _createFtsTriggers();
       }
       // full 档：复制 seed 预建 FTS 影子表（独立事务，失败整体回滚 → rebuildFts() 兜底自愈）。
@@ -631,6 +695,7 @@ class DefaultSeedImporter implements SeedImporter {
           userContentRows == 0 &&
           desired != FtsMode.off) {
         try {
+          onStep('copy_prebuilt_fts', '正在复制搜索索引…');
           await _db.transaction(() async {
             await _copyFtsShadowTables(book: true, floor: desired == FtsMode.full);
             // 按档保留：book 档复制完只留 book 影子表。
@@ -652,6 +717,7 @@ class DefaultSeedImporter implements SeedImporter {
       );
     } finally {
       try {
+        onStep('detach_seed', '正在收尾…');
         await _db.customStatement('DETACH DATABASE seed');
       } catch (_) {}
     }
@@ -667,7 +733,9 @@ class DefaultSeedImporter implements SeedImporter {
     SeedManifest manifest,
     bool full,
     bool seedHasKindColumns,
+    void Function(String step, String message) onStep,
   ) async {
+    onStep('snapshot_references', '正在记下书签和收藏的位置…');
     // 0) 清理上次异常中断可能残留的 temp 表。
     await _db.customStatement("DELETE FROM settings WHERE key = 'novel_word_count_version'");
     for (final String table in <String>[
@@ -752,6 +820,7 @@ class DefaultSeedImporter implements SeedImporter {
 
     // 3) 清理旧 seed 内容行；用户表与 origin<>'seed' 行永不触碰。
     //    posts 级联清 floors/images（FK ON DELETE CASCADE）；用户条目 post_ref/floor_ref 走 SET NULL。
+    onStep('delete_old_seed', '正在清理旧版内置书库…');
     await _db.customStatement(
       "DELETE FROM book_entries WHERE origin = '$seedOrigin'",
     );
@@ -763,6 +832,7 @@ class DefaultSeedImporter implements SeedImporter {
     //        seed 楼层/条目塞进用户帖；仅保留映射供旧引用回挂）。
     //    4b) id 空闲 → 保持原 id。
     //    4c) id 被自采帖占用且 tid 不同 → 分配一个高于 main/seed 最大 id 的新 id。
+    onStep('copy_posts', '正在写入帖子…');
     await _db.customStatement('''
       CREATE TEMP TABLE _seed_post_map (
         seed_id INTEGER PRIMARY KEY,
@@ -822,9 +892,16 @@ class DefaultSeedImporter implements SeedImporter {
 
     // 6) floors / images 只跟随「实际新增」的 seed 帖；id 冲突时重新分配，
     //    并留 seed_floor_id → main_floor_id 映射给 book_entries.floor_ref。
+    onStep('copy_floors', '正在写入楼层和图片…');
     await _db.customStatement('''
-      CREATE TEMP TABLE _floor_map AS
-      SELECT f.id AS seed_floor_id,
+      CREATE TEMP TABLE _floor_map (
+        seed_floor_id INTEGER PRIMARY KEY,
+        main_floor_id INTEGER NOT NULL
+      )
+    ''');
+    await _db.customStatement('''
+      INSERT INTO _floor_map(seed_floor_id, main_floor_id)
+      SELECT f.id,
              CASE WHEN NOT EXISTS (SELECT 1 FROM main.floors mf WHERE mf.id = f.id)
                   THEN f.id
                   ELSE (SELECT MAX(x) FROM (
@@ -832,7 +909,7 @@ class DefaultSeedImporter implements SeedImporter {
                          UNION ALL
                          SELECT COALESCE(MAX(id), 0) FROM seed.floors
                        )) + ROW_NUMBER() OVER (ORDER BY f.id)
-             END AS main_floor_id
+             END
       FROM seed.floors f
       JOIN _seed_post_map m ON m.seed_id = f.post_id AND m.inserted = 1
     ''');
@@ -869,6 +946,7 @@ class DefaultSeedImporter implements SeedImporter {
     ''');
 
     // 7) book_groups（组已全删重写，seed 组 id 不会和用户组冲突）。
+    onStep('copy_groups', '正在写入书组…');
     await _db.customStatement('''
       INSERT OR IGNORE INTO main.book_groups
         (id,name_norm,author_eff_norm,name_display,author_display,entry_total,
@@ -910,6 +988,7 @@ class DefaultSeedImporter implements SeedImporter {
 
     // 8) book_entries：id 冲突时重新分配；post_ref / floor_ref 一律走映射。
     //    post_ref 指向既有自采帖的 seed 条目直接跳过（避免把种子书目重复塞进用户帖）。
+    onStep('copy_entries', '正在写入书目…');
     await _db.customStatement('''
       CREATE TEMP TABLE _entry_map AS
       SELECT s.id AS seed_entry_id,
@@ -930,19 +1009,19 @@ class DefaultSeedImporter implements SeedImporter {
          src_tid,src_url,word_count,book_grade,quality,content_hash,book_group_id,origin,collected_at)
       SELECT em.main_entry_id,s.name,s.name_norm,s.author,s.author_norm,s.author_kind,s.recommender,
              s.comment,s.comment_src,s.comment_norm_hash,s.date,s.date_raw,s.channel,s.sub_channel,
-             s.category,
-             (SELECT m.main_id FROM _seed_post_map m WHERE m.seed_id = s.post_ref),
-             (SELECT fm.main_floor_id FROM _floor_map fm WHERE fm.seed_floor_id = s.floor_ref),
+             s.category,m.main_id,fm.main_floor_id,
              s.src_tid,s.src_url,s.word_count,s.book_grade,s.quality,s.content_hash,
              s.book_group_id,s.origin,s.collected_at
       FROM seed.book_entries s
       JOIN _entry_map em ON em.seed_entry_id = s.id
       LEFT JOIN _seed_post_map m ON m.seed_id = s.post_ref
+      LEFT JOIN _floor_map fm ON fm.seed_floor_id = s.floor_ref
       WHERE s.post_ref IS NULL OR m.inserted = 1
     ''');
 
     // 9) 旧 seed 引用 → 新 main id 映射。真实帖按 tid；占位帖按「渠道+标题+作者+日期」指纹。
     //    这一步在 seed 行删除后仍可用（旧值已保存在 _old_post）。
+    onStep('restore_references', '正在恢复书签和收藏…');
     await _db.customStatement('''
       CREATE TEMP TABLE _old_to_new AS
       SELECT o.id AS old_id, MIN(m.main_id) AS new_id
@@ -1036,6 +1115,7 @@ class DefaultSeedImporter implements SeedImporter {
       WHERE name_norm IN (SELECT name_norm FROM _edited_groups)
     ''');
     // 5) 闸门落账（full ⊇ basic 内容，双闸门同记；与拷贝同事务 → 中断重跑无半态）。
+    onStep('verify_contents', '正在核对写入结果…');
     await _upsertSetting(SettingsKeys.seedVersion, manifest.version);
     if (full) {
       await _upsertSetting(SettingsKeys.seedFullVersion, manifest.version);
@@ -1105,6 +1185,7 @@ class DefaultSeedImporter implements SeedImporter {
     ]) {
       await _db.customStatement('DROP TABLE IF EXISTS $table');
     }
+    onStep('commit', '正在保存…');
     return counts;
   }
 

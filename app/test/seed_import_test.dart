@@ -35,14 +35,16 @@
 @Timeout(Duration(minutes: 10))
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:crypto/crypto.dart';
-import 'package:drift/drift.dart' show QueryRow, Value, driftRuntimeOptions;
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, QueryRow, Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
-import 'package:flutter/foundation.dart' show FlutterError;
+import 'package:flutter/foundation.dart' show FlutterError, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -370,11 +372,39 @@ class _DirAssetBundle extends CachingAssetBundle {
 
 final List<AppDatabase> _openDbs = <AppDatabase>[];
 
+class _SeedEntryCopyPlan extends QueryInterceptor {
+  _SeedEntryCopyPlan({this.beforeInsert});
+
+  final Future<void> Function()? beforeInsert;
+  List<String> steps = const <String>[];
+
+  @override
+  Future<void> runCustom(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (statement.trimLeft().startsWith('INSERT OR IGNORE INTO main.book_entries')) {
+      final plan = await executor.runSelect('EXPLAIN QUERY PLAN $statement', args);
+      steps = plan.map((row) => row['detail'] as String).toList();
+      await beforeInsert?.call();
+    }
+    await executor.runCustom(statement, args);
+  }
+}
+
 /// 新开独立 app.db（文件库，主 isolate NativeDatabase；FTS 重建 isolate 另开第二连接）。
-(AppDatabase, DefaultSeedImporter) _newEnv(Directory assets, Directory envDir) {
+(AppDatabase, DefaultSeedImporter) _newEnv(
+  Directory assets,
+  Directory envDir, {
+  QueryInterceptor? interceptor,
+}) {
   envDir.createSync(recursive: true);
   final String dbPath = p.join(envDir.path, 'app.sqlite');
-  final AppDatabase db = AppDatabase(NativeDatabase(File(dbPath)));
+  final NativeDatabase executor = NativeDatabase(File(dbPath));
+  final AppDatabase db = AppDatabase(
+    interceptor == null ? executor : executor.interceptWith(interceptor),
+  );
   _openDbs.add(db);
   final DefaultSeedImporter importer = DefaultSeedImporter(
     db,
@@ -528,7 +558,9 @@ void main() {
 
   test('首启导入：闸门→流式校验解压→ATTACH 单事务拷贝→闸门落账', () async {
     final Directory env = Directory(p.join(_root.path, 't1'))..createSync(recursive: true);
-    final (AppDatabase db, DefaultSeedImporter importer) = _newEnv(_bundleV1, env);
+    final _SeedEntryCopyPlan copyPlan = _SeedEntryCopyPlan();
+    final (AppDatabase db, DefaultSeedImporter importer) =
+        _newEnv(_bundleV1, env, interceptor: copyPlan);
     expect(await importer.needsBasicImport(), isTrue);
     expect(await importer.readSeedVersion(), isNull);
 
@@ -538,6 +570,7 @@ void main() {
     expect(states.first.phase, SeedImportPhase.extracting);
     expect(states.indexWhere((s) => s.phase == SeedImportPhase.importing) >
         states.indexWhere((s) => s.phase == SeedImportPhase.extracting), isTrue);
+    expect(copyPlan.steps, contains(startsWith('SEARCH fm USING INTEGER PRIMARY KEY')));
 
     // 行数与 manifest 对账
     expect(await _count(db, 'SELECT COUNT(*) AS n FROM posts'), _postCount);
@@ -582,6 +615,79 @@ void main() {
     expect(await _count(db, 'SELECT COUNT(*) AS n FROM floors'), _floorCount);
     expect(await _count(db, 'SELECT COUNT(*) AS n FROM book_groups'), _groupCountV1);
     expect(await _setting(db, 'seed_version'), '1');
+  });
+
+  test('书目写入等待过久时显示步骤并记录日志，之后可完成导入', () async {
+    final copyStarted = Completer<void>();
+    final resumeCopy = Completer<void>();
+    final slowNotice = Completer<SeedImportState>();
+    final states = <SeedImportState>[];
+    final logs = <String>[];
+    final originalDebugPrint = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message != null) logs.add(message);
+    };
+    addTearDown(() => debugPrint = originalDebugPrint);
+
+    final (_, importer) = _newEnv(
+      _bundleV1,
+      Directory(p.join(_root.path, 'slow_write')),
+      interceptor: _SeedEntryCopyPlan(beforeInsert: () {
+        copyStarted.complete();
+        return resumeCopy.future;
+      }),
+    );
+
+    await runZoned(() async {
+      final writing = importer.importBasic().forEach((state) {
+        states.add(state);
+        if (!slowNotice.isCompleted &&
+            state.message.contains('正在写入书目') &&
+            state.message.contains('已用时')) {
+          slowNotice.complete(state);
+        }
+      });
+      try {
+        await copyStarted.future.timeout(const Duration(seconds: 10));
+        final SeedImportState notice = await slowNotice.future.timeout(
+          const Duration(seconds: 2),
+        );
+        expect(notice.phase, SeedImportPhase.importing);
+        expect(notice.progress, 0.4);
+        expect(notice.message, contains('截图反馈'));
+      } finally {
+        resumeCopy.complete();
+        await writing;
+      }
+    }, zoneSpecification: ZoneSpecification(
+      createPeriodicTimer: (self, parent, zone, duration, callback) =>
+          parent.createPeriodicTimer(zone, const Duration(milliseconds: 10), callback),
+    ));
+
+    expect(states.last.phase, SeedImportPhase.done);
+    expect(logs, contains(allOf(startsWith('seed_import '), contains('event=waiting'), contains('step=copy_entries'))));
+    expect(logs, contains(allOf(startsWith('seed_import '), contains('event=done'))));
+  });
+
+  test('v6 旧库升级后按索引查找待删除楼层的引用', () async {
+    final File file = File(p.join(_root.path, 'floor_ref_v6.sqlite'));
+    final AppDatabase legacy = AppDatabase(NativeDatabase(file));
+    try {
+      await legacy.customStatement('DROP INDEX IF EXISTS idx_be_floorref');
+      await legacy.customStatement('PRAGMA user_version = 6');
+    } finally {
+      await legacy.close();
+    }
+
+    final AppDatabase migrated = AppDatabase(NativeDatabase(file));
+    _openDbs.add(migrated);
+    final List<QueryRow> plan = await migrated.customSelect(
+      'EXPLAIN QUERY PLAN DELETE FROM floors WHERE id = 1',
+    ).get();
+    expect(
+      plan.map((row) => row.read<String>('detail')),
+      contains(contains('SEARCH book_entries USING COVERING INDEX idx_be_floorref')),
+    );
   });
 
   test('升级重写：seed 行全量重写，用户行零损伤，组按 name_norm 重挂，分类列直迁', () async {
@@ -931,7 +1037,7 @@ void main() {
 
     final List<SeedImportState> states = await importer.importFull(_fullZipPath).toList();
     expect(states.last.phase, SeedImportPhase.done, reason: states.last.message);
-    expect(states.last.message, contains('跳过重建'));
+    expect(states.last.message, contains('可以直接搜索了'));
     expect(states.any((s) => s.phase == SeedImportPhase.rebuildingFts), isFalse);
 
     // 预建索引直接可查（未跑 rebuildFts）

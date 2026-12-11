@@ -328,13 +328,14 @@ class ContentDocuments extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
-  /// v6 = FTS 仅监听正文列更新；v5 = 原始内容留档；v4 在 v3 上补齐查询索引
+  static const String _bookEntryFloorRefIndex =
+      'CREATE INDEX IF NOT EXISTS idx_be_floorref ON book_entries(floor_ref)';
+
+  /// v7 = 楼层引用索引；v6 = FTS 仅监听正文列更新；v5 = 原始内容留档；v4 补齐查询索引
   /// （[_createQueryIndexes]）。此前真机 app.sqlite 全程无索引，检索/榜单/时间线/去重
   /// 均在全表扫（book_entries 5.3 万、floors 16.5 万行）。
-  /// 新装用户由 onCreate 直接落 v5；v2/v3 逐级加列（带 DEFAULT/
-  /// 可空列的 O(1) 元数据操作），v4 建查询索引，v5 仅新建留档表，无存量回填负担。
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -346,6 +347,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
       await _createFts(customStatement);
       await _createQueryIndexes(customStatement);
+      await customStatement(_bookEntryFloorRefIndex);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -380,6 +382,9 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('DROP TRIGGER IF EXISTS floors_au');
           await createFloorFtsTriggers(customStatement);
         }
+      }
+      if (from < 7) {
+        await customStatement(_bookEntryFloorRefIndex);
       }
     },
   );
