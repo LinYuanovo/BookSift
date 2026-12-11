@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -233,7 +234,9 @@ class _ContentDetailPageState extends ConsumerState<ContentDetailPage> {
           // tabular 数字防翻页宽度跳动（§2.2）。
           Text(
             none ? '0/0' : '${currentHit + 1}/${hits.length}',
-            style: AppTypography.tabular(t.caption.copyWith(color: c.textMuted)),
+            style: AppTypography.tabular(
+              t.caption.copyWith(color: c.textMuted),
+            ),
           ),
           SizedBox(width: s.space1),
           // chev 原生朝下：旋 1/3 圈得左/右箭头（scroll_chrome 跳顶/跳底同款手法）。
@@ -369,7 +372,8 @@ class _ContentDetailPageState extends ConsumerState<ContentDetailPage> {
                 postId: ids[i],
                 active: i == _index,
                 initialScrollOffset: ids[i] == widget.selection.postId
-                    ? widget.selection.initialScrollOffset : null,
+                    ? widget.selection.initialScrollOffset
+                    : null,
                 // 书签快照要记「结果列表位置」（§5.6）：以进入时的 position 为基准，按 pager 偏移换算。
                 // siblings 即结果 id 序列时 position == initialIndex，结果就是 i；
                 // 单帖进入（无 siblings）则原样保留调用方给的 position。
@@ -470,16 +474,20 @@ class _PostBodyState extends ConsumerState<_PostBody> {
 
   void _rememberPosition() {
     if (!mounted || !widget.active || !_scrollController.hasClients) return;
-    final PostDetailData? data = ref.read(postDetailProvider(widget.postId)).valueOrNull;
+    final PostDetailData? data = ref
+        .read(postDetailProvider(widget.postId))
+        .valueOrNull;
     if (data == null) return;
-    _sessionStore?.record(ReadingSession(
-      savedAt: DateTime.now(),
-      postId: data.post.id,
-      postTid: data.post.tid,
-      title: data.post.title ?? '帖子 #${data.post.id}',
-      offset: _scrollController.offset.clamp(0, 10000000),
-      floorSeq: _firstVisibleFloorSeq(data),
-    ));
+    _sessionStore?.record(
+      ReadingSession(
+        savedAt: DateTime.now(),
+        postId: data.post.id,
+        postTid: data.post.tid,
+        title: data.post.title ?? '帖子 #${data.post.id}',
+        offset: _scrollController.offset.clamp(0, 10000000),
+        floorSeq: _firstVisibleFloorSeq(data),
+      ),
+    );
   }
 
   /// 楼层锚点 key，按 floor.id（库内唯一）而非 seq 键控：
@@ -529,7 +537,8 @@ class _PostBodyState extends ConsumerState<_PostBody> {
 
   List<String> get _highlightWords => tokenizeQuery(widget.highlight ?? '');
 
-  GlobalKey _keyFor(int floorId) => _floorKeys.putIfAbsent(floorId, GlobalKey.new);
+  GlobalKey _keyFor(int floorId) =>
+      _floorKeys.putIfAbsent(floorId, GlobalKey.new);
 
   /// 数据就绪后的两件事：书签楼层定位（仅一次）+ 图片签名后台刷新（每帖一次）。
   void _onData(
@@ -592,7 +601,9 @@ class _PostBodyState extends ConsumerState<_PostBody> {
   /// 属用户打开帖子的直接后果，与在线搜索「手动触发」同口径，不设额外闸门。
   void _maybeRefreshImages(PostDetailData data) {
     final int? tid = data.post.tid;
-    if (tid == null || data.sourceUrl != null || !data.floors.any((FloorData f) => f.images.isNotEmpty)) {
+    if (tid == null ||
+        data.sourceUrl != null ||
+        !data.floors.any((FloorData f) => f.images.isNotEmpty)) {
       return;
     }
     // 先过防重再读 provider：无图帖绝不触碰 appDatabaseProvider（widget 测试哨兵）。
@@ -823,7 +834,9 @@ class _PostBodyState extends ConsumerState<_PostBody> {
       _scheduleInitialFloorJump(data);
       if (!_recordedInitialPosition && widget.active) {
         _recordedInitialPosition = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) => _rememberPosition());
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _rememberPosition(),
+        );
       }
     }
     return Column(
@@ -866,8 +879,13 @@ class _PostBodyState extends ConsumerState<_PostBody> {
     final AppTypography t = AppTypography.of(context);
     final AppSpacing s = AppSpacing.of(context);
     final Post post = data.post;
-    final SemanticTone tone = postToneOf(postKind: post.postKind, title: post.title);
-    final String? tidUrl = data.sourceUrl?.isNotEmpty == true ? data.sourceUrl : post.tid == null
+    final SemanticTone tone = postToneOf(
+      postKind: post.postKind,
+      title: post.title,
+    );
+    final String? tidUrl = data.sourceUrl?.isNotEmpty == true
+        ? data.sourceUrl
+        : post.tid == null
         ? null
         : 'https://tieba.baidu.com/p/${post.tid}';
     // 楼层正文可否直接选中：手动选择模式（触屏）∪ 桌面默认档（需求 3）。
@@ -944,7 +962,8 @@ class _PostBodyState extends ConsumerState<_PostBody> {
                     // toast 如实告知）——真机反馈：复制链接无感知，直达才符「原帖」语义。
                     onTap: widget.selectMode
                         ? null
-                        : () => openThreadExternallyWithFeedback(context, tidUrl),
+                        : () =>
+                              openThreadExternallyWithFeedback(context, tidUrl),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
@@ -962,7 +981,8 @@ class _PostBodyState extends ConsumerState<_PostBody> {
                 spacing: s.space2,
                 runSpacing: s.space2,
                 children: <Widget>[
-                  for (final PostBookCount b in data.books) PostBookChip(book: b),
+                  for (final PostBookCount b in data.books)
+                    PostBookChip(book: b),
                 ],
               ),
             ],
@@ -971,7 +991,10 @@ class _PostBodyState extends ConsumerState<_PostBody> {
               for (final String warning in data.contentWarnings)
                 Padding(
                   padding: EdgeInsets.only(bottom: s.space2),
-                  child: Text(warning, style: t.caption.copyWith(color: c.textSecondary)),
+                  child: Text(
+                    warning,
+                    style: t.caption.copyWith(color: c.textSecondary),
+                  ),
                 ),
             ],
             if (post.postKind == CategoryKind.avoid) ...<Widget>[
@@ -1039,7 +1062,9 @@ class _PostBodyState extends ConsumerState<_PostBody> {
                   // PageView 横滑在正文区全面失效；逐楼层包裹时头部/楼层头/空隙仍可翻页。
                   // 桌面无「横滑翻页」手势，整层可选中不影响任何交互。
                   child: selectable
-                      ? SelectionArea(child: _floorBody(f, keepTap: _desktopFreeSelect))
+                      ? SelectionArea(
+                          child: _floorBody(f, keepTap: _desktopFreeSelect),
+                        )
                       : _floorBody(f, keepTap: false),
                 ),
               ),
@@ -1066,7 +1091,8 @@ class _PostBodyState extends ConsumerState<_PostBody> {
   /// 单楼层正文列（富文本 + 内联图片）；可选中档 FloorRichText 并回文本流（P1-6）。
   Widget _floorBody(FloorData f, {required bool keepTap}) {
     final AppSpacing s = AppSpacing.of(context);
-    final bool selectable = widget.selectMode || _desktopFreeSelect; // 同 _content 口径
+    final bool selectable =
+        widget.selectMode || _desktopFreeSelect; // 同 _content 口径
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -1141,17 +1167,25 @@ class _PostBodyState extends ConsumerState<_PostBody> {
                   duration: motion.fast,
                   switchInCurve: motion.decelerate,
                   switchOutCurve: motion.exit.curve,
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    final Widget fade = FadeTransition(opacity: animation, child: child);
-                    return motion.reduceMotion
-                        ? fade
-                        : ScaleTransition(
-                            scale: Tween<double>(begin: 0.8, end: 1).animate(
-                              CurvedAnimation(parent: animation, curve: motion.springCurve),
-                            ),
-                            child: fade,
-                          );
-                  },
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) {
+                        final Widget fade = FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        );
+                        return motion.reduceMotion
+                            ? fade
+                            : ScaleTransition(
+                                scale: Tween<double>(begin: 0.8, end: 1)
+                                    .animate(
+                                      CurvedAnimation(
+                                        parent: animation,
+                                        curve: motion.springCurve,
+                                      ),
+                                    ),
+                                child: fade,
+                              );
+                      },
                   child: AppIcon(
                     svgIcon,
                     key: ValueKey<bool>(active),
@@ -1317,7 +1351,9 @@ class FloorImages extends StatelessWidget {
     if (host.endsWith('qpic.cn') || host.endsWith('qlogo.cn')) {
       return const <String, String>{'Referer': 'https://mp.weixin.qq.com/'};
     }
-    return host.endsWith('baidu.com') ? refererHeaders : const <String, String>{};
+    return host.endsWith('baidu.com')
+        ? refererHeaders
+        : const <String, String>{};
   }
 
   static Widget imageWidget({
@@ -1339,7 +1375,9 @@ class FloorImages extends StatelessWidget {
             height: height,
             fit: fit,
             placeholderBuilder: placeholder,
-            errorBuilder: (BuildContext context, Object error, StackTrace? stack) => errorBuilder(context),
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? stack) =>
+                    errorBuilder(context),
           );
         }
         return Image.memory(
@@ -1347,7 +1385,9 @@ class FloorImages extends StatelessWidget {
           width: width,
           height: height,
           fit: fit,
-          errorBuilder: (BuildContext context, Object error, StackTrace? stack) => errorBuilder(context),
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stack) =>
+                  errorBuilder(context),
         );
       } on FormatException {
         return Builder(builder: errorBuilder);
@@ -1359,8 +1399,11 @@ class FloorImages extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
-      placeholder: placeholder == null ? null : (BuildContext context, String url) => placeholder(context),
-      errorWidget: (BuildContext context, String url, Object error) => errorBuilder(context),
+      placeholder: placeholder == null
+          ? null
+          : (BuildContext context, String url) => placeholder(context),
+      errorWidget: (BuildContext context, String url, Object error) =>
+          errorBuilder(context),
     );
   }
 
@@ -1368,7 +1411,10 @@ class FloorImages extends StatelessWidget {
   /// tile = ⌊(w - spacing·(n-1)) / n⌋，上限 [maxTile]（超出部分由 Wrap 左对齐留白）。
   /// 取整向下：浮点误差若让 n·tile + (n-1)·spacing 略超 w，Wrap 会把末列挤到下一行。
   static ({int columns, double tile}) gridOf(double width, double spacing) {
-    final int n = (((width + spacing) / (minTile + spacing)).floor()).clamp(2, 5);
+    final int n = (((width + spacing) / (minTile + spacing)).floor()).clamp(
+      2,
+      5,
+    );
     final double tile = ((width - spacing * (n - 1)) / n).floorToDouble().clamp(
       0.0,
       maxTile,
@@ -1433,8 +1479,12 @@ class FloorImages extends StatelessWidget {
                 borderRadius: AppRadius.mdBorder,
                 child: GestureDetector(
                   // 任务 2：查看器带上整层画廊 + 点击位，弹层内可左右滑翻页。
-                  onTap: () =>
-                      showImageViewer(context, img, images: images, initialIndex: i),
+                  onTap: () => showImageViewer(
+                    context,
+                    img,
+                    images: images,
+                    initialIndex: i,
+                  ),
                   child: imageWidget(
                     image: img,
                     width: g.tile,
@@ -1445,14 +1495,13 @@ class FloorImages extends StatelessWidget {
                       height: g.tile,
                       color: c.surfaceSunken,
                     ),
-                    errorBuilder: (BuildContext context) =>
-                        Container(
-                          width: g.tile,
-                          height: g.tile,
-                          color: c.surfaceSunken,
-                          // 图裂占位 = 设计稿 i-image（缩略图加载失败降级，index.html:1396）。
-                          child: AppIcon('image', size: 20, color: c.textMuted),
-                        ),
+                    errorBuilder: (BuildContext context) => Container(
+                      width: g.tile,
+                      height: g.tile,
+                      color: c.surfaceSunken,
+                      // 图裂占位 = 设计稿 i-image（缩略图加载失败降级，index.html:1396）。
+                      child: AppIcon('image', size: 20, color: c.textMuted),
+                    ),
                   ),
                 ),
               ),
@@ -1599,12 +1648,8 @@ class _ImageViewerDialogState extends State<_ImageViewerDialog> {
                     widget.imageBuilder?.call(context, widget.images[i]) ??
                     FloorImages.imageWidget(
                       image: widget.images[i],
-                      errorBuilder:
-                          (BuildContext context) =>
-                              const AppEmptyState(
-                                title: '图片已失效',
-                                svgIcon: 'image',
-                              ),
+                      errorBuilder: (BuildContext context) =>
+                          const AppEmptyState(title: '图片已失效', svgIcon: 'image'),
                     ),
               ),
             ),
@@ -1619,7 +1664,9 @@ class _ImageViewerDialogState extends State<_ImageViewerDialog> {
                 child: Text(
                   '${_page + 1}/${widget.images.length}',
                   style: AppTypography.tabular(
-                    AppTypography.of(context).caption.copyWith(color: c.textSecondary),
+                    AppTypography.of(
+                      context,
+                    ).caption.copyWith(color: c.textSecondary),
                   ),
                 ),
               ),
@@ -1695,7 +1742,11 @@ class _ImageViewerDialogState extends State<_ImageViewerDialog> {
                         tooltip: '下一张',
                         icon: Transform.flip(
                           flipX: true,
-                          child: AppIcon('back', size: 24, color: c.textSecondary),
+                          child: AppIcon(
+                            'back',
+                            size: 24,
+                            color: c.textSecondary,
+                          ),
                         ),
                         onPressed: () => _step(1),
                       ),
@@ -1710,4 +1761,3 @@ class _ImageViewerDialogState extends State<_ImageViewerDialog> {
     );
   }
 }
-

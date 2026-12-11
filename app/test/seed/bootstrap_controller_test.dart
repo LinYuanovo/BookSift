@@ -66,7 +66,8 @@ class ScriptedImporter implements SeedImporter {
   }
 
   @override
-  Stream<SeedImportState> importFull(String zipPath) => const Stream<SeedImportState>.empty();
+  Stream<SeedImportState> importFull(String zipPath) =>
+      const Stream<SeedImportState>.empty();
 
   @override
   Future<bool> ftsRebuildDone() async => ftsDone;
@@ -96,17 +97,32 @@ class ScriptedImporter implements SeedImporter {
   }
 }
 
-const SeedImportState kExtracting =
-    SeedImportState(phase: SeedImportPhase.extracting, progress: 0.08, message: '校验并解压 seed.db…');
-const SeedImportState kImporting = SeedImportState(phase: SeedImportPhase.importing, progress: 0.4, message: '导入内容表…');
-const SeedImportState kDone = SeedImportState(phase: SeedImportPhase.done, progress: 1, message: '基础包 v1 导入完成');
+const SeedImportState kExtracting = SeedImportState(
+  phase: SeedImportPhase.extracting,
+  progress: 0.08,
+  message: '校验并解压 seed.db…',
+);
+const SeedImportState kImporting = SeedImportState(
+  phase: SeedImportPhase.importing,
+  progress: 0.4,
+  message: '导入内容表…',
+);
+const SeedImportState kDone = SeedImportState(
+  phase: SeedImportPhase.done,
+  progress: 1,
+  message: '基础包 v1 导入完成',
+);
 
 ProviderContainer boot(ScriptedImporter imp, List<SeedImportState> seen) {
-  final ProviderContainer c =
-      ProviderContainer(overrides: <Override>[seedImporterProvider.overrideWithValue(imp)]);
+  final ProviderContainer c = ProviderContainer(
+    overrides: <Override>[seedImporterProvider.overrideWithValue(imp)],
+  );
   addTearDown(c.dispose);
-  c.listen<SeedImportState>(seedBootstrapProvider, (_, SeedImportState next) => seen.add(next),
-      fireImmediately: true);
+  c.listen<SeedImportState>(
+    seedBootstrapProvider,
+    (_, SeedImportState next) => seen.add(next),
+    fireImmediately: true,
+  );
   return c;
 }
 
@@ -127,8 +143,16 @@ void main() {
       basicStates: const <SeedImportState>[kExtracting, kImporting, kDone],
       ftsDone: false,
       ftsStates: const <SeedImportState>[
-        SeedImportState(phase: SeedImportPhase.rebuildingFts, progress: 0.5, message: 'book_fts 50%'),
-        SeedImportState(phase: SeedImportPhase.done, progress: 1, message: 'FTS 就绪'),
+        SeedImportState(
+          phase: SeedImportPhase.rebuildingFts,
+          progress: 0.5,
+          message: 'book_fts 50%',
+        ),
+        SeedImportState(
+          phase: SeedImportPhase.done,
+          progress: 1,
+          message: 'FTS 就绪',
+        ),
       ],
     );
     final List<SeedImportState> seen = <SeedImportState>[];

@@ -61,7 +61,8 @@ class ImportedFont {
       familyName: familyName,
       fileName: fileName,
       importedAt:
-          (importedAt is String ? DateTime.tryParse(importedAt) : null) ?? DateTime.fromMillisecondsSinceEpoch(0),
+          (importedAt is String ? DateTime.tryParse(importedAt) : null) ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 
@@ -79,8 +80,9 @@ class ImportedFont {
 
 /// `fonts.registry` 编解码（decode 对坏 JSON/坏条目一律降级为空或跳过）。
 abstract final class FontRegistryCodec {
-  static String encode(List<ImportedFont> fonts) =>
-      jsonEncode(<Map<String, dynamic>>[for (final ImportedFont f in fonts) f.toJson()]);
+  static String encode(List<ImportedFont> fonts) => jsonEncode(
+    <Map<String, dynamic>>[for (final ImportedFont f in fonts) f.toJson()],
+  );
 
   static List<ImportedFont> decode(String? raw) {
     if (raw == null || raw.isEmpty) return const <ImportedFont>[];
@@ -103,9 +105,11 @@ abstract final class FontRegistryCodec {
 
 /// `fonts.roles` 编解码（只存非 system 槽；缺角色 = system；未知键忽略）。
 abstract final class FontRoleSlotsCodec {
-  static String encode(Map<FontRole, FontSlot> slots) => jsonEncode(<String, String>{
-    for (final MapEntry<FontRole, FontSlot> e in slots.entries) e.key.name: e.value.serialize(),
-  });
+  static String encode(Map<FontRole, FontSlot> slots) =>
+      jsonEncode(<String, String>{
+        for (final MapEntry<FontRole, FontSlot> e in slots.entries)
+          e.key.name: e.value.serialize(),
+      });
 
   static Map<FontRole, FontSlot> decode(String? raw) {
     if (raw == null || raw.isEmpty) return const <FontRole, FontSlot>{};

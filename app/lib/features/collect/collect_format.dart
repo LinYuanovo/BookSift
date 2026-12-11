@@ -18,10 +18,12 @@ String formatWatermark(int epochSeconds) {
 }
 
 /// logbox 时间列 `HH:mm:ss`（index.html:1642）。
-String formatHms(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}';
+String formatHms(DateTime t) =>
+    '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}';
 
 /// dtable / 最近日志时间列 `MM-dd HH:mm`（§5.9 '10-12 08:00'）。
-String formatMonthDayTime(DateTime t) => '${_two(t.month)}-${_two(t.day)} ${_two(t.hour)}:${_two(t.minute)}';
+String formatMonthDayTime(DateTime t) =>
+    '${_two(t.month)}-${_two(t.day)} ${_two(t.hour)}:${_two(t.minute)}';
 
 /// dash-forums 冷却 sub `冷却至 HH:mm`（index.html:2854）。
 String formatClock(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}';
@@ -98,14 +100,17 @@ String stepShortTitle(CollectStep step) => switch (step) {
 };
 
 /// 步骤小标题行（设计稿原文；active 步骤以运行态 stepDetail 替换动态段）。
-String stepSubtitle(CollectStep step, {bool active = false, String detail = ''}) {
+String stepSubtitle(
+  CollectStep step, {
+  bool active = false,
+  String detail = '',
+}) {
   final bool inject = active && detail.isNotEmpty;
   return switch (step) {
-    CollectStep.list => inject
-        ? '正在翻页查找新帖（$detail）'
-        : '从最新页往回找，碰到上次采过的就停',
-    CollectStep.parse => '识别书名、推荐和排雷内容'
-        '${inject ? ' · $detail' : ''}',
+    CollectStep.list => inject ? '正在翻页查找新帖（$detail）' : '从最新页往回找，碰到上次采过的就停',
+    CollectStep.parse =>
+      '识别书名、推荐和排雷内容'
+          '${inject ? ' · $detail' : ''}',
     CollectStep.ingest => '保存帖子和书目，顺便更新搜索索引',
     CollectStep.summary => '新采到的内容会在首页标出「自采」',
   };
@@ -114,7 +119,9 @@ String stepSubtitle(CollectStep step, {bool active = false, String detail = ''})
 /// 主卡 caption '步骤 ① 拉帖列表 · pn 12/18 · 并发 2'（index.html:1613）。
 String runningCaption(ForumRunState forum, int concurrency) {
   final String head = '步骤 ${stepCircled(forum.step)} ${stepTitle(forum.step)}';
-  final String detail = forum.stepDetail.isEmpty ? '' : ' · ${forum.stepDetail}';
+  final String detail = forum.stepDetail.isEmpty
+      ? ''
+      : ' · ${forum.stepDetail}';
   return '$head$detail · 并发 $concurrency';
 }
 

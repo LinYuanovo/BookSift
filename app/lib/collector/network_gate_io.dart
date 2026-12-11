@@ -43,7 +43,8 @@ Future<(String?, int?)> _bestIpv6DefaultRoute(String routeFile) async {
     int? bestMetric;
     for (final String line in lines) {
       final List<String> fields = line.trim().split(RegExp(r'\s+'));
-      if (fields.length < 10 || fields[0] != '00000000000000000000000000000000') {
+      if (fields.length < 10 ||
+          fields[0] != '00000000000000000000000000000000') {
         continue;
       }
       final int? metric = int.tryParse(fields[5], radix: 16);

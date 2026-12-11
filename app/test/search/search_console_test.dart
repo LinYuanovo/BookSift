@@ -30,14 +30,28 @@ Finder pageMaterialIcons() =>
 
 /// SearchPage 子树内全部 AppIcon 的资产名。
 Iterable<String> pageIconAssets(WidgetTester tester) => tester
-    .widgetList<AppIcon>(find.descendant(of: find.byType(SearchPage), matching: find.byType(AppIcon)))
+    .widgetList<AppIcon>(
+      find.descendant(
+        of: find.byType(SearchPage),
+        matching: find.byType(AppIcon),
+      ),
+    )
     .map((AppIcon i) => i.assetName);
 
-Widget searchApp(FakeBookRepository repo, {String initial = '/search', TextFileSink? sink}) =>
-    testApp(repo, initial: initial, extraOverrides: <Override>[
-      if (sink != null)
-        searchExportServiceProvider.overrideWithValue(BooklistExportService(sink)),
-    ]);
+Widget searchApp(
+  FakeBookRepository repo, {
+  String initial = '/search',
+  TextFileSink? sink,
+}) => testApp(
+  repo,
+  initial: initial,
+  extraOverrides: <Override>[
+    if (sink != null)
+      searchExportServiceProvider.overrideWithValue(
+        BooklistExportService(sink),
+      ),
+  ],
+);
 
 void main() {
   // ── 导出文档构造（纯函数，plain test） ─────────────────────────────────
@@ -54,7 +68,12 @@ void main() {
       final String cut = truncateHighlightMarked('${'甲' * 30}[关键词]${'乙' * 30}');
       expect(cut, '${'甲' * 30}[关键词]${'乙' * 17}…');
       expect(
-        cut.replaceAll('[', '').replaceAll(']', '').replaceAll('…', '').runes.length,
+        cut
+            .replaceAll('[', '')
+            .replaceAll(']', '')
+            .replaceAll('…', '')
+            .runes
+            .length,
         kSearchCardPreviewChars,
         reason: '标记括号不计入可见字数',
       );
@@ -83,7 +102,9 @@ void main() {
         bestFlag: -1,
       );
       final BooklistDoc doc = buildSearchResultDoc(
-        const SearchOutcome(page: Paged<GroupHit>(items: <GroupHit>[hit], total: 1)),
+        const SearchOutcome(
+          page: Paged<GroupHit>(items: <GroupHit>[hit], total: 1),
+        ),
         query: ' 十日终焉 ',
         now: DateTime(2026, 10, 13, 12),
       );
@@ -124,7 +145,9 @@ void main() {
         bestFlag: 1,
       );
       final BooklistDoc doc = buildSearchResultDoc(
-        const SearchOutcome(page: Paged<GroupHit>(items: <GroupHit>[bare], total: 1)),
+        const SearchOutcome(
+          page: Paged<GroupHit>(items: <GroupHit>[bare], total: 1),
+        ),
         query: '  ',
       );
       expect(doc.heading, '搜索结果书单');
@@ -143,19 +166,31 @@ void main() {
     late FakeBookRepository repo;
     setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
-    testWidgets('搜索台：字段=search·16 / 历史行=clock·16，SearchPage 子树零 Icon',
-        (WidgetTester tester) async {
+    testWidgets('搜索台：字段=search·16 / 历史行=clock·16，SearchPage 子树零 Icon', (
+      WidgetTester tester,
+    ) async {
       await repo.addHistory(const SearchFilter(query: '十日终焉'));
       useSurface(tester);
       await tester.pumpWidget(searchApp(repo));
       await tester.pumpAndSettle();
 
       expect(find.text('搜索历史'), findsOneWidget);
-      expect(pageMaterialIcons(), findsNothing,
-          reason: '结构图标单一出口 = assets/icons SVG（AppIcon）');
+      expect(
+        pageMaterialIcons(),
+        findsNothing,
+        reason: '结构图标单一出口 = assets/icons SVG（AppIcon）',
+      );
       final Iterable<String> assets = pageIconAssets(tester);
-      expect(assets, contains('assets/icons/search.svg'), reason: '搜索字段图标（index.html:1281）');
-      expect(assets, contains('assets/icons/clock.svg'), reason: '历史行图标（index.html:1311）');
+      expect(
+        assets,
+        contains('assets/icons/search.svg'),
+        reason: '搜索字段图标（index.html:1281）',
+      );
+      expect(
+        assets,
+        contains('assets/icons/clock.svg'),
+        reason: '历史行图标（index.html:1311）',
+      );
     });
 
     testWidgets('联想行：search SVG + 点联想直接提交出结果', (WidgetTester tester) async {
@@ -164,7 +199,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).first, '十日');
-      await tester.pump(const Duration(milliseconds: 250)); // 联想 debounce（TESTING.md §3.5）
+      await tester.pump(
+        const Duration(milliseconds: 250),
+      ); // 联想 debounce（TESTING.md §3.5）
       await tester.pumpAndSettle();
 
       expect(find.text('书名联想'), findsOneWidget);
@@ -174,7 +211,10 @@ void main() {
 
       await tester.tap(find.text('《十日终焉》').first);
       await tester.pumpAndSettle();
-      final ProviderContainer container = containerOf(tester, find.byType(SearchPage));
+      final ProviderContainer container = containerOf(
+        tester,
+        find.byType(SearchPage),
+      );
       expect(container.read(searchDraftProvider).submitted, isTrue);
       expect(container.read(searchDraftProvider).filter.query, '十日终焉');
       expect(find.text('1 条结果'), findsOneWidget);
@@ -183,26 +223,40 @@ void main() {
 
     testWidgets('清除钮：close SVG，点击=清空并回搜索台', (WidgetTester tester) async {
       useSurface(tester);
-      await tester.pumpWidget(searchApp(repo, initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89'));
+      await tester.pumpWidget(
+        searchApp(
+          repo,
+          initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89',
+        ),
+      );
       await tester.pumpAndSettle();
 
       final Finder clearBtn = find.byTooltip('清空并返回');
       expect(clearBtn, findsOneWidget);
       expect(
-        tester.widget<AppIcon>(find.descendant(of: clearBtn, matching: find.byType(AppIcon))).assetName,
+        tester
+            .widget<AppIcon>(
+              find.descendant(of: clearBtn, matching: find.byType(AppIcon)),
+            )
+            .assetName,
         'assets/icons/close.svg',
       );
       expect(pageMaterialIcons(), findsNothing);
 
       await tester.tap(clearBtn);
       await tester.pumpAndSettle();
-      final ProviderContainer container = containerOf(tester, find.byType(SearchPage));
+      final ProviderContainer container = containerOf(
+        tester,
+        find.byType(SearchPage),
+      );
       expect(container.read(searchDraftProvider).submitted, isFalse);
       expect(find.text('搜索历史'), findsOneWidget, reason: '回搜索台');
       expect(find.text('十日终焉'), findsWidgets, reason: '提交写入的历史行在场');
     });
 
-    testWidgets('历史行：clock SVG + 点击复现 + 长按复制关键词 + 左滑删除', (WidgetTester tester) async {
+    testWidgets('历史行：clock SVG + 点击复现 + 长按复制关键词 + 左滑删除', (
+      WidgetTester tester,
+    ) async {
       await repo.addHistory(const SearchFilter(query: '十日终焉'));
       await repo.addHistory(const SearchFilter(query: '逍遥小书生'));
       final List<String> copied = mockClipboard(tester);
@@ -216,7 +270,10 @@ void main() {
       // 点历史行 = 复现条件直接出结果（§5.3）。
       await tester.tap(find.widgetWithText(InkWell, '十日终焉'));
       await tester.pumpAndSettle();
-      final ProviderContainer container = containerOf(tester, find.byType(SearchPage));
+      final ProviderContainer container = containerOf(
+        tester,
+        find.byType(SearchPage),
+      );
       expect(container.read(searchDraftProvider).submitted, isTrue);
       expect(container.read(searchDraftProvider).filter.query, '十日终焉');
 
@@ -231,31 +288,54 @@ void main() {
       await dismissSnackBars(tester);
 
       expect(repo.history, hasLength(2));
-      await tester.drag(find.widgetWithText(InkWell, '十日终焉'), const Offset(-500, 0));
+      await tester.drag(
+        find.widgetWithText(InkWell, '十日终焉'),
+        const Offset(-500, 0),
+      );
       await tester.pumpAndSettle();
       expect(repo.history, hasLength(1), reason: '左滑删除落库');
       expect(repo.history.single.query, '逍遥小书生');
       expect(pageMaterialIcons(), findsNothing);
     });
 
-    testWidgets('结果态：export=external SVG 入口在场；计数圆点非 Material Icon', (WidgetTester tester) async {
+    testWidgets('结果态：export=external SVG 入口在场；计数圆点非 Material Icon', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
-      await tester.pumpWidget(searchApp(repo, initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89'));
+      await tester.pumpWidget(
+        searchApp(
+          repo,
+          initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89',
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('1 条结果'), findsOneWidget);
       final Finder exportBtn = find.byTooltip('导出书单');
       expect(exportBtn, findsOneWidget);
       expect(
-        tester.widget<AppIcon>(find.descendant(of: exportBtn, matching: find.byType(AppIcon))).assetName,
+        tester
+            .widget<AppIcon>(
+              find.descendant(of: exportBtn, matching: find.byType(AppIcon)),
+            )
+            .assetName,
         'assets/icons/external.svg',
       );
-      expect(pageMaterialIcons(), findsNothing, reason: '推荐/排雷圆点 = Container 色块（dot-sep 语汇）');
+      expect(
+        pageMaterialIcons(),
+        findsNothing,
+        reason: '推荐/排雷圆点 = Container 色块（dot-sep 语汇）',
+      );
     });
 
     testWidgets('空结果：隐藏导出入口，空态走 search SVG 线稿', (WidgetTester tester) async {
       useSurface(tester);
-      await tester.pumpWidget(searchApp(repo, initial: '/search?q=%E4%B8%8D%E5%AD%98%E5%9C%A8%E4%B9%A6%E5%90%8Dxyz'));
+      await tester.pumpWidget(
+        searchApp(
+          repo,
+          initial: '/search?q=%E4%B8%8D%E5%AD%98%E5%9C%A8%E4%B9%A6%E5%90%8Dxyz',
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.textContaining('相关的书'), findsOneWidget);
@@ -271,12 +351,18 @@ void main() {
     late FakeBookRepository repo;
     setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
-    testWidgets('点导出 → 弹层预览含书单标题与书名；保存文件走 fake sink（MD 口径）',
-        (WidgetTester tester) async {
+    testWidgets('点导出 → 弹层预览含书单标题与书名；保存文件走 fake sink（MD 口径）', (
+      WidgetTester tester,
+    ) async {
       final FakeTextFileSink sink = FakeTextFileSink();
       useSurface(tester);
       await tester.pumpWidget(
-          searchApp(repo, initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89', sink: sink));
+        searchApp(
+          repo,
+          initial: '/search?q=%E5%8D%81%E6%97%A5%E7%BB%88%E7%84%89',
+          sink: sink,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('导出书单'));

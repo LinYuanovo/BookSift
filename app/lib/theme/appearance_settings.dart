@@ -12,7 +12,10 @@ import '../data/repo/database_provider.dart';
 /// 读取失败（如 widget 测试的 appDatabaseProvider 哨兵、首启竞态）一律回落缺省值，
 /// 不阻断 UI —— 与 collectSettingsProvider 同策略。
 class AppearanceSettings {
-  const AppearanceSettings({this.themeMode = ThemeMode.system, this.reduceMotion = false});
+  const AppearanceSettings({
+    this.themeMode = ThemeMode.system,
+    this.reduceMotion = false,
+  });
 
   /// 主题模式（app.dart 直喂 MaterialApp.themeMode）。
   final ThemeMode themeMode;
@@ -52,14 +55,12 @@ class AppearanceSettingsController {
 
   final Ref _ref;
 
-  Future<void> setThemeMode(ThemeMode mode) => _write(
-        SettingsKeys.theme,
-        switch (mode) {
-          ThemeMode.light => 'light',
-          ThemeMode.dark => 'dark',
-          ThemeMode.system => 'system',
-        },
-      );
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _write(SettingsKeys.theme, switch (mode) {
+        ThemeMode.light => 'light',
+        ThemeMode.dark => 'dark',
+        ThemeMode.system => 'system',
+      });
 
   Future<void> setReduceMotion(bool value) =>
       _write(SettingsKeys.reduceMotion, value ? 'true' : 'false');
@@ -68,10 +69,14 @@ class AppearanceSettingsController {
     final AppDatabase db = _ref.read(appDatabaseProvider);
     await db
         .into(db.settings)
-        .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(key: key, value: value),
+        );
     _ref.invalidate(appearanceSettingsProvider);
   }
 }
 
-final Provider<AppearanceSettingsController> appearanceSettingsControllerProvider =
-    Provider<AppearanceSettingsController>(AppearanceSettingsController.new);
+final Provider<AppearanceSettingsController>
+appearanceSettingsControllerProvider = Provider<AppearanceSettingsController>(
+  AppearanceSettingsController.new,
+);

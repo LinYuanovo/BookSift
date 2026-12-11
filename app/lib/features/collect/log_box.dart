@@ -30,7 +30,8 @@ class LogBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors c = AppColors.of(context);
     final AppSpacing s = AppSpacing.of(context);
-    final double height = (entries.length.clamp(0, maxVisibleRows) * rowHeight).toDouble();
+    final double height = (entries.length.clamp(0, maxVisibleRows) * rowHeight)
+        .toDouble();
     return Container(
       padding: EdgeInsets.all(s.space4), // index.html:507
       decoration: BoxDecoration(
@@ -45,7 +46,9 @@ class LogBox extends StatelessWidget {
             : ListView(
                 padding: EdgeInsets.zero,
                 itemExtent: rowHeight,
-                children: <Widget>[for (final CollectLogEntry e in entries) LogRow(entry: e)],
+                children: <Widget>[
+                  for (final CollectLogEntry e in entries) LogRow(entry: e),
+                ],
               ),
       ),
     );
@@ -54,7 +57,12 @@ class LogBox extends StatelessWidget {
 
 /// logbox / dtable 共用的单行富文本（时间列 muted + 级别语义色）。
 class LogRow extends StatelessWidget {
-  const LogRow({super.key, required this.entry, this.fontSize = 11.5, this.lineHeight = 20});
+  const LogRow({
+    super.key,
+    required this.entry,
+    this.fontSize = 11.5,
+    this.lineHeight = 20,
+  });
 
   final CollectLogEntry entry;
   final double fontSize;

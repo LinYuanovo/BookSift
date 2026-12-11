@@ -33,8 +33,10 @@ final FutureProvider<CollectSettings> collectSettingsProvider =
         final String? concurrent = await read(SettingsKeys.concurrentForums);
         return CollectSettings(
           wifiOnly: wifiOnlyFromSetting(wifi),
-          concurrentForums:
-              (int.tryParse(concurrent ?? '') ?? 2).clamp(2, kMaxConcurrencyBduss),
+          concurrentForums: (int.tryParse(concurrent ?? '') ?? 2).clamp(
+            2,
+            kMaxConcurrencyBduss,
+          ),
         );
       } catch (_) {
         return const CollectSettings();
@@ -50,14 +52,18 @@ class CollectSettingsController {
   Future<void> setWifiOnly(bool value) =>
       _write(SettingsKeys.wifiOnly, value ? 'true' : 'false');
 
-  Future<void> setConcurrentForums(int value) =>
-      _write(SettingsKeys.concurrentForums, '${value.clamp(2, kMaxConcurrencyBduss)}');
+  Future<void> setConcurrentForums(int value) => _write(
+    SettingsKeys.concurrentForums,
+    '${value.clamp(2, kMaxConcurrencyBduss)}',
+  );
 
   Future<void> _write(String key, String value) async {
     final AppDatabase db = _ref.read(appDatabaseProvider);
     await db
         .into(db.settings)
-        .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+        .insertOnConflictUpdate(
+          SettingsCompanion.insert(key: key, value: value),
+        );
     _ref.invalidate(collectSettingsProvider);
   }
 }

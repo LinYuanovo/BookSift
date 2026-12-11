@@ -17,12 +17,12 @@ class ImageInfo {
   final int height;
 
   Map<String, dynamic> toJson() => {
-        'url_original': urlOriginal,
-        'url_permanent': urlPermanent,
-        'hash': hash,
-        if (width > 0) 'width': width,
-        if (height > 0) 'height': height,
-      };
+    'url_original': urlOriginal,
+    'url_permanent': urlPermanent,
+    'hash': hash,
+    if (width > 0) 'width': width,
+    if (height > 0) 'height': height,
+  };
 }
 
 class FloorInfo {
@@ -51,18 +51,18 @@ class FloorInfo {
   final bool isThreadAuthor;
 
   Map<String, dynamic> toJson() => {
-        'pid': pid,
-        'seq': seq,
-        'author_id': authorId,
-        'author': author,
-        'time': time,
-        'time_str': beijingTimeStr(time),
-        'text': text,
-        'images': images.map((e) => e.toJson()).toList(),
-        'agree_num': agreeNum,
-        'sub_post_number': subPostNumber,
-        'is_thread_author': isThreadAuthor,
-      };
+    'pid': pid,
+    'seq': seq,
+    'author_id': authorId,
+    'author': author,
+    'time': time,
+    'time_str': beijingTimeStr(time),
+    'text': text,
+    'images': images.map((e) => e.toJson()).toList(),
+    'agree_num': agreeNum,
+    'sub_post_number': subPostNumber,
+    'is_thread_author': isThreadAuthor,
+  };
 }
 
 class ThreadSummary {
@@ -97,21 +97,21 @@ class ThreadSummary {
   final int threadType;
 
   Map<String, dynamic> toJson() => {
-        'tid': tid,
-        'title': title,
-        'author_id': authorId,
-        'author': author,
-        'create_time': createTime,
-        'create_time_str': beijingTimeStr(createTime),
-        'last_time': lastTime,
-        'reply_num': replyNum,
-        'view_num': viewNum,
-        'is_top': isTop,
-        'is_good': isGood,
-        'is_deleted': isDeleted,
-        'is_frs_mask': isFrsMask,
-        'thread_type': threadType,
-      };
+    'tid': tid,
+    'title': title,
+    'author_id': authorId,
+    'author': author,
+    'create_time': createTime,
+    'create_time_str': beijingTimeStr(createTime),
+    'last_time': lastTime,
+    'reply_num': replyNum,
+    'view_num': viewNum,
+    'is_top': isTop,
+    'is_good': isGood,
+    'is_deleted': isDeleted,
+    'is_frs_mask': isFrsMask,
+    'thread_type': threadType,
+  };
 }
 
 class PostDetail {
@@ -142,20 +142,20 @@ class PostDetail {
   int get imageCount => floors.fold(0, (s, f) => s + f.images.length);
 
   Map<String, dynamic> toJson() => {
-        'tid': tid,
-        'title': title,
-        'author_id': authorId,
-        'author': author,
-        'create_time': createTime,
-        'create_time_str': beijingTimeStr(createTime),
-        'reply_num': replyNum,
-        'floor_count': floors.length,
-        'image_count': imageCount,
-        'book_names': bookNames,
-        'partial': partial,
-        if (fetchError.isNotEmpty) 'fetch_error': fetchError,
-        'floors': floors.map((e) => e.toJson()).toList(),
-      };
+    'tid': tid,
+    'title': title,
+    'author_id': authorId,
+    'author': author,
+    'create_time': createTime,
+    'create_time_str': beijingTimeStr(createTime),
+    'reply_num': replyNum,
+    'floor_count': floors.length,
+    'image_count': imageCount,
+    'book_names': bookNames,
+    'partial': partial,
+    if (fetchError.isNotEmpty) 'fetch_error': fetchError,
+    'floors': floors.map((e) => e.toJson()).toList(),
+  };
 }
 
 class ForumMeta {
@@ -172,18 +172,20 @@ class ForumMeta {
   final int threadNum;
 
   Map<String, dynamic> toJson() => {
-        'fid': fid,
-        'name': name,
-        'member_num': memberNum,
-        'thread_num': threadNum,
-      };
+    'fid': fid,
+    'name': name,
+    'member_num': memberNum,
+    'thread_num': threadNum,
+  };
 }
 
 /// epoch 秒 → 北京时间字符串（贴吧时间戳为东八区，对齐 Python PoC date_raw 口径）
 String beijingTimeStr(int epochSec) {
   if (epochSec <= 0) return '';
-  final dt = DateTime.fromMillisecondsSinceEpoch(epochSec * 1000, isUtc: true)
-      .add(const Duration(hours: 8));
+  final dt = DateTime.fromMillisecondsSinceEpoch(
+    epochSec * 1000,
+    isUtc: true,
+  ).add(const Duration(hours: 8));
   String two(int v) => v.toString().padLeft(2, '0');
   return '${dt.year.toString().padLeft(4, '0')}-${two(dt.month)}-${two(dt.day)} '
       '${two(dt.hour)}:${two(dt.minute)}:${two(dt.second)}';

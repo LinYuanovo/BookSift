@@ -45,7 +45,12 @@ class CollectIdleView extends ConsumerWidget {
   EdgeInsets _listPadding(BuildContext context) {
     final AppSpacing s = AppSpacing.of(context);
     // .pad：space3 space5 space5（index.html:248）。
-    return EdgeInsets.fromLTRB(s.pagePadding, s.space3, s.pagePadding, s.space5);
+    return EdgeInsets.fromLTRB(
+      s.pagePadding,
+      s.space3,
+      s.pagePadding,
+      s.space5,
+    );
   }
 
   @override

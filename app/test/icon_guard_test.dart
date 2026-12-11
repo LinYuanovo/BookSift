@@ -16,12 +16,15 @@ void main() {
   /// 递归收集 `lib/` 下的手写 Dart 源文件（相对路径，正斜杠），跳过生成物。
   List<File> libSources() {
     final List<File> out = <File>[];
-    for (final FileSystemEntity e in Directory('lib').listSync(recursive: true)) {
+    for (final FileSystemEntity e in Directory(
+      'lib',
+    ).listSync(recursive: true)) {
       if (e is! File || !e.path.endsWith('.dart')) {
         continue;
       }
       final String p = e.path.replaceAll(r'\', '/');
-      final bool generated = p.endsWith('.g.dart') ||
+      final bool generated =
+          p.endsWith('.g.dart') ||
           p.endsWith('.pb.dart') ||
           p.endsWith('.pbenum.dart') ||
           p.endsWith('.pbjson.dart') ||
@@ -59,9 +62,13 @@ void main() {
           offenders.add('$loc  ${lines[i].trim()}');
         }
       }
-      expect(offenders, isEmpty,
-          reason: 'lib/ 内禁止 Material Icons.*，一律用 core/icons.dart 的 AppIcon（设计稿 SVG）。\n'
-              '命中：\n${offenders.join('\n')}');
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'lib/ 内禁止 Material Icons.*，一律用 core/icons.dart 的 AppIcon（设计稿 SVG）。\n'
+            '命中：\n${offenders.join('\n')}',
+      );
     });
   });
 
@@ -111,10 +118,14 @@ void main() {
           }
         }
       }
-      expect(offenders, isEmpty,
-          reason: 'UI 代码禁止用 emoji 当图标（结构图标走 AppIcon）。\n'
-              '数据/文档 emoji 需在测试白名单 allowedEmoji 中登记并注明。\n'
-              '命中：\n${offenders.join('\n')}');
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'UI 代码禁止用 emoji 当图标（结构图标走 AppIcon）。\n'
+            '数据/文档 emoji 需在测试白名单 allowedEmoji 中登记并注明。\n'
+            '命中：\n${offenders.join('\n')}',
+      );
     });
   });
 }

@@ -52,10 +52,12 @@ class NoopSeedImporter implements SeedImporter {
   Future<bool> needsFullImport() async => false;
 
   @override
-  Stream<SeedImportState> importBasic() => const Stream<SeedImportState>.empty();
+  Stream<SeedImportState> importBasic() =>
+      const Stream<SeedImportState>.empty();
 
   @override
-  Stream<SeedImportState> importFull(String zipPath) => const Stream<SeedImportState>.empty();
+  Stream<SeedImportState> importFull(String zipPath) =>
+      const Stream<SeedImportState>.empty();
 
   @override
   Future<bool> ftsRebuildDone() async => true;
@@ -90,7 +92,12 @@ List<Override> testOverrides(FakeBookRepository repo) {
 }
 
 /// 设定视口（dp）；默认 390×844@3x = compact 手机。
-void useSurface(WidgetTester tester, {double width = 390, double height = 844, double dpr = 3}) {
+void useSurface(
+  WidgetTester tester, {
+  double width = 390,
+  double height = 844,
+  double dpr = 3,
+}) {
   tester.view.physicalSize = Size(width * dpr, height * dpr);
   tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
@@ -111,7 +118,12 @@ Widget testApp(
       ...extraOverrides,
     ],
     child: home != null
-        ? MaterialApp(theme: BookTheme.light, darkTheme: BookTheme.dark, themeMode: ThemeMode.light, home: home)
+        ? MaterialApp(
+            theme: BookTheme.light,
+            darkTheme: BookTheme.dark,
+            themeMode: ThemeMode.light,
+            home: home,
+          )
         : MaterialApp.router(
             theme: BookTheme.light,
             darkTheme: BookTheme.dark,

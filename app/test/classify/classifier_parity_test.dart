@@ -26,8 +26,10 @@ void main() {
       records = fixture['records'] as List<dynamic>;
       final Stopwatch sw = Stopwatch()..start();
       dict = buildDictFromAsset();
-      stderr.writeln('[parity] 词典构建 ${sw.elapsedMilliseconds}ms '
-          '(anchor=${dict.anchorCount}, evidence=${dict.evidenceNameCount})');
+      stderr.writeln(
+        '[parity] 词典构建 ${sw.elapsedMilliseconds}ms '
+        '(anchor=${dict.anchorCount}, evidence=${dict.evidenceNameCount})',
+      );
     });
 
     test('夹具规模与覆盖符合任务书要求', () {
@@ -59,16 +61,18 @@ void main() {
         final String title = r['title'] as String;
         final String firstFloor = r['first_floor'] as String;
         final String fullText = r['full_text'] as String;
-        final List<String> booknames =
-            (r['booknames'] as List<dynamic>).cast<String>();
+        final List<String> booknames = (r['booknames'] as List<dynamic>)
+            .cast<String>();
 
         // booknames 实参一致性：Dart 侧《》抽取必须复现 Python extract_booknames
         final List<String> extracted = extractBooknames(fullText);
         if (_listEq(extracted, booknames)) {
           booksOk++;
         } else if (mismatches.length < 40) {
-          mismatches.add('#$i tid=${r['tid']} [booknames]\n'
-              '  dart=$extracted\n  py  =$booknames');
+          mismatches.add(
+            '#$i tid=${r['tid']} [booknames]\n'
+            '  dart=$extracted\n  py  =$booknames',
+          );
         }
 
         // 本测试锁定 Python v3 核心语义；生产入口的“明确无雷/推书”后处理在
@@ -83,32 +87,40 @@ void main() {
 
         final String? expKind = exp['kind'] as String?;
         final int expFlag = exp['flag'] as int;
-        final List<String> expRules =
-            (exp['hit_rules'] as List<dynamic>).cast<String>();
+        final List<String> expRules = (exp['hit_rules'] as List<dynamic>)
+            .cast<String>();
         final String expAnchor = exp['dict_anchor'] as String;
 
         if (res.kind == expKind) {
           kindOk++;
         } else if (mismatches.length < 40) {
-          mismatches.add('#$i tid=${r['tid']} [kind] dart=${res.kind} py=$expKind'
-              ' title=$title');
+          mismatches.add(
+            '#$i tid=${r['tid']} [kind] dart=${res.kind} py=$expKind'
+            ' title=$title',
+          );
         }
         if (res.flag == expFlag) {
           flagOk++;
         } else if (mismatches.length < 40) {
-          mismatches.add('#$i tid=${r['tid']} [flag] dart=${res.flag} py=$expFlag');
+          mismatches.add(
+            '#$i tid=${r['tid']} [flag] dart=${res.flag} py=$expFlag',
+          );
         }
         if (_listEq(res.hitRules, expRules)) {
           rulesOk++;
         } else if (mismatches.length < 40) {
-          mismatches.add('#$i tid=${r['tid']} [hitRules]\n'
-              '  dart=${res.hitRules}\n  py  =$expRules\n  title=$title');
+          mismatches.add(
+            '#$i tid=${r['tid']} [hitRules]\n'
+            '  dart=${res.hitRules}\n  py  =$expRules\n  title=$title',
+          );
         }
         if (res.dictAnchor == expAnchor) {
           anchorOk++;
         } else if (mismatches.length < 40) {
-          mismatches.add('#$i tid=${r['tid']} [dictAnchor] '
-              'dart=${res.dictAnchor} py=$expAnchor title=$title');
+          mismatches.add(
+            '#$i tid=${r['tid']} [dictAnchor] '
+            'dart=${res.dictAnchor} py=$expAnchor title=$title',
+          );
         }
       }
 
@@ -119,8 +131,10 @@ void main() {
           stderr.writeln(m);
         }
       }
-      stderr.writeln('[parity] 一致率: kind=$kindOk/$n flag=$flagOk/$n '
-          'hitRules=$rulesOk/$n dictAnchor=$anchorOk/$n booknames=$booksOk/$n');
+      stderr.writeln(
+        '[parity] 一致率: kind=$kindOk/$n flag=$flagOk/$n '
+        'hitRules=$rulesOk/$n dictAnchor=$anchorOk/$n booknames=$booksOk/$n',
+      );
       expect(kindOk, n, reason: 'kind 一致率必须 100%');
       expect(flagOk, n, reason: 'flag 一致率必须 100%');
       expect(rulesOk, n, reason: 'hitRules 一致率必须 100%（含顺序与 pattern 原文）');
@@ -170,12 +184,12 @@ void main() {
     test('存量误判：无雷字段、吐槽与明确推书/扫书首楼不应判排雷', () {
       final BookDict empty = BookDict.empty();
       ClassifyResult run(String title, String firstFloor) => classifyV3(
-            title: title,
-            firstFloor: firstFloor,
-            fullText: '$title\n$firstFloor',
-            booknames: extractBooknames('$title\n$firstFloor'),
-            dict: empty,
-          );
+        title: title,
+        firstFloor: firstFloor,
+        fullText: '$title\n$firstFloor',
+        booknames: extractBooknames('$title\n$firstFloor'),
+        dict: empty,
+      );
 
       for (final String field in <String>[
         '雷点：无',
@@ -191,28 +205,20 @@ void main() {
         );
         expect(res.kind, PostKind.scan, reason: field);
       }
-      for (final String title in <String>[
-        '雷点：无',
-        '毒点:无',
-        '郁闷：无',
-      ]) {
+      for (final String title in <String>['雷点：无', '毒点:无', '郁闷：无']) {
         expect(
           run(title, '《测试书名》作者：某人，整体尚可。').kind,
           PostKind.scan,
           reason: '标题字段本身不是排雷证据：$title',
         );
       }
-      expect(
-        run('吐槽《测试书名》', '吐槽《测试书名》\n前两章设定有点尬，但整体能看。').kind,
-        PostKind.scan,
-      );
+      expect(run('吐槽《测试书名》', '吐槽《测试书名》\n前两章设定有点尬，但整体能看。').kind, PostKind.scan);
       expect(
         run('推书：《养成系反派大小姐》', '推书：《养成系反派大小姐》，都市后宫\n平台：番茄').kind,
         PostKind.scan,
       );
       expect(
-        run('扫书：《养成系反派大小姐》', '扫书：《养成系反派大小姐》\n平台：番茄\n毒点：女配戏份略少。')
-            .kind,
+        run('扫书：《养成系反派大小姐》', '扫书：《养成系反派大小姐》\n平台：番茄\n毒点：女配戏份略少。').kind,
         PostKind.scan,
       );
       expect(
@@ -244,10 +250,7 @@ void main() {
         PostKind.mine,
         reason: '具体毒点不能被另一条“雷点：无”整体抹掉',
       );
-      expect(
-        run('吐槽《测试书名》', '吐槽《测试书名》\n毒点很多，劝退，已弃书。').kind,
-        PostKind.mine,
-      );
+      expect(run('吐槽《测试书名》', '吐槽《测试书名》\n毒点很多，劝退，已弃书。').kind, PostKind.mine);
     });
   });
 }

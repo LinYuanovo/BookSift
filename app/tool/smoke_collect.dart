@@ -39,30 +39,34 @@ ClassifyResult _naiveClassify({
 }) {
   if (RegExp(r'排雷|避雷|踩雷|扫雷|慎入|剧毒|粪作').hasMatch(title)) {
     return ClassifyResult(
-        kind: PostKind.mine,
-        flag: kindFlag[PostKind.mine]!,
-        hitRules: const <String>['smoke-naive-mine'],
-        booknames: booknames);
+      kind: PostKind.mine,
+      flag: kindFlag[PostKind.mine]!,
+      hitRules: const <String>['smoke-naive-mine'],
+      booknames: booknames,
+    );
   }
   if (RegExp(r'求书|书荒|求推荐|跪求').hasMatch(title)) {
     return ClassifyResult(
-        kind: PostKind.seek,
-        flag: kindFlag[PostKind.seek]!,
-        hitRules: const <String>['smoke-naive-seek'],
-        booknames: booknames);
+      kind: PostKind.seek,
+      flag: kindFlag[PostKind.seek]!,
+      hitRules: const <String>['smoke-naive-seek'],
+      booknames: booknames,
+    );
   }
   if (RegExp(r'^(水贴|闲聊|日常)').hasMatch(title)) {
     return ClassifyResult(
-        kind: null,
-        flag: 0,
-        hitRules: const <String>['smoke-naive-chat'],
-        booknames: booknames);
+      kind: null,
+      flag: 0,
+      hitRules: const <String>['smoke-naive-chat'],
+      booknames: booknames,
+    );
   }
   return ClassifyResult(
-      kind: PostKind.scan,
-      flag: kindFlag[PostKind.scan]!,
-      hitRules: const <String>['smoke-naive-scan'],
-      booknames: booknames);
+    kind: PostKind.scan,
+    flag: kindFlag[PostKind.scan]!,
+    hitRules: const <String>['smoke-naive-scan'],
+    booknames: booknames,
+  );
 }
 
 Future<void> main() async {
@@ -79,22 +83,31 @@ Future<void> main() async {
     // ① 主题列表 1 页
     final ThreadsPage page = await api.getThreads(kForum, pn: 1, rn: 30);
     requests++;
-    stdout.writeln('[frs] fid=${page.fid} 本页 ${page.threads.length} 条 '
-        'hasMore=${page.hasMore}');
+    stdout.writeln(
+      '[frs] fid=${page.fid} 本页 ${page.threads.length} 条 '
+      'hasMore=${page.hasMore}',
+    );
     if (page.threads.isEmpty) {
       stdout.writeln('[frs] 空页，无法冒烟（网络或接口变更？）');
       exitCode = 2;
       return;
     }
     // 最新一个可采候选（排除置顶/删除/屏蔽）
-    final List<ThreadSummary> candidates = page.threads
-        .where((ThreadSummary t) => !t.isTop && !t.isDeleted && !t.isFrsMask)
-        .toList()
-      ..sort((ThreadSummary a, ThreadSummary b) =>
-          b.createTime.compareTo(a.createTime));
+    final List<ThreadSummary> candidates =
+        page.threads
+            .where(
+              (ThreadSummary t) => !t.isTop && !t.isDeleted && !t.isFrsMask,
+            )
+            .toList()
+          ..sort(
+            (ThreadSummary a, ThreadSummary b) =>
+                b.createTime.compareTo(a.createTime),
+          );
     final ThreadSummary picked = candidates.first;
-    stdout.writeln('[pick] tid=${picked.tid} 《${picked.title}》 '
-        'create=${beijingTimeStr(picked.createTime)} 回复=${picked.replyNum}');
+    stdout.writeln(
+      '[pick] tid=${picked.tid} 《${picked.title}》 '
+      'create=${beijingTimeStr(picked.createTime)} 回复=${picked.replyNum}',
+    );
 
     // ② 该楼层（≤2 页）
     final List<FloorInfo> floors = <FloorInfo>[];
@@ -134,23 +147,30 @@ Future<void> main() async {
       partial: partial,
     );
     final LocalPostWorker worker = LocalPostWorker(_naiveClassify);
-    final ThreadAnalysis analysis = await worker.analyze(ThreadInput(
-      tid: rec.tid,
-      title: rec.title,
-      author: rec.author,
-      createTime: rec.createTime,
-      floors: <FloorInput>[
-        for (final FloorInfo f in rec.floors)
-          FloorInput(pid: f.pid, seq: f.seq, text: f.text),
-      ],
-    ));
-    stdout.writeln('[classify] kind=${analysis.kind ?? "日常(丢弃)"} '
-        'flag=${analysis.flag} 书名数=${analysis.booknames.length} '
-        '规则=${analysis.hitRules.join(";")}');
-    final IngestResult r = await IngestPipeline(db)
-        .ingestThread(rec, analysis, collectedAt: DateTime.now());
-    stdout.writeln('[ingest] newPost=${r.newPost} +${r.floorsAdded}楼 '
-        '+${r.imagesAdded}图 +${r.entriesAdded}书目 dup=${r.skippedDup}');
+    final ThreadAnalysis analysis = await worker.analyze(
+      ThreadInput(
+        tid: rec.tid,
+        title: rec.title,
+        author: rec.author,
+        createTime: rec.createTime,
+        floors: <FloorInput>[
+          for (final FloorInfo f in rec.floors)
+            FloorInput(pid: f.pid, seq: f.seq, text: f.text),
+        ],
+      ),
+    );
+    stdout.writeln(
+      '[classify] kind=${analysis.kind ?? "日常(丢弃)"} '
+      'flag=${analysis.flag} 书名数=${analysis.booknames.length} '
+      '规则=${analysis.hitRules.join(";")}',
+    );
+    final IngestResult r = await IngestPipeline(
+      db,
+    ).ingestThread(rec, analysis, collectedAt: DateTime.now());
+    stdout.writeln(
+      '[ingest] newPost=${r.newPost} +${r.floorsAdded}楼 '
+      '+${r.imagesAdded}图 +${r.entriesAdded}书目 dup=${r.skippedDup}',
+    );
 
     // ④ 字段完整率
     final int posts = await db.posts.count().getSingle();
@@ -161,21 +181,29 @@ Future<void> main() async {
     final int floorsWithContent = floors
         .where((FloorInfo f) => f.text.trim().isNotEmpty || f.images.isNotEmpty)
         .length;
-    final List<ImageInfo> allImages =
-        floors.expand((FloorInfo f) => f.images).toList();
+    final List<ImageInfo> allImages = floors
+        .expand((FloorInfo f) => f.images)
+        .toList();
     final int imagesNormalized = allImages
-        .where((ImageInfo i) =>
-            i.urlPermanent.startsWith('https://imgsrc.baidu.com/forum/pic/item/'))
+        .where(
+          (ImageInfo i) => i.urlPermanent.startsWith(
+            'https://imgsrc.baidu.com/forum/pic/item/',
+          ),
+        )
         .length;
     String rate(int ok, int n) =>
         n == 0 ? 'n/a' : '${(ok / n * 100).toStringAsFixed(1)}%';
-    stdout.writeln('[rows] posts=$posts floors=$floorRows images=$imageRows '
-        'entries=$entryRows groups=$groupRows');
-    stdout.writeln('[完整率] 主题title=${rate(title.trim().isNotEmpty ? 1 : 0, 1)} '
-        'author=${rate(author.trim().isNotEmpty ? 1 : 0, 1)} '
-        'create_time=${rate(createTime > 1600000000 && createTime < 2000000000 ? 1 : 0, 1)} '
-        '楼层有内容=${rate(floorsWithContent, floors.length)} '
-        '图片永久链=${rate(imagesNormalized, allImages.length)}');
+    stdout.writeln(
+      '[rows] posts=$posts floors=$floorRows images=$imageRows '
+      'entries=$entryRows groups=$groupRows',
+    );
+    stdout.writeln(
+      '[完整率] 主题title=${rate(title.trim().isNotEmpty ? 1 : 0, 1)} '
+      'author=${rate(author.trim().isNotEmpty ? 1 : 0, 1)} '
+      'create_time=${rate(createTime > 1600000000 && createTime < 2000000000 ? 1 : 0, 1)} '
+      '楼层有内容=${rate(floorsWithContent, floors.length)} '
+      '图片永久链=${rate(imagesNormalized, allImages.length)}',
+    );
 
     // ⑤ 风控计数（验收口径：全零 = 零风控）
     final Map<String, dynamic> risk = api.risk.toJson();

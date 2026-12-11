@@ -11,7 +11,9 @@ import 'collect_repository.dart';
 import 'database_provider.dart';
 
 final Provider<CollectRepository> collectRepositoryProvider =
-    Provider<CollectRepository>((Ref ref) => CollectRepository(ref.watch(appDatabaseProvider)));
+    Provider<CollectRepository>(
+      (Ref ref) => CollectRepository(ref.watch(appDatabaseProvider)),
+    );
 
 /// 关注吧列表（含默认播种；采集中心空闲态「关注吧」卡片数据源）。
 final FutureProvider<List<CollectionStateEntry>> collectForumsProvider =

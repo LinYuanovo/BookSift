@@ -65,13 +65,22 @@ class _ShareSheetState extends State<ShareSheet> {
   final GlobalKey _boundaryKey = GlobalKey(debugLabel: 'share-card-boundary');
 
   /// 「分享…」按钮的屏幕矩形（iPad popover 锚点，share_plus 要求）。
-  final GlobalKey _shareButtonKey = GlobalKey(debugLabel: 'share-card-share-button');
+  final GlobalKey _shareButtonKey = GlobalKey(
+    debugLabel: 'share-card-share-button',
+  );
 
-  late final TextEditingController _watermark =
-      TextEditingController(text: widget.spec.effectiveWatermark);
-  late final TextEditingController _bookName = TextEditingController(text: widget.spec.bookName ?? '');
-  late final TextEditingController _author = TextEditingController(text: widget.spec.author ?? '');
-  late final TextEditingController _quote = TextEditingController(text: widget.spec.quote);
+  late final TextEditingController _watermark = TextEditingController(
+    text: widget.spec.effectiveWatermark,
+  );
+  late final TextEditingController _bookName = TextEditingController(
+    text: widget.spec.bookName ?? '',
+  );
+  late final TextEditingController _author = TextEditingController(
+    text: widget.spec.author ?? '',
+  );
+  late final TextEditingController _quote = TextEditingController(
+    text: widget.spec.quote,
+  );
 
   late ShareCardSpec _spec = widget.spec;
   bool _busy = false;
@@ -116,7 +125,8 @@ class _ShareSheetState extends State<ShareSheet> {
   }
 
   Rect? _shareOrigin() {
-    final RenderObject? object = _shareButtonKey.currentContext?.findRenderObject();
+    final RenderObject? object = _shareButtonKey.currentContext
+        ?.findRenderObject();
     if (object is! RenderBox || !object.hasSize) {
       return null;
     }
@@ -139,7 +149,10 @@ class _ShareSheetState extends State<ShareSheet> {
   Widget build(BuildContext context) {
     final AppColors c = AppColors.of(context);
     final AppSpacing s = AppSpacing.of(context);
-    final double sheetHeight = (MediaQuery.sizeOf(context).height * 0.92).clamp(420.0, 980.0);
+    final double sheetHeight = (MediaQuery.sizeOf(context).height * 0.92).clamp(
+      420.0,
+      980.0,
+    );
     return SizedBox(
       height: sheetHeight,
       child: Column(
@@ -148,7 +161,12 @@ class _ShareSheetState extends State<ShareSheet> {
           if (_spec.isTruncated) _truncationNotice(),
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(s.pagePadding, 0, s.pagePadding, s.space4),
+              padding: EdgeInsets.fromLTRB(
+                s.pagePadding,
+                0,
+                s.pagePadding,
+                s.space4,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -164,10 +182,17 @@ class _ShareSheetState extends State<ShareSheet> {
                     minusLabel: 'A-',
                     plusLabel: 'A+',
                     onMinus: () => setState(
-                        () => _spec = _spec.stepFontSize(-ShareCardSpec.fontSizeStep)),
-                    onPlus: () =>
-                        setState(() => _spec = _spec.stepFontSize(ShareCardSpec.fontSizeStep)),
-                    hint: '${ShareCardSpec.minFontSize.toStringAsFixed(0)}–'
+                      () => _spec = _spec.stepFontSize(
+                        -ShareCardSpec.fontSizeStep,
+                      ),
+                    ),
+                    onPlus: () => setState(
+                      () => _spec = _spec.stepFontSize(
+                        ShareCardSpec.fontSizeStep,
+                      ),
+                    ),
+                    hint:
+                        '${ShareCardSpec.minFontSize.toStringAsFixed(0)}–'
                         '${ShareCardSpec.maxFontSize.toStringAsFixed(0)}',
                   ),
                   _stepper(
@@ -176,10 +201,17 @@ class _ShareSheetState extends State<ShareSheet> {
                     minusLabel: 'L-',
                     plusLabel: 'L+',
                     onMinus: () => setState(
-                        () => _spec = _spec.stepLineHeight(-ShareCardSpec.lineHeightStep)),
-                    onPlus: () =>
-                        setState(() => _spec = _spec.stepLineHeight(ShareCardSpec.lineHeightStep)),
-                    hint: '${ShareCardSpec.minLineHeight.toStringAsFixed(1)}–'
+                      () => _spec = _spec.stepLineHeight(
+                        -ShareCardSpec.lineHeightStep,
+                      ),
+                    ),
+                    onPlus: () => setState(
+                      () => _spec = _spec.stepLineHeight(
+                        ShareCardSpec.lineHeightStep,
+                      ),
+                    ),
+                    hint:
+                        '${ShareCardSpec.minLineHeight.toStringAsFixed(1)}–'
                         '${ShareCardSpec.maxLineHeight.toStringAsFixed(1)}',
                   ),
                   _paletteRow(c, s),
@@ -233,7 +265,10 @@ class _ShareSheetState extends State<ShareSheet> {
     return Container(
       margin: EdgeInsets.fromLTRB(s.pagePadding, 0, s.pagePadding, s.space3),
       padding: EdgeInsets.symmetric(horizontal: s.space3, vertical: s.space2),
-      decoration: BoxDecoration(color: c.dangerSoft, borderRadius: AppRadius.smBorder),
+      decoration: BoxDecoration(
+        color: c.dangerSoft,
+        borderRadius: AppRadius.smBorder,
+      ),
       child: Row(
         children: <Widget>[
           AppIcon('alert', size: 13, color: c.danger),
@@ -257,7 +292,10 @@ class _ShareSheetState extends State<ShareSheet> {
       padding: EdgeInsets.only(top: s.space2),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final double width = (constraints.maxWidth - s.space4 * 2).clamp(240.0, 420.0);
+          final double width = (constraints.maxWidth - s.space4 * 2).clamp(
+            240.0,
+            420.0,
+          );
           return Center(
             child: DecoratedBox(
               // 阴影画在 boundary 之外 → 不进导出 PNG。
@@ -307,13 +345,20 @@ class _ShareSheetState extends State<ShareSheet> {
             child: Text(
               value,
               textAlign: TextAlign.center,
-              style: AppTypography.tabular(t.bodyStrong.copyWith(color: c.text)),
+              style: AppTypography.tabular(
+                t.bodyStrong.copyWith(color: c.text),
+              ),
             ),
           ),
           SizedBox(width: s.space2),
           MetaChip(label: plusLabel, onTap: onPlus),
           SizedBox(width: s.space3),
-          Text(hint, style: AppTypography.tabular(t.caption.copyWith(color: c.textMuted))),
+          Text(
+            hint,
+            style: AppTypography.tabular(
+              t.caption.copyWith(color: c.textMuted),
+            ),
+          ),
         ],
       ),
     );
@@ -361,7 +406,13 @@ class _ShareSheetState extends State<ShareSheet> {
                 ),
               ),
               child: selected
-                  ? Center(child: AppIcon('check', size: 13, color: palette.foreground))
+                  ? Center(
+                      child: AppIcon(
+                        'check',
+                        size: 13,
+                        color: palette.foreground,
+                      ),
+                    )
                   : null,
             ),
             const SizedBox(height: 2),
@@ -385,7 +436,8 @@ class _ShareSheetState extends State<ShareSheet> {
           TextField(
             controller: _watermark,
             maxLength: 60,
-            onChanged: (String v) => setState(() => _spec = _spec.copyWith(watermark: v)),
+            onChanged: (String v) =>
+                setState(() => _spec = _spec.copyWith(watermark: v)),
             style: t.body.copyWith(color: c.text),
             decoration: InputDecoration(
               isDense: true,
@@ -444,20 +496,23 @@ class _ShareSheetState extends State<ShareSheet> {
           controller: _bookName,
           label: '书名（选填，会自动加上书名号）',
           maxLength: 60,
-          onChanged: (String v) => setState(() => _spec = _spec.copyWith(bookName: v)),
+          onChanged: (String v) =>
+              setState(() => _spec = _spec.copyWith(bookName: v)),
         ),
         field(
           controller: _author,
           label: '作者（选填）',
           maxLength: 40,
-          onChanged: (String v) => setState(() => _spec = _spec.copyWith(author: v)),
+          onChanged: (String v) =>
+              setState(() => _spec = _spec.copyWith(author: v)),
         ),
         field(
           controller: _quote,
           label: '正文（粘贴推荐语 / 排雷文）',
           maxLines: null,
           minLines: 4,
-          onChanged: (String v) => setState(() => _spec = _spec.copyWith(quote: v)),
+          onChanged: (String v) =>
+              setState(() => _spec = _spec.copyWith(quote: v)),
         ),
       ],
     );
@@ -478,18 +533,23 @@ class _ShareSheetState extends State<ShareSheet> {
 
   Widget _actions(AppColors c, AppSpacing s) {
     return Container(
-      padding: EdgeInsets.fromLTRB(s.pagePadding, s.space3, s.pagePadding, s.space3),
+      padding: EdgeInsets.fromLTRB(
+        s.pagePadding,
+        s.space3,
+        s.pagePadding,
+        s.space3,
+      ),
       decoration: BoxDecoration(
         color: c.surface,
-        border: Border(top: BorderSide(color: c.border, width: AppMetrics.hairline)),
+        border: Border(
+          top: BorderSide(color: c.border, width: AppMetrics.hairline),
+        ),
       ),
       child: Row(
         children: <Widget>[
           Expanded(
             child: AppButton(
-              label: _busy
-                  ? '导出中…'
-                  : (isMobileShareTarget ? '保存到相册' : '保存图片'),
+              label: _busy ? '导出中…' : (isMobileShareTarget ? '保存到相册' : '保存图片'),
               kind: AppButtonKind.outline,
               onPressed: _busy ? null : _save,
             ),

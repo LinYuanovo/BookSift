@@ -44,8 +44,17 @@ void main() {
 
     test('语义键（enter/exit/pop/switch/transition）同步退化 ≤100ms', () {
       const AppMotionTheme m = AppMotionTheme.reducedTokens;
-      for (final MotionSpec spec in <MotionSpec>[m.enter, m.exit, m.pop, m.switch_, m.transition]) {
-        expect(spec.duration, lessThanOrEqualTo(const Duration(milliseconds: 100)));
+      for (final MotionSpec spec in <MotionSpec>[
+        m.enter,
+        m.exit,
+        m.pop,
+        m.switch_,
+        m.transition,
+      ]) {
+        expect(
+          spec.duration,
+          lessThanOrEqualTo(const Duration(milliseconds: 100)),
+        );
       }
     });
 
@@ -56,16 +65,21 @@ void main() {
       }
     });
 
-    test('standardTokens 对照：pulse=1600ms（index.html:528）、reduceMotion 缺省关闭', () {
-      const AppMotionTheme m = AppMotionTheme.standardTokens;
-      expect(m.reduceMotion, isFalse);
-      expect(m.pulse, const Duration(milliseconds: 1600));
-      expect(m.staggerAt(3), const Duration(milliseconds: 120));
-    });
+    test(
+      'standardTokens 对照：pulse=1600ms（index.html:528）、reduceMotion 缺省关闭',
+      () {
+        const AppMotionTheme m = AppMotionTheme.standardTokens;
+        expect(m.reduceMotion, isFalse);
+        expect(m.pulse, const Duration(milliseconds: 1600));
+        expect(m.staggerAt(3), const Duration(milliseconds: 120));
+      },
+    );
   });
 
   group('of(context) 双通道联动', () {
-    testWidgets('缺省（主题标准集 + 系统未禁用）→ standardTokens', (WidgetTester tester) async {
+    testWidgets('缺省（主题标准集 + 系统未禁用）→ standardTokens', (
+      WidgetTester tester,
+    ) async {
       late AppMotionTheme resolved;
       await tester.pumpWidget(
         MaterialApp(
@@ -82,7 +96,9 @@ void main() {
       expect(resolved.normal, const Duration(milliseconds: 300));
     });
 
-    testWidgets('系统通道：MediaQuery.disableAnimations=true → reducedTokens', (WidgetTester tester) async {
+    testWidgets('系统通道：MediaQuery.disableAnimations=true → reducedTokens', (
+      WidgetTester tester,
+    ) async {
       late AppMotionTheme resolved;
       await tester.pumpWidget(
         MaterialApp(
@@ -102,15 +118,22 @@ void main() {
       );
       expect(resolved, same(AppMotionTheme.reducedTokens));
       expect(resolved.reduceMotion, isTrue);
-      expect(resolved.enter.duration, lessThanOrEqualTo(const Duration(milliseconds: 100)));
+      expect(
+        resolved.enter.duration,
+        lessThanOrEqualTo(const Duration(milliseconds: 100)),
+      );
     });
 
-    testWidgets('应用内通道：主题扩展 reduceMotion=true → reducedTokens', (WidgetTester tester) async {
+    testWidgets('应用内通道：主题扩展 reduceMotion=true → reducedTokens', (
+      WidgetTester tester,
+    ) async {
       late AppMotionTheme resolved;
       await tester.pumpWidget(
         MaterialApp(
           theme: BookTheme.light.copyWith(
-            extensions: <ThemeExtension<dynamic>>[const AppMotionTheme(reduceMotion: true)],
+            extensions: <ThemeExtension<dynamic>>[
+              const AppMotionTheme(reduceMotion: true),
+            ],
           ),
           home: Builder(
             builder: (BuildContext context) {
@@ -128,7 +151,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: BookTheme.light.copyWith(
-            extensions: <ThemeExtension<dynamic>>[const AppMotionTheme(reduceMotion: true)],
+            extensions: <ThemeExtension<dynamic>>[
+              const AppMotionTheme(reduceMotion: true),
+            ],
           ),
           home: Builder(
             builder: (BuildContext context) => MediaQuery(
@@ -177,7 +202,12 @@ void main() {
         Directionality(
           textDirection: TextDirection.ltr,
           child: Theme(
-            data: BookTheme.of(Brightness.light, FontFamilySet.standard, null, true),
+            data: BookTheme.of(
+              Brightness.light,
+              FontFamilySet.standard,
+              null,
+              true,
+            ),
             child: MediaQuery(
               data: const MediaQueryData(),
               child: Builder(
@@ -203,9 +233,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: BookTheme.light,
-          home: const Scaffold(
-            body: AnimatedCollectStatusBanner(text: '采集暂停'),
-          ),
+          home: const Scaffold(body: AnimatedCollectStatusBanner(text: '采集暂停')),
         ),
       );
 
@@ -229,10 +257,13 @@ void main() {
     testWidgets('减弱动效保留淡入且移除高度变化', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: BookTheme.of(Brightness.light, FontFamilySet.standard, null, true),
-          home: const Scaffold(
-            body: AnimatedCollectStatusBanner(text: '采集暂停'),
+          theme: BookTheme.of(
+            Brightness.light,
+            FontFamilySet.standard,
+            null,
+            true,
           ),
+          home: const Scaffold(body: AnimatedCollectStatusBanner(text: '采集暂停')),
         ),
       );
 
@@ -252,7 +283,6 @@ void main() {
       );
       expect(find.text('采集暂停'), findsOneWidget);
     });
-
   });
 
   group('模态浮层动效', () {
@@ -274,9 +304,15 @@ void main() {
         ),
       );
       expect(sheet.duration, AppMotionTheme.standardTokens.transition.duration);
-      expect(sheet.reverseDuration, AppMotionTheme.standardTokens.exit.duration);
+      expect(
+        sheet.reverseDuration,
+        AppMotionTheme.standardTokens.exit.duration,
+      );
       expect(dialog.duration, AppMotionTheme.standardTokens.exit.duration);
-      expect(dialog.reverseDuration, AppMotionTheme.standardTokens.exit.duration);
+      expect(
+        dialog.reverseDuration,
+        AppMotionTheme.standardTokens.exit.duration,
+      );
       expect(menu.duration, AppMotionTheme.standardTokens.exit.duration);
       expect(menu.reverseDuration, AppMotionTheme.standardTokens.exit.duration);
     });
@@ -286,7 +322,12 @@ void main() {
       late AnimationStyle systemStyle;
       await tester.pumpWidget(
         MaterialApp(
-          theme: BookTheme.of(Brightness.light, FontFamilySet.standard, null, true),
+          theme: BookTheme.of(
+            Brightness.light,
+            FontFamilySet.standard,
+            null,
+            true,
+          ),
           home: Builder(
             builder: (BuildContext context) {
               appStyle = overlayAnimationStyle(context);
@@ -310,7 +351,9 @@ void main() {
 
   testWidgets('已打开页面在系统关闭动画偏好变化后退场也读取新时长', (WidgetTester tester) async {
     final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-    addTearDown(tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(
+      tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigatorKey,
@@ -318,10 +361,12 @@ void main() {
         home: const SizedBox.shrink(),
       ),
     );
-    final PageRoute<void> route = MotionPage<void>(
-      type: SharedAxisTransitionType.horizontal,
-      child: const SizedBox.shrink(),
-    ).createRoute(navigatorKey.currentState!.context) as PageRoute<void>;
+    final PageRoute<void> route =
+        MotionPage<void>(
+              type: SharedAxisTransitionType.horizontal,
+              child: const SizedBox.shrink(),
+            ).createRoute(navigatorKey.currentState!.context)
+            as PageRoute<void>;
     navigatorKey.currentState!.push(route);
     await tester.pumpAndSettle();
     expect(route.reverseTransitionDuration, const Duration(milliseconds: 200));
@@ -339,7 +384,9 @@ void main() {
 
   testWidgets('正在入场时启用系统减弱动效会立即完成转场', (WidgetTester tester) async {
     final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-    addTearDown(tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(
+      tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigatorKey,
@@ -347,10 +394,12 @@ void main() {
         home: const SizedBox.shrink(),
       ),
     );
-    final PageRoute<void> route = MotionPage<void>(
-      type: SharedAxisTransitionType.horizontal,
-      child: const SizedBox.shrink(),
-    ).createRoute(navigatorKey.currentState!.context) as PageRoute<void>;
+    final PageRoute<void> route =
+        MotionPage<void>(
+              type: SharedAxisTransitionType.horizontal,
+              child: const SizedBox.shrink(),
+            ).createRoute(navigatorKey.currentState!.context)
+            as PageRoute<void>;
     navigatorKey.currentState!.push(route);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
@@ -364,7 +413,9 @@ void main() {
   });
 
   group('pulse live-toggle（Phase 5 集成审查 minor-1）', () {
-    testWidgets('系统关动画中途开启 → 已 repeat 的脉冲停住（帧回调归零）', (WidgetTester tester) async {
+    testWidgets('系统关动画中途开启 → 已 repeat 的脉冲停住（帧回调归零）', (
+      WidgetTester tester,
+    ) async {
       final ValueNotifier<bool> disable = ValueNotifier<bool>(false);
       addTearDown(disable.dispose);
       await tester.pumpWidget(
@@ -372,52 +423,70 @@ void main() {
           theme: BookTheme.light,
           home: ValueListenableBuilder<bool>(
             valueListenable: disable,
-            builder: (BuildContext context, bool v, Widget? child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: v),
-              child: const StepsTimeline(globalStep: CollectStep.list),
-            ),
+            builder: (BuildContext context, bool v, Widget? child) =>
+                MediaQuery(
+                  data: MediaQuery.of(context).copyWith(disableAnimations: v),
+                  child: const StepsTimeline(globalStep: CollectStep.list),
+                ),
           ),
         ),
       );
       await tester.pump();
       // 标准集：active 步的 pulse 控制器已 repeat → 有帧回调排程。
-      expect(tester.binding.transientCallbackCount, greaterThan(0), reason: '前置条件：脉冲在跑');
+      expect(
+        tester.binding.transientCallbackCount,
+        greaterThan(0),
+        reason: '前置条件：脉冲在跑',
+      );
       // 中途开启系统「关闭动画」→ didChangeDependencies 应 stop() 而非无操作。
       disable.value = true;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.binding.transientCallbackCount, 0, reason: 'repeat 应已停止，不再排帧');
+      expect(
+        tester.binding.transientCallbackCount,
+        0,
+        reason: 'repeat 应已停止，不再排帧',
+      );
     });
   });
 
   group('源码守卫：动画时长/曲线不许硬编码（§6.2 治理）', () {
-    test('lib/（app_motion.dart 定义点除外）无 duration: Duration(...) / curve: Curves.* 字面量', () {
-      // duration: / transitionDuration: / reverseDuration: 直挂字面量 Duration 视为违规；
-      // curve: Curves.xxx 视为违规（曲线必须取自动效 token）。
-      final RegExp hardcoded = RegExp(r'(?:duration|curve):\s*(?:const\s+)?(?:Duration\(|Curves\.)');
-      final List<String> offenders = <String>[];
-      for (final FileSystemEntity entity in Directory('lib').listSync(recursive: true)) {
-        if (entity is! File || !entity.path.endsWith('.dart') || entity.path.endsWith('.g.dart')) {
-          continue;
-        }
-        final String normalized = entity.path.replaceAll(r'\', '/');
-        if (normalized == 'lib/theme/app_motion.dart') {
-          continue; // 唯一定义点。
-        }
-        final List<String> lines = entity.readAsLinesSync();
-        for (int i = 0; i < lines.length; i++) {
-          if (hardcoded.hasMatch(lines[i])) {
-            offenders.add('$normalized:${i + 1}: ${lines[i].trim()}');
+    test(
+      'lib/（app_motion.dart 定义点除外）无 duration: Duration(...) / curve: Curves.* 字面量',
+      () {
+        // duration: / transitionDuration: / reverseDuration: 直挂字面量 Duration 视为违规；
+        // curve: Curves.xxx 视为违规（曲线必须取自动效 token）。
+        final RegExp hardcoded = RegExp(
+          r'(?:duration|curve):\s*(?:const\s+)?(?:Duration\(|Curves\.)',
+        );
+        final List<String> offenders = <String>[];
+        for (final FileSystemEntity entity in Directory(
+          'lib',
+        ).listSync(recursive: true)) {
+          if (entity is! File ||
+              !entity.path.endsWith('.dart') ||
+              entity.path.endsWith('.g.dart')) {
+            continue;
+          }
+          final String normalized = entity.path.replaceAll(r'\', '/');
+          if (normalized == 'lib/theme/app_motion.dart') {
+            continue; // 唯一定义点。
+          }
+          final List<String> lines = entity.readAsLinesSync();
+          for (int i = 0; i < lines.length; i++) {
+            if (hardcoded.hasMatch(lines[i])) {
+              offenders.add('$normalized:${i + 1}: ${lines[i].trim()}');
+            }
           }
         }
-      }
-      expect(
-        offenders,
-        isEmpty,
-        reason:
-            '组件层禁止硬编码动画毫秒数/曲线（§6.2；设计 v1.4 §2.5）。'
-            '请改走 AppMotionTheme.of(context) 语义键；确需新档位先加 token。违规：\n${offenders.join('\n')}',
-      );
-    });
+        expect(
+          offenders,
+          isEmpty,
+          reason:
+              '组件层禁止硬编码动画毫秒数/曲线（§6.2；设计 v1.4 §2.5）。'
+              '请改走 AppMotionTheme.of(context) 语义键；确需新档位先加 token。违规：\n${offenders.join('\n')}',
+        );
+      },
+    );
   });
 }

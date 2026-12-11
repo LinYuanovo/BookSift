@@ -31,8 +31,7 @@ GoRouter createAppRouter({String initialLocation = '/home'}) {
     initialLocation: initialLocation,
     routes: <RouteBase>[
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(
+        builder: (context, state, navigationShell) => AppShell(
           navigationShell: navigationShell,
           // 中间功能区页面栈的「换页即回根」依据（见 AppShell.didUpdateWidget）。
           location: state.uri.toString(),
@@ -154,9 +153,5 @@ Page<void> _sharedAxisPage({
   required SharedAxisTransitionType type,
   required Widget child,
 }) {
-  return MotionPage<void>(
-    key: state.pageKey,
-    type: type,
-    child: child,
-  );
+  return MotionPage<void>(key: state.pageKey, type: type, child: child);
 }

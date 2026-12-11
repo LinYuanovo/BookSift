@@ -48,15 +48,17 @@ Widget panelApp(FakeBookRepository repo) {
 
 /// chip 文本中心 y → 舍入行号集合（同一 run 内中心 y 相同）。
 Set<int> chipRows(WidgetTester tester) => <int>{
-  for (final String label in kChipLabels) tester.getCenter(find.text(label)).dy.round(),
+  for (final String label in kChipLabels)
+    tester.getCenter(find.text(label)).dy.round(),
 };
 
 void main() {
   late FakeBookRepository repo;
   setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
-  testWidgets('宽容器（1400）：6 颗 chip 单行——中心 y 一致，且 x 沿 年→时间 递增',
-      (WidgetTester tester) async {
+  testWidgets('宽容器（1400）：6 颗 chip 单行——中心 y 一致，且 x 沿 年→时间 递增', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester, width: 1400, height: 800);
     await tester.pumpWidget(panelApp(repo));
     await tester.pumpAndSettle();
@@ -68,15 +70,21 @@ void main() {
     expect(chipRows(tester), hasLength(1), reason: '宽度足够 → 单行（不再固定两行）');
 
     final List<double> xs = <double>[
-      for (final String label in kChipLabels) tester.getTopLeft(find.text(label)).dx,
+      for (final String label in kChipLabels)
+        tester.getTopLeft(find.text(label)).dx,
     ];
     for (int i = 1; i < xs.length; i++) {
-      expect(xs[i], greaterThan(xs[i - 1]),
-          reason: 'chip 顺序不变（${kChipLabels[i - 1]} → ${kChipLabels[i]}）');
+      expect(
+        xs[i],
+        greaterThan(xs[i - 1]),
+        reason: 'chip 顺序不变（${kChipLabels[i - 1]} → ${kChipLabels[i]}）',
+      );
     }
   });
 
-  testWidgets('窄容器（360）：按宽度智能换行、零 overflow、chips 全在场', (WidgetTester tester) async {
+  testWidgets('窄容器（360）：按宽度智能换行、零 overflow、chips 全在场', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester, width: 360, height: 800);
     await tester.pumpWidget(panelApp(repo));
     await tester.pumpAndSettle();
@@ -84,9 +92,16 @@ void main() {
     for (final String label in kChipLabels) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(chipRows(tester).length, greaterThan(1),
-        reason: '360 宽放不下 6 颗 chip → 换行（行数由宽度决定，非固定 2 行）');
-    expect(tester.takeException(), isNull, reason: 'Wrap 换行不产生 RenderFlex overflow');
+    expect(
+      chipRows(tester).length,
+      greaterThan(1),
+      reason: '360 宽放不下 6 颗 chip → 换行（行数由宽度决定，非固定 2 行）',
+    );
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'Wrap 换行不产生 RenderFlex overflow',
+    );
   });
 
   testWidgets('竖屏 390×844 搜索页：面板换行零异常、仍能出结果', (WidgetTester tester) async {
@@ -98,6 +113,10 @@ void main() {
     for (final String label in kChipLabels) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('1 条结果'), findsOneWidget, reason: '竖屏搜索仍能出结果（$kQuery，demo 语料 1 条）');
+    expect(
+      find.text('1 条结果'),
+      findsOneWidget,
+      reason: '竖屏搜索仍能出结果（$kQuery，demo 语料 1 条）',
+    );
   });
 }

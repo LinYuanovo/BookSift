@@ -91,7 +91,8 @@ String _firstNonEmpty(List<String> values) {
 }
 
 /// 百度图床 hash：从 cdn src 提取 `/([a-z0-9]{32,})\.`（aiotieba contents.py _IMAGEHASH_EXP）
-String imageHashFromUrl(String url) => _imageHashExp.firstMatch(url)?.group(1) ?? '';
+String imageHashFromUrl(String url) =>
+    _imageHashExp.firstMatch(url)?.group(1) ?? '';
 
 /// 永久链归一化（原型文档 §5.7/§8.6）：tiebapic/imgsrc 域名 → 提取 path 末段
 /// 32–40 位 hex 文件名（**含扩展名**）→ https://imgsrc.baidu.com/forum/pic/item/{file}{ext}；
@@ -102,7 +103,8 @@ String normalizeImageUrl(String url) {
   final uri = Uri.tryParse(url);
   if (uri == null) return url;
   final host = uri.host;
-  if (!host.endsWith('tiebapic.baidu.com') && !host.endsWith('imgsrc.baidu.com')) {
+  if (!host.endsWith('tiebapic.baidu.com') &&
+      !host.endsWith('imgsrc.baidu.com')) {
     return url;
   }
   final seg = uri.pathSegments.isEmpty ? '' : uri.pathSegments.last;

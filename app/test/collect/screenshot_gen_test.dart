@@ -68,7 +68,11 @@ FontFamilySet get _families => const FontFamilySet(
   mono: _serifFamily,
 );
 
-Widget _app(GlobalKey shotKey, List<Override> overrides, [Widget child = const CollectPage()]) {
+Widget _app(
+  GlobalKey shotKey,
+  List<Override> overrides, [
+  Widget child = const CollectPage(),
+]) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
@@ -82,22 +86,33 @@ Widget _app(GlobalKey shotKey, List<Override> overrides, [Widget child = const C
 /// 渲染一帧并写出 PNG（pixelRatio=2 保清晰）。
 /// [settle]：数据经 FutureProvider 异步到达的页面（rank/book）用 pumpAndSettle 等重建+入场动画收敛；
 /// collect 运行态含无限 pulse 动画**不得** settle，用定步长 pump。
-Future<void> _capture(WidgetTester tester, GlobalKey shotKey, String name, {bool settle = false}) async {
+Future<void> _capture(
+  WidgetTester tester,
+  GlobalKey shotKey,
+  String name, {
+  bool settle = false,
+}) async {
   if (settle) {
     await tester.pumpAndSettle();
   } else {
-    await tester.pump(const Duration(milliseconds: 750)); // 让入场动画（环 500ms / 计数 300ms）收敛
+    await tester.pump(
+      const Duration(milliseconds: 750),
+    ); // 让入场动画（环 500ms / 计数 300ms）收敛
   }
   final Directory outDir = Directory('build/shots');
   await tester.runAsync(() async {
     if (!outDir.existsSync()) outDir.createSync(recursive: true);
-    final RenderRepaintBoundary boundary =
-        tester.renderObject<RenderRepaintBoundary>(find.byKey(shotKey));
+    final RenderRepaintBoundary boundary = tester
+        .renderObject<RenderRepaintBoundary>(find.byKey(shotKey));
     final ui.Image image = await boundary.toImage(pixelRatio: 2.0);
-    final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? data = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     image.dispose();
     if (data == null) return;
-    await File('${outDir.path}/$name.png').writeAsBytes(data.buffer.asUint8List());
+    await File(
+      '${outDir.path}/$name.png',
+    ).writeAsBytes(data.buffer.asUint8List());
     // ignore: avoid_print
     print('[shot] build/shots/$name.png  ${image.width}x${image.height}');
   });
@@ -108,10 +123,15 @@ void main() {
     await tester.runAsync(_loadFontsOnce);
     useSurface(tester, width: 390, height: 844, dpr: 1);
     final GlobalKey key = GlobalKey();
-    await tester.pumpWidget(_app(key, collectTestOverrides(
-      notifier: FakeCollectRunNotifier(initial: demoRunState()),
-      settings: const CollectSettings(wifiOnly: true, concurrentForums: 2),
-    )));
+    await tester.pumpWidget(
+      _app(
+        key,
+        collectTestOverrides(
+          notifier: FakeCollectRunNotifier(initial: demoRunState()),
+          settings: const CollectSettings(wifiOnly: true, concurrentForums: 2),
+        ),
+      ),
+    );
     await _capture(tester, key, 'collect-06-compact-running');
   }, skip: !_wantShots);
 
@@ -119,10 +139,15 @@ void main() {
     await tester.runAsync(_loadFontsOnce);
     useSurface(tester, width: 1024, height: 768, dpr: 1);
     final GlobalKey key = GlobalKey();
-    await tester.pumpWidget(_app(key, collectTestOverrides(
-      notifier: FakeCollectRunNotifier(initial: demoRunState()),
-      settings: const CollectSettings(wifiOnly: true, concurrentForums: 2),
-    )));
+    await tester.pumpWidget(
+      _app(
+        key,
+        collectTestOverrides(
+          notifier: FakeCollectRunNotifier(initial: demoRunState()),
+          settings: const CollectSettings(wifiOnly: true, concurrentForums: 2),
+        ),
+      ),
+    );
     await _capture(tester, key, 'collect-W5t-medium-running');
   }, skip: !_wantShots);
 
@@ -130,10 +155,15 @@ void main() {
     await tester.runAsync(_loadFontsOnce);
     useSurface(tester, width: 1440, height: 900, dpr: 1);
     final GlobalKey key = GlobalKey();
-    await tester.pumpWidget(_app(key, collectTestOverrides(
-      notifier: FakeCollectRunNotifier(initial: demoRunState()),
-      settings: const CollectSettings(wifiOnly: true, concurrentForums: 2),
-    )));
+    await tester.pumpWidget(
+      _app(
+        key,
+        collectTestOverrides(
+          notifier: FakeCollectRunNotifier(initial: demoRunState()),
+          settings: const CollectSettings(wifiOnly: true, concurrentForums: 2),
+        ),
+      ),
+    );
     await _capture(tester, key, 'collect-W5d-expanded-running');
   }, skip: !_wantShots);
 
@@ -141,11 +171,16 @@ void main() {
     await tester.runAsync(_loadFontsOnce);
     useSurface(tester, width: 390, height: 844, dpr: 1);
     final GlobalKey key = GlobalKey();
-    await tester.pumpWidget(_app(key, collectTestOverrides(
-      notifier: FakeCollectRunNotifier(),
-      forums: demoForums(),
-      logs: demoLogs(),
-    )));
+    await tester.pumpWidget(
+      _app(
+        key,
+        collectTestOverrides(
+          notifier: FakeCollectRunNotifier(),
+          forums: demoForums(),
+          logs: demoLogs(),
+        ),
+      ),
+    );
     await _capture(tester, key, 'collect-idle-compact');
   }, skip: !_wantShots);
 
@@ -154,10 +189,12 @@ void main() {
     useSurface(tester, width: 390, height: 844, dpr: 1);
     final GlobalKey key = GlobalKey();
     final FakeBookRepository repo = FakeBookRepository(library: demoLibrary());
-    await tester.pumpWidget(_app(key, <Override>[
-      ...testOverrides(repo),
-      rankTodayProvider.overrideWithValue(DateTime(2025, 4, 30)),
-    ], const RankPage()));
+    await tester.pumpWidget(
+      _app(key, <Override>[
+        ...testOverrides(repo),
+        rankTodayProvider.overrideWithValue(DateTime(2025, 4, 30)),
+      ], const RankPage()),
+    );
     await _capture(tester, key, 'rank-09-compact', settle: true);
   }, skip: !_wantShots);
 
@@ -166,7 +203,9 @@ void main() {
     useSurface(tester, width: 390, height: 844, dpr: 1);
     final GlobalKey key = GlobalKey();
     final FakeBookRepository repo = FakeBookRepository(library: demoLibrary());
-    await tester.pumpWidget(_app(key, testOverrides(repo), const BookDetailPage(bookGroupId: 904)));
+    await tester.pumpWidget(
+      _app(key, testOverrides(repo), const BookDetailPage(bookGroupId: 904)),
+    );
     await _capture(tester, key, 'book-04-compact', settle: true);
   }, skip: !_wantShots);
 }

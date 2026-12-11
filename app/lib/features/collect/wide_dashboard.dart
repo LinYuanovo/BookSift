@@ -56,7 +56,8 @@ class CollectWideDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppSpacing s = AppSpacing.of(context);
     final ForumRunState? main = _mainForum;
-    final CollectStep globalStep = state.globalStep ?? main?.step ?? CollectStep.list;
+    final CollectStep globalStep =
+        state.globalStep ?? main?.step ?? CollectStep.list;
     // --pad-x：medium 24 / expanded 40（§9.2 作用域变量；space6/space10 同值 token）。
     final double padX = expanded ? s.space10 : s.space6;
 
@@ -70,8 +71,14 @@ class CollectWideDashboard extends StatelessWidget {
     // 卡高 ≈ 吧数 × 行高（运行态快照含全部启用吧），吧数一多行高即病态，Row(stretch)
     // 会把六格拉成顶天立地灰柱（真机瞬时巨柱 bug；回归用例见 collect_wide_test.dart）。
     // 首行 stats 槽用 Align(topCenter) 屏蔽行拉伸，ring/forums 两卡仍等高。
-    final Widget stats = StatGrid(stats: state.totals, columns: expanded ? 6 : 3);
-    final Widget steps = _DashSteps(globalStep: globalStep, activeDetail: main?.stepDetail ?? '');
+    final Widget stats = StatGrid(
+      stats: state.totals,
+      columns: expanded ? 6 : 3,
+    );
+    final Widget steps = _DashSteps(
+      globalStep: globalStep,
+      activeDetail: main?.stepDetail ?? '',
+    );
     final Widget wm = _DashWm(main: main);
     final Widget log = _DashLog(entries: state.logs);
 
@@ -92,7 +99,10 @@ class CollectWideDashboard extends StatelessWidget {
                       // Align 吃掉 Row(stretch) 的紧高约束：StatGrid 保持自然高、顶对齐，
                       // 不再被同行病态行高拉成巨柱（上面注释的病根链在此断掉）。
                       Expanded(
-                        child: Align(alignment: Alignment.topCenter, child: stats),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: stats,
+                        ),
                       ),
                     ],
                   ),
@@ -156,7 +166,8 @@ class CollectWideDashboard extends StatelessWidget {
     );
   }
 
-  Widget _gap(AppSpacing s) => SizedBox(height: s.space5); // grid gap space-5（index.html:982）
+  Widget _gap(AppSpacing s) =>
+      SizedBox(height: s.space5); // grid gap space-5（index.html:982）
 }
 
 /// dash-card 卡壳（index.html:987：raised + 1px border + radius-lg + padding space5 + gap space3）。
@@ -202,7 +213,14 @@ class _DashHd extends StatelessWidget {
     final AppTypography t = AppTypography.of(context);
     return Row(
       children: <Widget>[
-        Expanded(child: Text(title, style: t.cardTitle.copyWith(color: c.text), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Expanded(
+          child: Text(
+            title,
+            style: t.cardTitle.copyWith(color: c.text),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         badge,
       ],
     );
@@ -211,7 +229,11 @@ class _DashHd extends StatelessWidget {
 
 /// dash-ring：总进度环 100 + '+N 帖' + 取消 btn-sm（index.html:2835–2845）。
 class _DashRing extends StatelessWidget {
-  const _DashRing({required this.state, required this.globalStep, required this.onCancel});
+  const _DashRing({
+    required this.state,
+    required this.globalStep,
+    required this.onCancel,
+  });
 
   final CollectRunState state;
   final CollectStep globalStep;
@@ -250,7 +272,9 @@ class _DashRing extends StatelessWidget {
                   // '+37' = text-title · tabular（index.html:2842）。
                   Text(
                     '+${state.totals.threadsAdded}',
-                    style: AppTypography.tabular(t.title.copyWith(color: c.text)),
+                    style: AppTypography.tabular(
+                      t.title.copyWith(color: c.text),
+                    ),
                   ),
                   Text(
                     '帖 · 今日新采入库，首页将标出「自采」',
@@ -285,7 +309,9 @@ class _DashForums extends ConsumerWidget {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     // 需求 8/5：与 AppBar 徽标同口径（导入 BDUSS = 账号模式；失效后按匿名档运行）。
-    final String mode = ref.watch(effectiveBdussProvider).value == null ? '匿名' : '账号';
+    final String mode = ref.watch(effectiveBdussProvider).value == null
+        ? '匿名'
+        : '账号';
     return DashCard(
       children: <Widget>[
         _DashHd(
@@ -317,8 +343,12 @@ class _ForumRunRow extends StatelessWidget {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     final bool cooling = forum.status == ForumStatus.cooldown;
-    final TextStyle nameStyle = t.bodyStrong.copyWith(color: c.text); // .bt-sans（index.html:719）
-    final TextStyle subStyle = t.caption.copyWith(color: c.textMuted); // .dash-card .sub（index.html:991）
+    final TextStyle nameStyle = t.bodyStrong.copyWith(
+      color: c.text,
+    ); // .bt-sans（index.html:719）
+    final TextStyle subStyle = t.caption.copyWith(
+      color: c.textMuted,
+    ); // .dash-card .sub（index.html:991）
 
     final Widget sub = cooling
         ? Text(
@@ -342,11 +372,17 @@ class _ForumRunRow extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text(forum.fname, style: nameStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              forum.fname,
+              style: nameStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             if (cooling) ...<Widget>[
               const SizedBox(width: 8), // index.html:2854 gap:var(--space-2)
               CollectBadge(
-                label: '${forum.error ?? '429'} · 冷却 ${forum.cooldownUntil == null ? '—' : cooldownRemain(forum.cooldownUntil!)}',
+                label:
+                    '${forum.error ?? '429'} · 冷却 ${forum.cooldownUntil == null ? '—' : cooldownRemain(forum.cooldownUntil!)}',
                 variant: CollectBadgeVariant.avoid,
               ),
             ],
@@ -355,8 +391,13 @@ class _ForumRunRow extends StatelessWidget {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 6), // index.html:2851 margin-top:6px
-          child: CollectProgressBar(value: forum.overallProgress, danger: cooling),
+          padding: const EdgeInsets.only(
+            top: 6,
+          ), // index.html:2851 margin-top:6px
+          child: CollectProgressBar(
+            value: forum.overallProgress,
+            danger: cooling,
+          ),
         ),
       ],
     );

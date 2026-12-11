@@ -14,7 +14,11 @@ import 'package:booksift/data/repo/queries.dart';
 
 Future<AppDatabase> _openFixture() async {
   final File src = File('test/fixtures/dev_seed.db');
-  expect(src.existsSync(), isTrue, reason: '先执行 dart run tool/make_dev_seed.dart');
+  expect(
+    src.existsSync(),
+    isTrue,
+    reason: '先执行 dart run tool/make_dev_seed.dart',
+  );
   final Directory tmp = await Directory.systemTemp.createTemp('booksift_floor');
   final File copy = File('${tmp.path}${Platform.pathSeparator}dev_seed.db');
   await src.copy(copy.path);

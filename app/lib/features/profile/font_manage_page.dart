@@ -70,7 +70,8 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
   /// 读取系统已安装字体 → 选择 → 加入「我的字体」（复用 importSystemFont 链路）。
   Future<void> _pickSystemFont(FontService service) async {
     setState(() => _busy = true);
-    final ({List<SystemFontEntry> fonts, String? error}) scan = await service.scanSystemFonts();
+    final ({List<SystemFontEntry> fonts, String? error}) scan = await service
+        .scanSystemFonts();
     if (!mounted) return;
     setState(() => _busy = false);
     if (scan.error != null) {
@@ -84,7 +85,8 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
     final SystemFontEntry? picked = await showDialog<SystemFontEntry>(
       context: context,
       animationStyle: dialogAnimationStyle(context),
-      builder: (BuildContext context) => _SystemFontPickerDialog(fonts: scan.fonts),
+      builder: (BuildContext context) =>
+          _SystemFontPickerDialog(fonts: scan.fonts),
     );
     if (picked == null || !mounted) return;
     final String? error = await service.importSystemFont(picked);
@@ -105,7 +107,10 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
         title: const Text('删除字体'),
         content: Text('确定删除「${font.familyName}」？用到它的位置会自动恢复系统默认字体。'),
         actions: <Widget>[
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('取消')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: colors.danger),
             onPressed: () => Navigator.of(context).pop(true),
@@ -139,12 +144,20 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
       appBar: AppBar(
         title: const Text('字体管理'),
         actions: <Widget>[
-          TextButton(onPressed: _busy ? null : () => _resetRoles(service), child: const Text('恢复默认')),
+          TextButton(
+            onPressed: _busy ? null : () => _resetRoles(service),
+            child: const Text('恢复默认'),
+          ),
           SizedBox(width: space.space2),
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(space.pagePadding, space.space4, space.pagePadding, space.space8),
+        padding: EdgeInsets.fromLTRB(
+          space.pagePadding,
+          space.space4,
+          space.pagePadding,
+          space.space8,
+        ),
         children: <Widget>[
           Text(
             '默认直接使用系统字体。你可以导入喜欢的字体，分别应用到标题、正文等不同位置；'
@@ -156,11 +169,18 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
           _sectionHeader('各位置字体', t, colors, space),
           Card(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.cardPadding, vertical: space.space2),
+              padding: EdgeInsets.symmetric(
+                horizontal: space.cardPadding,
+                vertical: space.space2,
+              ),
               child: Column(
                 children: <Widget>[
                   for (final FontRole role in FontRole.values) ...<Widget>[
-                    if (role != FontRole.values.first) Divider(height: AppMetrics.hairline, color: colors.border),
+                    if (role != FontRole.values.first)
+                      Divider(
+                        height: AppMetrics.hairline,
+                        color: colors.border,
+                      ),
                     _roleRow(role, service, t, colors, space),
                   ],
                 ],
@@ -170,16 +190,27 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
           _sectionHeader('我的字体', t, colors, space),
           Card(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.cardPadding, vertical: space.space2),
+              padding: EdgeInsets.symmetric(
+                horizontal: space.cardPadding,
+                vertical: space.space2,
+              ),
               child: service.registry.isEmpty
                   ? Padding(
                       padding: EdgeInsets.symmetric(vertical: space.space3),
-                      child: Text('暂无导入字体（ttf / otf）', style: t.caption.copyWith(color: colors.textMuted)),
+                      child: Text(
+                        '暂无导入字体（ttf / otf）',
+                        style: t.caption.copyWith(color: colors.textMuted),
+                      ),
                     )
                   : Column(
                       children: <Widget>[
-                        for (final ImportedFont font in service.registry) ...<Widget>[
-                          if (font != service.registry.first) Divider(height: AppMetrics.hairline, color: colors.border),
+                        for (final ImportedFont font
+                            in service.registry) ...<Widget>[
+                          if (font != service.registry.first)
+                            Divider(
+                              height: AppMetrics.hairline,
+                              color: colors.border,
+                            ),
                           _fontRow(font, service, t, colors, space),
                         ],
                       ],
@@ -226,7 +257,12 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(_sample, style: t.display.copyWith(color: colors.text), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              _sample,
+              style: t.display.copyWith(color: colors.text),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             SizedBox(height: space.space2),
             Text(
               '齐夏坐在桌前，翻开那本泛黄的书册——这段话用来预览帖子正文与推荐语的实际排版效果。',
@@ -235,7 +271,9 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
             SizedBox(height: space.space2),
             Text(
               'tid 11097754039 · 推荐 9 · 排雷 2 · 41,305 条',
-              style: AppTypography.tabular(t.mono).copyWith(color: colors.textSecondary),
+              style: AppTypography.tabular(
+                t.mono,
+              ).copyWith(color: colors.textSecondary),
             ),
           ],
         ),
@@ -243,7 +281,12 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
     );
   }
 
-  Widget _sectionHeader(String text, AppTypography t, AppColors colors, AppSpacing space) {
+  Widget _sectionHeader(
+    String text,
+    AppTypography t,
+    AppColors colors,
+    AppSpacing space,
+  ) {
     return Padding(
       padding: EdgeInsets.only(top: space.space6, bottom: space.space3),
       child: Text(text, style: t.label.copyWith(color: colors.textMuted)),
@@ -251,7 +294,13 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
   }
 
   /// 角色行：名称/用途 + Aa 样张（按该角色解析后的 style 排版）+ 槽位下拉。
-  Widget _roleRow(FontRole role, FontService service, AppTypography t, AppColors colors, AppSpacing space) {
+  Widget _roleRow(
+    FontRole role,
+    FontService service,
+    AppTypography t,
+    AppColors colors,
+    AppSpacing space,
+  ) {
     final ({String label, String usage}) info = _roleInfo[role]!;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: space.space3),
@@ -262,8 +311,14 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(info.label, style: t.label.copyWith(color: colors.textSecondary)),
-                Text(info.usage, style: t.caption.copyWith(color: colors.textMuted)),
+                Text(
+                  info.label,
+                  style: t.label.copyWith(color: colors.textSecondary),
+                ),
+                Text(
+                  info.usage,
+                  style: t.caption.copyWith(color: colors.textMuted),
+                ),
                 SizedBox(height: space.space1),
                 Text(
                   _sample,
@@ -281,9 +336,16 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
     );
   }
 
-  Widget _fontRow(ImportedFont font, FontService service, AppTypography t, AppColors colors, AppSpacing space) {
+  Widget _fontRow(
+    ImportedFont font,
+    FontService service,
+    AppTypography t,
+    AppColors colors,
+    AppSpacing space,
+  ) {
     final DateTime d = font.importedAt;
-    final String date = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final String date =
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
     return Padding(
       padding: EdgeInsets.symmetric(vertical: space.space2),
       child: Row(
@@ -292,14 +354,24 @@ class _FontManagePageState extends ConsumerState<FontManagePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(font.familyName, style: t.bodyStrong.copyWith(color: colors.text)),
-                Text('${font.fileName} · 导入于 $date', style: t.caption.copyWith(color: colors.textMuted)),
+                Text(
+                  font.familyName,
+                  style: t.bodyStrong.copyWith(color: colors.text),
+                ),
+                Text(
+                  '${font.fileName} · 导入于 $date',
+                  style: t.caption.copyWith(color: colors.textMuted),
+                ),
               ],
             ),
           ),
           IconButton(
             // 无 trash 资产；破坏性动作 = close 染 danger（与左滑删除同款约定）。
-            icon: AppIcon('close', size: AppMetrics.iconLg, color: colors.danger),
+            icon: AppIcon(
+              'close',
+              size: AppMetrics.iconLg,
+              color: colors.danger,
+            ),
             tooltip: '删除',
             onPressed: _busy ? null : () => _confirmDelete(service, font),
           ),
@@ -322,20 +394,29 @@ class _SlotDropdown extends StatelessWidget {
     final AppColors colors = AppColors.of(context);
     final FontSlot slot = service.slotOf(role);
     // 防御：槽指向已被删除的字体时按 system 展示（服务层删除时已自动回退）。
-    final bool known = slot.isSystem || service.registry.any((ImportedFont f) => f.fontId == slot.fontId);
+    final bool known =
+        slot.isSystem ||
+        service.registry.any((ImportedFont f) => f.fontId == slot.fontId);
     final FontSlot value = known ? slot : const FontSlot.system();
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AppMetrics.fontSlotDropdownMaxWidth),
+      constraints: const BoxConstraints(
+        maxWidth: AppMetrics.fontSlotDropdownMaxWidth,
+      ),
       child: Container(
         constraints: const BoxConstraints(minHeight: AppMetrics.inputHeight),
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.of(context).inputPaddingH),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.of(context).inputPaddingH,
+        ),
         clipBehavior: Clip.antiAlias,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: colors.surfaceRaised,
           borderRadius: AppRadius.xlBorder,
-          border: Border.all(color: colors.borderStrong, width: AppMetrics.hairline),
+          border: Border.all(
+            color: colors.borderStrong,
+            width: AppMetrics.hairline,
+          ),
         ),
         child: DropdownButton<FontSlot>(
           value: value,
@@ -344,14 +425,25 @@ class _SlotDropdown extends StatelessWidget {
           underline: const SizedBox.shrink(),
           borderRadius: AppRadius.mdBorder,
           dropdownColor: colors.surfaceRaised,
-          icon: AppIcon('chev', size: AppMetrics.iconSm, color: colors.textMuted),
+          icon: AppIcon(
+            'chev',
+            size: AppMetrics.iconSm,
+            color: colors.textMuted,
+          ),
           style: t.bodyStrong.copyWith(color: colors.text),
           items: <DropdownMenuItem<FontSlot>>[
-            DropdownMenuItem<FontSlot>(value: const FontSlot.system(), child: const Text('系统默认')),
+            DropdownMenuItem<FontSlot>(
+              value: const FontSlot.system(),
+              child: const Text('系统默认'),
+            ),
             for (final ImportedFont font in service.registry)
               DropdownMenuItem<FontSlot>(
                 value: FontSlot.imported(font.fontId),
-                child: Text(font.familyName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  font.familyName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
           ],
           onChanged: (FontSlot? next) async {
@@ -374,7 +466,8 @@ class _SystemFontPickerDialog extends StatefulWidget {
   final List<SystemFontEntry> fonts;
 
   @override
-  State<_SystemFontPickerDialog> createState() => _SystemFontPickerDialogState();
+  State<_SystemFontPickerDialog> createState() =>
+      _SystemFontPickerDialogState();
 }
 
 class _SystemFontPickerDialogState extends State<_SystemFontPickerDialog> {
@@ -393,7 +486,8 @@ class _SystemFontPickerDialogState extends State<_SystemFontPickerDialog> {
     return widget.fonts
         .where(
           (SystemFontEntry f) =>
-              f.displayName.toLowerCase().contains(keyword) || f.fileName.toLowerCase().contains(keyword),
+              f.displayName.toLowerCase().contains(keyword) ||
+              f.fileName.toLowerCase().contains(keyword),
         )
         .toList();
   }
@@ -415,13 +509,21 @@ class _SystemFontPickerDialogState extends State<_SystemFontPickerDialog> {
           children: <Widget>[
             TextField(
               controller: _query,
-              decoration: const InputDecoration(hintText: '搜索字体名', isDense: true),
+              decoration: const InputDecoration(
+                hintText: '搜索字体名',
+                isDense: true,
+              ),
               onChanged: (String value) => setState(() {}),
             ),
             SizedBox(height: space.space2),
             Expanded(
               child: fonts.isEmpty
-                  ? Center(child: Text('没有匹配的字体', style: t.caption.copyWith(color: colors.textMuted)))
+                  ? Center(
+                      child: Text(
+                        '没有匹配的字体',
+                        style: t.caption.copyWith(color: colors.textMuted),
+                      ),
+                    )
                   : ListView.builder(
                       itemCount: fonts.length,
                       itemBuilder: (BuildContext context, int index) {
@@ -430,23 +532,39 @@ class _SystemFontPickerDialogState extends State<_SystemFontPickerDialog> {
                         return ListTile(
                           dense: true,
                           selected: selected,
-                          title: Text(font.displayName, style: t.body.copyWith(color: colors.text)),
-                          subtitle: Text(font.fileName, style: t.caption.copyWith(color: colors.textMuted)),
-                          trailing: selected ? const AppIcon('check', size: AppMetrics.iconSm) : null,
+                          title: Text(
+                            font.displayName,
+                            style: t.body.copyWith(color: colors.text),
+                          ),
+                          subtitle: Text(
+                            font.fileName,
+                            style: t.caption.copyWith(color: colors.textMuted),
+                          ),
+                          trailing: selected
+                              ? const AppIcon('check', size: AppMetrics.iconSm)
+                              : null,
                           onTap: () => setState(() => _selected = font),
                         );
                       },
                     ),
             ),
             SizedBox(height: space.space1),
-            Text('仅列出可加载的 ttf / otf / ttc 字体', style: t.caption.copyWith(color: colors.textMuted)),
+            Text(
+              '仅列出可加载的 ttf / otf / ttc 字体',
+              style: t.caption.copyWith(color: colors.textMuted),
+            ),
           ],
         ),
       ),
       actions: <Widget>[
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
         FilledButton(
-          onPressed: _selected == null ? null : () => Navigator.of(context).pop(_selected),
+          onPressed: _selected == null
+              ? null
+              : () => Navigator.of(context).pop(_selected),
           child: const Text('加入我的字体'),
         ),
       ],

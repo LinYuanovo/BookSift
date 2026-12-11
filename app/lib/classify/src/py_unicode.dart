@@ -16,8 +16,10 @@ import 'unicode_tables.dart';
 /// 排好序的码点区间集合（二分查找）。区间由生成器保证有序、不相交。
 final class RangeSet {
   RangeSet(List<List<int>> ranges)
-      : starts = Int32List.fromList(<int>[for (final List<int> r in ranges) r[0]]),
-        ends = Int32List.fromList(<int>[for (final List<int> r in ranges) r[1]]);
+    : starts = Int32List.fromList(<int>[
+        for (final List<int> r in ranges) r[0],
+      ]),
+      ends = Int32List.fromList(<int>[for (final List<int> r in ranges) r[1]]);
 
   final Int32List starts;
   final Int32List ends;
@@ -58,8 +60,9 @@ final RangeSet casedSet = RangeSet(casedRanges);
 final RangeSet caseIgnorableSet = RangeSet(caseIgnorableRanges);
 
 /// NFKC 等差 run 查找表（starts 升序）。
-final Int32List _nfkcStarts =
-    Int32List.fromList(<int>[for (final List<int> r in nfkcRanges) r[0]]);
+final Int32List _nfkcStarts = Int32List.fromList(<int>[
+  for (final List<int> r in nfkcRanges) r[0],
+]);
 
 int? _nfkcRangeDelta(int cp) {
   var lo = 0;

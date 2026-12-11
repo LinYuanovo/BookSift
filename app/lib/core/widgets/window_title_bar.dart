@@ -27,13 +27,18 @@ class WindowTitleBar extends StatelessWidget {
       height: WindowFrameMetrics.titleBarHeight,
       decoration: BoxDecoration(
         color: c.surface,
-        border: Border(bottom: BorderSide(color: c.border, width: AppMetrics.hairline)),
+        border: Border(
+          bottom: BorderSide(color: c.border, width: AppMetrics.hairline),
+        ),
       ),
       // 本组件挂在 Navigator 之上（MaterialApp.builder）：既没有 Material 祖先，也就
       // 会拿到 MaterialApp 的兜底 DefaultTextStyle（monospace / w900 / 黄色双下划线）——
       // 必须自带 DefaultTextStyle，否则应用名会被画成黄下划线的等宽粗体。
       child: DefaultTextStyle(
-        style: t.caption.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+        style: t.caption.copyWith(
+          color: c.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
         child: Row(
           children: <Widget>[
             SizedBox(width: s.space3),
@@ -42,14 +47,19 @@ class WindowTitleBar extends StatelessWidget {
             SizedBox(width: s.space2),
             Text(AppConstants.appName),
             const Spacer(),
-            _WindowButton(tooltip: '最小化', svgIcon: 'minus', onTap: WindowFrame.minimize),
+            _WindowButton(
+              tooltip: '最小化',
+              svgIcon: 'minus',
+              onTap: WindowFrame.minimize,
+            ),
             ValueListenableBuilder<bool>(
               valueListenable: WindowFrame.maximized,
-              builder: (BuildContext context, bool maximized, Widget? child) => _WindowButton(
-                tooltip: maximized ? '向下还原' : '最大化',
-                svgIcon: maximized ? 'restore' : 'maximize',
-                onTap: WindowFrame.toggleMaximize,
-              ),
+              builder: (BuildContext context, bool maximized, Widget? child) =>
+                  _WindowButton(
+                    tooltip: maximized ? '向下还原' : '最大化',
+                    svgIcon: maximized ? 'restore' : 'maximize',
+                    onTap: WindowFrame.toggleMaximize,
+                  ),
             ),
             _WindowButton(
               tooltip: '关闭',
@@ -116,7 +126,9 @@ class _WindowButtonState extends State<_WindowButton> {
               duration: motion.instant,
               curve: motion.standard,
               color: background,
-              child: Center(child: AppIcon(widget.svgIcon, size: 16, color: foreground)),
+              child: Center(
+                child: AppIcon(widget.svgIcon, size: 16, color: foreground),
+              ),
             ),
           ),
         ),

@@ -51,25 +51,29 @@ void main() {
   group('h16 / content_hash（merge_etl.h16 与 book_entry.content_hash）', () {
     test('h16 = sha1 前 16 hex', () {
       expect(h16('abc'), 'a9993e364706816a');
-      expect(h16(normText('天不生我李淳罡，剑道万古如长夜。')),
-          'f2b9c4179412437f');
+      expect(h16(normText('天不生我李淳罡，剑道万古如长夜。')), 'f2b9c4179412437f');
     });
-    test('content_hash = sha1(name_norm 0x1f author_norm 0x1f comment_norm_hash)[:16]',
-        () {
-      expect(
-        entryContentHash(
-          nameNorm: normName('《雪中悍刀行》'),
-          authorNorm: normPerson('烽火戏诸侯'),
-          commentNormHash: h16(normText('天不生我李淳罡，剑道万古如长夜。')),
-        ),
-        '5e5b42b187fa6690',
-      );
-    });
+    test(
+      'content_hash = sha1(name_norm 0x1f author_norm 0x1f comment_norm_hash)[:16]',
+      () {
+        expect(
+          entryContentHash(
+            nameNorm: normName('《雪中悍刀行》'),
+            authorNorm: normPerson('烽火戏诸侯'),
+            commentNormHash: h16(normText('天不生我李淳罡，剑道万古如长夜。')),
+          ),
+          '5e5b42b187fa6690',
+        );
+      },
+    );
     test('作者缺省按空串参与拼接（Python COALESCE 口径）', () {
       final String cch = h16(normText('坐而论道'));
       expect(
         entryContentHash(
-            nameNorm: normName('《道诡异仙》'), authorNorm: '', commentNormHash: cch),
+          nameNorm: normName('《道诡异仙》'),
+          authorNorm: '',
+          commentNormHash: cch,
+        ),
         '63c5847568b0ad64',
       );
     });
@@ -78,17 +82,44 @@ void main() {
       final String a = normPerson('烽火戏诸侯');
       final String cch = h16(normText('天不生我李淳罡，剑道万古如长夜。'));
       expect(
-        entryContentHash(nameNorm: n, authorNorm: a, commentNormHash: cch, postRef: 42),
+        entryContentHash(
+          nameNorm: n,
+          authorNorm: a,
+          commentNormHash: cch,
+          postRef: 42,
+        ),
         h16('$n\u001f$a\u001f$cch\u001f42'),
       );
       // 不同 postRef → hash 互异（跨帖各记一条）；同 postRef → 恒定（同帖幂等）。
       expect(
-        entryContentHash(nameNorm: n, authorNorm: a, commentNormHash: cch, postRef: 42),
-        entryContentHash(nameNorm: n, authorNorm: a, commentNormHash: cch, postRef: 42),
+        entryContentHash(
+          nameNorm: n,
+          authorNorm: a,
+          commentNormHash: cch,
+          postRef: 42,
+        ),
+        entryContentHash(
+          nameNorm: n,
+          authorNorm: a,
+          commentNormHash: cch,
+          postRef: 42,
+        ),
       );
       expect(
-        entryContentHash(nameNorm: n, authorNorm: a, commentNormHash: cch, postRef: 42),
-        isNot(entryContentHash(nameNorm: n, authorNorm: a, commentNormHash: cch, postRef: 43)),
+        entryContentHash(
+          nameNorm: n,
+          authorNorm: a,
+          commentNormHash: cch,
+          postRef: 42,
+        ),
+        isNot(
+          entryContentHash(
+            nameNorm: n,
+            authorNorm: a,
+            commentNormHash: cch,
+            postRef: 43,
+          ),
+        ),
       );
       // postRef 缺省 = 旧三参口径不变（种子导入路径沿用，上方向量 5e5b… 即此口径）。
       expect(

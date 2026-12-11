@@ -34,17 +34,20 @@ void main() {
     String channel = 'yy小说吧',
     String category = '扫书',
     String? date = '2024-05-06',
-  }) =>
-      db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-            name: name,
-            nameNorm: nameNorm,
-            author: Value<String?>(author),
-            authorNorm: Value<String?>(authorNorm),
-            channel: channel,
-            contentHash: hash,
-            category: Value<String>(category),
-            date: Value<String?>(date),
-          ));
+  }) => db
+      .into(db.bookEntries)
+      .insert(
+        BookEntriesCompanion.insert(
+          name: name,
+          nameNorm: nameNorm,
+          author: Value<String?>(author),
+          authorNorm: Value<String?>(authorNorm),
+          channel: channel,
+          contentHash: hash,
+          category: Value<String>(category),
+          date: Value<String?>(date),
+        ),
+      );
 
   SearchFilter filter(String q) => SearchFilter(query: q);
 

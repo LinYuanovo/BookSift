@@ -14,11 +14,10 @@ import 'package:booksift/collector/tieba/src/proto/User.pb.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-PbContent frag(int type, {String text = '', String link = ''}) =>
-    PbContent()
-      ..type = type
-      ..text = text
-      ..link = link;
+PbContent frag(int type, {String text = '', String link = ''}) => PbContent()
+  ..type = type
+  ..text = text
+  ..link = link;
 
 void main() {
   group('assembleContent 碎片分派（对齐 aiotieba contents.py / §8.6）', () {
@@ -57,10 +56,12 @@ void main() {
         frag(0, text: '图：'),
         PbContent()
           ..type = 3
-          ..cdnSrc = 'https://tiebapic.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.jpg',
+          ..cdnSrc =
+              'https://tiebapic.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.jpg',
         PbContent()
           ..type = 20
-          ..originSrc = 'https://imgsrc.baidu.com/forum/pic/item/fedcba9876543210fedcba9876543210.png',
+          ..originSrc =
+              'https://imgsrc.baidu.com/forum/pic/item/fedcba9876543210fedcba9876543210.png',
       ]);
       expect(c.text, '图：');
       expect(c.images, hasLength(2));
@@ -100,32 +101,40 @@ void main() {
         ..originSrc = 'https://origin.example/o.jpg';
       final img = imageFromFrag(f);
       expect(img.urlOriginal, 'https://origin.example/o.jpg');
-      expect(img.urlPermanent,
-          'https://imgsrc.baidu.com/forum/pic/item/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg');
+      expect(
+        img.urlPermanent,
+        'https://imgsrc.baidu.com/forum/pic/item/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg',
+      );
       expect(img.hash, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
     });
 
     test('bsize "w,h" 有效优先；空/坏值回退 width/height 字段', () {
-      final ok = imageFromFrag(PbContent()
-        ..type = 3
-        ..bsize = '600,800'
-        ..width = 1
-        ..height = 2);
+      final ok = imageFromFrag(
+        PbContent()
+          ..type = 3
+          ..bsize = '600,800'
+          ..width = 1
+          ..height = 2,
+      );
       expect(ok.width, 600);
       expect(ok.height, 800);
 
-      final fallback = imageFromFrag(PbContent()
-        ..type = 3
-        ..bsize = 'abc,def'
-        ..width = 111
-        ..height = 222);
+      final fallback = imageFromFrag(
+        PbContent()
+          ..type = 3
+          ..bsize = 'abc,def'
+          ..width = 111
+          ..height = 222,
+      );
       expect(fallback.width, 111);
       expect(fallback.height, 222);
 
-      final halfBad = imageFromFrag(PbContent()
-        ..type = 3
-        ..bsize = '640'
-        ..height = 480);
+      final halfBad = imageFromFrag(
+        PbContent()
+          ..type = 3
+          ..bsize = '640'
+          ..height = 480,
+      );
       expect(halfBad.width, 640);
       expect(halfBad.height, 480);
     });
@@ -140,8 +149,10 @@ void main() {
 
   group('imageHashFromUrl / normalizeImageUrl', () {
     test('hash 提取：/ 后 32+ 位小写字母数字 + 点号；未命中返回空串', () {
-      expect(imageHashFromUrl('https://x.baidu.com/a/b/${'0' * 40}.jpeg'),
-          '0' * 40);
+      expect(
+        imageHashFromUrl('https://x.baidu.com/a/b/${'0' * 40}.jpeg'),
+        '0' * 40,
+      );
       expect(imageHashFromUrl('https://x.baidu.com/short.jpg'), '');
       expect(imageHashFromUrl(''), '');
     });
@@ -149,12 +160,14 @@ void main() {
     test('tiebapic/imgsrc 图床 → imgsrc 永久链，签名参数被剥掉、扩展名保留', () {
       expect(
         normalizeImageUrl(
-            'https://tiebapic.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.jpg?sign=abc&tbpicau=1'),
+          'https://tiebapic.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.jpg?sign=abc&tbpicau=1',
+        ),
         'https://imgsrc.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.jpg',
       );
       expect(
         normalizeImageUrl(
-            'https://imgsrc.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.png'),
+          'https://imgsrc.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.png',
+        ),
         'https://imgsrc.baidu.com/forum/pic/item/0123456789abcdef0123456789abcdef.png',
       );
     });
@@ -162,8 +175,12 @@ void main() {
     test('非图床域名 / 非 hex 文件名 / 空串 / 坏 URI 原样返回', () {
       final other = 'https://example.com/a/${'0' * 32}.jpg';
       expect(normalizeImageUrl(other), other);
-      expect(normalizeImageUrl('https://tiebapic.baidu.com/forum/pic/item/中文文件名.jpg'),
-          'https://tiebapic.baidu.com/forum/pic/item/中文文件名.jpg');
+      expect(
+        normalizeImageUrl(
+          'https://tiebapic.baidu.com/forum/pic/item/中文文件名.jpg',
+        ),
+        'https://tiebapic.baidu.com/forum/pic/item/中文文件名.jpg',
+      );
       expect(normalizeImageUrl(''), '');
       expect(normalizeImageUrl('http://['), 'http://[');
     });
@@ -171,10 +188,7 @@ void main() {
 
   group('extractBookNames（对齐 collect_poc.py extract_booknames）', () {
     test('保序去重：空白变体视为同名，输出保留首个写法', () {
-      expect(
-        extractBookNames('《诡秘之主》好看，《诡秘 之主》同上，《剑来》也在'),
-        ['诡秘之主', '剑来'],
-      );
+      expect(extractBookNames('《诡秘之主》好看，《诡秘 之主》同上，《剑来》也在'), ['诡秘之主', '剑来']);
     });
 
     test('边界：60 字命中、61 字不命中、空《》跳过、不跨行', () {
@@ -192,8 +206,23 @@ void main() {
 
   group('displayName / models 序列化契约', () {
     test('displayName：nameShow 优先，空回退 name', () {
-      expect(displayName(User()..id = Int64(1)..name = 'u'..nameShow = 's'), 's');
-      expect(displayName(User()..id = Int64(1)..name = 'u'), 'u');
+      expect(
+        displayName(
+          User()
+            ..id = Int64(1)
+            ..name = 'u'
+            ..nameShow = 's',
+        ),
+        's',
+      );
+      expect(
+        displayName(
+          User()
+            ..id = Int64(1)
+            ..name = 'u',
+        ),
+        'u',
+      );
     });
 
     test('beijingTimeStr：epoch 秒 → 东八区；≤0 返回空串', () {
@@ -204,9 +233,19 @@ void main() {
 
     test('ImageInfo.toJson：宽高仅在 >0 时出现；键名契约', () {
       final withSize = ImageInfo(
-          urlOriginal: 'o', urlPermanent: 'p', hash: 'h', width: 3, height: 4);
-      expect(withSize.toJson().keys,
-          ['url_original', 'url_permanent', 'hash', 'width', 'height']);
+        urlOriginal: 'o',
+        urlPermanent: 'p',
+        hash: 'h',
+        width: 3,
+        height: 4,
+      );
+      expect(withSize.toJson().keys, [
+        'url_original',
+        'url_permanent',
+        'hash',
+        'width',
+        'height',
+      ]);
       final noSize = ImageInfo(urlOriginal: 'o', urlPermanent: 'p', hash: 'h');
       expect(noSize.toJson().keys, ['url_original', 'url_permanent', 'hash']);
     });
@@ -221,12 +260,19 @@ void main() {
         text: 't',
         images: const [],
       ).toJson();
-      expect(
-          f.keys,
-          [
-            'pid', 'seq', 'author_id', 'author', 'time', 'time_str', 'text',
-            'images', 'agree_num', 'sub_post_number', 'is_thread_author',
-          ]);
+      expect(f.keys, [
+        'pid',
+        'seq',
+        'author_id',
+        'author',
+        'time',
+        'time_str',
+        'text',
+        'images',
+        'agree_num',
+        'sub_post_number',
+        'is_thread_author',
+      ]);
       expect(f['time_str'], '2023-11-15 06:13:20');
 
       final t = ThreadSummary(

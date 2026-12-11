@@ -49,14 +49,14 @@ class FtsCapability {
   });
 
   const FtsCapability.empty()
-      : bookTable = false,
-        floorTable = false,
-        bookTriggers = false,
-        floorTriggers = false,
-        bookRows = 0,
-        floorRows = 0,
-        bookContentRows = 0,
-        floorContentRows = 0;
+    : bookTable = false,
+      floorTable = false,
+      bookTriggers = false,
+      floorTriggers = false,
+      bookRows = 0,
+      floorRows = 0,
+      bookContentRows = 0,
+      floorContentRows = 0;
 
   final bool bookTable;
   final bool floorTable;
@@ -234,13 +234,17 @@ class DefaultFtsIndexService implements FtsIndexService {
 
     int scalar(String sql) {
       final List<Row> rows = db.select(sql);
-      return rows.isEmpty ? 0 : ((rows.single.values.first as num?) ?? 0).toInt();
+      return rows.isEmpty
+          ? 0
+          : ((rows.single.values.first as num?) ?? 0).toInt();
     }
 
-    final int bookContent =
-        tables.contains('book_entries') ? scalar('SELECT COUNT(*) FROM book_entries') : 0;
-    final int floorContent =
-        tables.contains('floors') ? scalar('SELECT COUNT(*) FROM floors') : 0;
+    final int bookContent = tables.contains('book_entries')
+        ? scalar('SELECT COUNT(*) FROM book_entries')
+        : 0;
+    final int floorContent = tables.contains('floors')
+        ? scalar('SELECT COUNT(*) FROM floors')
+        : 0;
     return FtsCapability(
       bookTable: bookTable,
       floorTable: floorTable,
@@ -340,7 +344,9 @@ Future<void> _ftsJobIsolate(_FtsJob job) async {
     }
 
     final int bookContent = scalar(db, 'SELECT COUNT(*) FROM book_entries');
-    final int floorContent = keepFloor ? scalar(db, 'SELECT COUNT(*) FROM floors') : 0;
+    final int floorContent = keepFloor
+        ? scalar(db, 'SELECT COUNT(*) FROM floors')
+        : 0;
     final int total = bookContent + floorContent;
     final int bookBefore = tableCount(db, bookFtsTable);
     final int floorBefore = keepFloor ? tableCount(db, floorFtsTable) : 0;
@@ -348,21 +354,24 @@ Future<void> _ftsJobIsolate(_FtsJob job) async {
     var processed = 0;
 
     void emit(int done, String message) => job.events.send(
-          FtsProgress(
-            target: job.target,
-            progress: total <= 0 ? 0.5 : 0.05 + 0.85 * (done / total),
-            message: message,
-          ),
-        );
+      FtsProgress(
+        target: job.target,
+        progress: total <= 0 ? 0.5 : 0.05 + 0.85 * (done / total),
+        message: message,
+      ),
+    );
 
     if (job.rebuild || bookBefore < bookContent) {
       if (bookBefore > 0) {
-        db.execute("INSERT INTO $bookFtsTable($bookFtsTable) VALUES('delete-all')");
+        db.execute(
+          "INSERT INTO $bookFtsTable($bookFtsTable) VALUES('delete-all')",
+        );
       }
       final int done = await rebuildBook(
         db,
         isCancelled: () => cancelled,
-        onProgress: (int n) => emit(processed + n, '重建 book_fts $n/$bookContent'),
+        onProgress: (int n) =>
+            emit(processed + n, '重建 book_fts $n/$bookContent'),
       );
       if (cancelled) {
         _sendCancelled(job, '重建已取消（book_fts 不完整，可重试）');
@@ -376,12 +385,15 @@ Future<void> _ftsJobIsolate(_FtsJob job) async {
     if (keepFloor) {
       if (job.rebuild || floorBefore < floorContent) {
         if (floorBefore > 0) {
-          db.execute("INSERT INTO $floorFtsTable($floorFtsTable) VALUES('delete-all')");
+          db.execute(
+            "INSERT INTO $floorFtsTable($floorFtsTable) VALUES('delete-all')",
+          );
         }
         final int done = await rebuildFloor(
           db,
           isCancelled: () => cancelled,
-          onProgress: (int n) => emit(processed + n, '重建 floor_fts $n/$floorContent'),
+          onProgress: (int n) =>
+              emit(processed + n, '重建 floor_fts $n/$floorContent'),
         );
         if (cancelled) {
           _sendCancelled(job, '重建已取消（floor_fts 不完整，可重试）');
@@ -410,7 +422,12 @@ Future<void> _ftsJobIsolate(_FtsJob job) async {
     );
   } catch (error) {
     job.events.send(
-      FtsProgress(target: job.target, progress: 0, done: true, message: '$error'),
+      FtsProgress(
+        target: job.target,
+        progress: 0,
+        done: true,
+        message: '$error',
+      ),
     );
   } finally {
     db?.close();
@@ -419,21 +436,27 @@ Future<void> _ftsJobIsolate(_FtsJob job) async {
 }
 
 void _sendCancelled(_FtsJob job, String message) => job.events.send(
-      FtsProgress(target: job.target, done: true, cancelled: true, message: message),
-    );
+  FtsProgress(
+    target: job.target,
+    done: true,
+    cancelled: true,
+    message: message,
+  ),
+);
 
 String doneMessage(FtsMode mode, String? warning) => switch (mode) {
-      FtsMode.book => warning == null ? '基础索引就绪' : '基础索引就绪（$warning）',
-      FtsMode.full => warning == null ? '完整索引就绪' : '完整索引就绪（$warning）',
-      FtsMode.off => '索引已删除',
-    };
+  FtsMode.book => warning == null ? '基础索引就绪' : '基础索引就绪（$warning）',
+  FtsMode.full => warning == null ? '完整索引就绪' : '完整索引就绪（$warning）',
+  FtsMode.off => '索引已删除',
+};
 
 int scalar(Database db, String sql) {
   final List<Row> rows = db.select(sql);
   return rows.isEmpty ? 0 : ((rows.single.values.first as num?) ?? 0).toInt();
 }
 
-int tableCount(Database db, String table) => scalar(db, 'SELECT COUNT(*) FROM $table');
+int tableCount(Database db, String table) =>
+    scalar(db, 'SELECT COUNT(*) FROM $table');
 
 /// 先删触发器再删表（避免内容表写入时触发器引用已删除的虚拟表）。
 void dropFtsTables(Database db, {required bool book, required bool floor}) {
@@ -477,10 +500,9 @@ void writeFtsSettings(
     );
   }
 
-  db.execute(
-    'DELETE FROM settings WHERE key = ?',
-    <Object?>['fts_rebuild_done'],
-  );
+  db.execute('DELETE FROM settings WHERE key = ?', <Object?>[
+    'fts_rebuild_done',
+  ]);
   if (built != FtsMode.off) {
     // 兼容旧键：老版本只认 fts_rebuild_done=1（doctor / 老控制器）。
     put('fts_rebuild_done', '1');

@@ -35,8 +35,14 @@ void main() {
 
     test('排雷标记只在含排雷的书上出现', () {
       final String md = renderMarkdown(demoFavoritesDoc());
-      final String first = md.substring(md.indexOf('### 《十日终焉》'), md.indexOf('### 《逍遥小书生》'));
-      final String second = md.substring(md.indexOf('### 《逍遥小书生》'), md.indexOf('## 帖子'));
+      final String first = md.substring(
+        md.indexOf('### 《十日终焉》'),
+        md.indexOf('### 《逍遥小书生》'),
+      );
+      final String second = md.substring(
+        md.indexOf('### 《逍遥小书生》'),
+        md.indexOf('## 帖子'),
+      );
       expect(first, isNot(contains('排雷标记')), reason: '十日终焉 avoidCount=0');
       expect(second, contains('- ⚠ 排雷标记: 含 1 条排雷提示'));
     });
@@ -90,8 +96,14 @@ void main() {
 
     test('排雷标记行只出现在含排雷的书上', () {
       final String txt = renderText(demoFavoritesDoc());
-      final String first = txt.substring(txt.indexOf('《十日终焉》'), txt.indexOf('《逍遥小书生》'));
-      final String second = txt.substring(txt.indexOf('《逍遥小书生》'), txt.indexOf('【帖子】'));
+      final String first = txt.substring(
+        txt.indexOf('《十日终焉》'),
+        txt.indexOf('《逍遥小书生》'),
+      );
+      final String second = txt.substring(
+        txt.indexOf('《逍遥小书生》'),
+        txt.indexOf('【帖子】'),
+      );
       expect(first, isNot(contains('排\u3000雷')));
       expect(second, contains('  排\u3000雷: 含 1 条排雷提示'));
     });
@@ -156,7 +168,9 @@ void main() {
 
   group('收集器（FakeBookRepository 纯内存）', () {
     test('buildFavoritesDoc：书粒度补全作者/渠道/日期跨度/摘要，帖粒度带排雷语义', () async {
-      final FakeBookRepository repo = FakeBookRepository(library: demoLibrary());
+      final FakeBookRepository repo = FakeBookRepository(
+        library: demoLibrary(),
+      );
       await repo.toggleFavorite(
         targetType: FavoriteTarget.bookGroup,
         targetId: 901,
@@ -202,7 +216,9 @@ void main() {
     });
 
     test('buildFavoritesDoc：书目已被移除 → 退化为收藏行字段，不丢行', () async {
-      final FakeBookRepository repo = FakeBookRepository(library: demoLibrary());
+      final FakeBookRepository repo = FakeBookRepository(
+        library: demoLibrary(),
+      );
       await repo.toggleFavorite(
         targetType: FavoriteTarget.bookGroup,
         targetId: 99999,
@@ -223,23 +239,42 @@ void main() {
     });
 
     test('buildBookDoc：当前筛选条目全量进明细，排雷/推荐计数跟随筛选', () async {
-      final FakeBookRepository repo = FakeBookRepository(library: demoLibrary());
+      final FakeBookRepository repo = FakeBookRepository(
+        library: demoLibrary(),
+      );
       final BookDetailData data = (await repo.bookDetail(904))!;
-      final List<EntryRow> entries = await repo.bookEntries(904, SemanticFilter.all);
+      final List<EntryRow> entries = await repo.bookEntries(
+        904,
+        SemanticFilter.all,
+      );
 
-      final BooklistDoc doc = buildBookDoc(data: data, entries: entries, now: demoExportNow);
+      final BooklistDoc doc = buildBookDoc(
+        data: data,
+        entries: entries,
+        now: demoExportNow,
+      );
       expect(doc.kind, BooklistDocKind.singleBook);
       expect(doc.heading, '《逍遥小书生》推荐单');
       final ExportBook book = doc.books.single;
       expect(book.title, '逍遥小书生');
       expect(book.author, '荣荣');
       expect(book.recommendations, hasLength(2));
-      expect(book.recommendations.where((ExportRecommendation r) => r.avoid), hasLength(1));
+      expect(
+        book.recommendations.where((ExportRecommendation r) => r.avoid),
+        hasLength(1),
+      );
       expect(doc.metaLine, contains('共 2 条 · 推荐 1 · 排雷 1'));
 
       // 仅推荐筛选 → 明细只剩 1 条、排雷计数归 0（与页面所见一致）。
-      final List<EntryRow> onlyRec = await repo.bookEntries(904, SemanticFilter.recommend);
-      final BooklistDoc filtered = buildBookDoc(data: data, entries: onlyRec, now: demoExportNow);
+      final List<EntryRow> onlyRec = await repo.bookEntries(
+        904,
+        SemanticFilter.recommend,
+      );
+      final BooklistDoc filtered = buildBookDoc(
+        data: data,
+        entries: onlyRec,
+        now: demoExportNow,
+      );
       expect(filtered.books.single.recommendations, hasLength(1));
       expect(filtered.metaLine, contains('共 1 条 · 推荐 1 · 排雷 0'));
     });

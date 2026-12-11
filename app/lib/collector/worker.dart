@@ -56,11 +56,7 @@ class ThreadInput {
 
 /// 楼层文本切片（worker 只需文本；图片入库走主 isolate 的 FloorInfo）。
 class FloorInput {
-  const FloorInput({
-    required this.pid,
-    required this.seq,
-    required this.text,
-  });
+  const FloorInput({required this.pid, required this.seq, required this.text});
 
   final int pid;
   final int seq;
@@ -127,17 +123,19 @@ class ThreadAnalysis {
 
 /// 分类函数注入点（= classifier.dart 的 classifyV3 签名子集；
 /// 测试注入假实现，生产在 isolate 内绑定 BookDict 后调真实现）。
-typedef ThreadClassifier = ClassifyResult Function({
-  required String title,
-  required String firstFloor,
-  required String fullText,
-  required List<String> booknames,
-});
+typedef ThreadClassifier =
+    ClassifyResult Function({
+      required String title,
+      required String firstFloor,
+      required String fullText,
+      required List<String> booknames,
+    });
 
 /// 作者抽取正则（§8.7 原文）：书名后 30 字窗口内
 /// `(?:作者|by|BY|著)[：:\s]*([^\s，。；、《》"']{1,20})`。
-final RegExp _authorRe =
-    RegExp("""(?:作者|by|BY|著)[：:\\s]*([^\\s，。；、《》"']{1,20})""");
+final RegExp _authorRe = RegExp(
+  """(?:作者|by|BY|著)[：:\\s]*([^\\s，。；、《》"']{1,20})""",
+);
 
 /// 书名匹配（§8.7：`《([^《》\n]{1,60})》`，parse.dart extractBookNames 同源）。
 final RegExp _bookWrapRe = RegExp(r'《([^《》\n]{1,60})》');
@@ -156,7 +154,9 @@ ThreadAnalysis analyzeThread(
   ThreadInput input, {
   required ThreadClassifier classify,
 }) {
-  final String firstFloor = input.floors.isNotEmpty ? input.floors.first.text : '';
+  final String firstFloor = input.floors.isNotEmpty
+      ? input.floors.first.text
+      : '';
   final String fullText = <String>[
     input.title,
     for (final FloorInput f in input.floors) f.text,
@@ -175,8 +175,8 @@ ThreadAnalysis analyzeThread(
   // 日常闲聊整帖丢弃（entries 不抽）；求书不触发书名抽取（§8.9 处置表）。
   final List<EntryDraft> entries =
       (analyzed.kind == null || analyzed.kind == PostKind.seek)
-          ? const <EntryDraft>[]
-          : _extractEntries(input);
+      ? const <EntryDraft>[]
+      : _extractEntries(input);
 
   return ThreadAnalysis(
     kind: analyzed.kind,
@@ -188,7 +188,8 @@ ThreadAnalysis analyzeThread(
   );
 }
 
-ClassifyResult _directResult(String kind, List<String> booknames) => ClassifyResult(
+ClassifyResult _directResult(String kind, List<String> booknames) =>
+    ClassifyResult(
       kind: kind == kRecommendKind ? PostKind.scan : kind,
       flag: kind == kRecommendKind ? kindFlag[PostKind.scan]! : kindFlag[kind]!,
       hitRules: <String>['MANUAL:首楼显式$kind'],
@@ -201,12 +202,15 @@ List<EntryDraft> _extractEntries(ThreadInput input) {
   final List<EntryDraft> out = <EntryDraft>[];
   final Set<String> seenHashes = <String>{};
   for (final FloorInput f in input.floors) {
-    final Iterable<RegExpMatch> matches = _bookWrapRe.allMatches(f.text).toList();
+    final Iterable<RegExpMatch> matches = _bookWrapRe
+        .allMatches(f.text)
+        .toList();
     if (matches.isEmpty) continue;
     // 楼层内保序去重书名（同 parse.extractBookNames 键口径：去空白）。
     final Set<String> seenNames = <String>{};
     final bool single =
-        matches.where((RegExpMatch m) => seenNames.add(_nameKey(m))).length == 1;
+        matches.where((RegExpMatch m) => seenNames.add(_nameKey(m))).length ==
+        1;
     seenNames.clear();
     for (final RegExpMatch m in matches) {
       final String name = (m.group(1) ?? '').trim();
@@ -224,11 +228,11 @@ List<EntryDraft> _extractEntries(ThreadInput input) {
       final String comment = single
           ? f.text.trim()
           : f.text
-              .substring(
-                (m.start - _commentWindowChars).clamp(0, f.text.length),
-                (m.end + _commentWindowChars).clamp(0, f.text.length),
-              )
-              .trim();
+                .substring(
+                  (m.start - _commentWindowChars).clamp(0, f.text.length),
+                  (m.end + _commentWindowChars).clamp(0, f.text.length),
+                )
+                .trim();
       if (comment.isEmpty) continue;
 
       // 首楼开头明确写推书/推荐时，这一段分享的人工意图属于其中的每本书，
@@ -246,19 +250,21 @@ List<EntryDraft> _extractEntries(ThreadInput input) {
       );
       // 同帖内同 content_hash 只留首条（跨帖去重由 DB UNIQUE 兜底）。
       if (!seenHashes.add(contentHash)) continue;
-      out.add(EntryDraft(
-        name: name,
-        nameNorm: nameNorm,
-        author: (author == null || author.isEmpty) ? null : author,
-        authorNorm: authorNorm,
-        comment: comment,
-        commentNormHash: commentNormHash,
-        contentHash: contentHash,
-        floorPid: f.pid,
-        floorSeq: f.seq,
-        quality: (author != null && author.isNotEmpty) ? 3 : 2,
-        manualCategory: floorKind == kRecommendKind ? kRecommendKind : null,
-      ));
+      out.add(
+        EntryDraft(
+          name: name,
+          nameNorm: nameNorm,
+          author: (author == null || author.isEmpty) ? null : author,
+          authorNorm: authorNorm,
+          comment: comment,
+          commentNormHash: commentNormHash,
+          contentHash: contentHash,
+          floorPid: f.pid,
+          floorSeq: f.seq,
+          quality: (author != null && author.isNotEmpty) ? 3 : 2,
+          manualCategory: floorKind == kRecommendKind ? kRecommendKind : null,
+        ),
+      );
     }
   }
   return out;
@@ -361,8 +367,7 @@ class IsolatePostWorker implements PostWorker {
       fromWorker.sendPort,
       debugName: 'collect-worker',
     );
-    final IsolatePostWorker worker =
-        IsolatePostWorker._(isolate, fromWorker);
+    final IsolatePostWorker worker = IsolatePostWorker._(isolate, fromWorker);
     worker._listen();
     final SendPort toWorker = await worker._ready.future;
     worker._toWorker = toWorker;
@@ -413,8 +418,7 @@ class IsolatePostWorker implements PostWorker {
   @override
   Future<ThreadAnalysis> analyze(ThreadInput input) {
     if (_closed) {
-      return Future<ThreadAnalysis>.error(
-          const WorkerException('worker 已关闭'));
+      return Future<ThreadAnalysis>.error(const WorkerException('worker 已关闭'));
     }
     final int id = _nextId++;
     final Completer<ThreadAnalysis> c = Completer<ThreadAnalysis>();
@@ -462,13 +466,13 @@ Future<void> _workerEntry(SendPort toMain) async {
           final BookDict dict = msg.dictLines.isEmpty
               ? BookDict.empty()
               : BookDict.fromLines(msg.dictLines);
-          classify = ({
-            required String title,
-            required String firstFloor,
-            required String fullText,
-            required List<String> booknames,
-          }) =>
-              classifyV3(
+          classify =
+              ({
+                required String title,
+                required String firstFloor,
+                required String fullText,
+                required List<String> booknames,
+              }) => classifyV3(
                 title: title,
                 firstFloor: firstFloor,
                 fullText: fullText,

@@ -61,17 +61,26 @@ Widget _shellApp(FakeBookRepository repo, GlobalKey shotKey) => ProviderScope(
   ),
 );
 
-Future<void> _capture(WidgetTester tester, GlobalKey shotKey, String name) async {
+Future<void> _capture(
+  WidgetTester tester,
+  GlobalKey shotKey,
+  String name,
+) async {
   await tester.pumpAndSettle();
   final Directory outDir = Directory('build/shots');
   await tester.runAsync(() async {
     if (!outDir.existsSync()) outDir.createSync(recursive: true);
-    final RenderRepaintBoundary boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(shotKey));
+    final RenderRepaintBoundary boundary = tester
+        .renderObject<RenderRepaintBoundary>(find.byKey(shotKey));
     final ui.Image image = await boundary.toImage(pixelRatio: 1.5);
-    final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? data = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     image.dispose();
     if (data == null) return;
-    await File('${outDir.path}/$name.png').writeAsBytes(data.buffer.asUint8List());
+    await File(
+      '${outDir.path}/$name.png',
+    ).writeAsBytes(data.buffer.asUint8List());
     // ignore: avoid_print
     print('[shot] build/shots/$name.png ${image.width}x${image.height}');
   });
@@ -110,18 +119,20 @@ void main() {
     await tester.runAsync(_loadFontsOnce);
     useSurface(tester, width: 1600, height: 1000, dpr: 1);
     final GlobalKey key = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
-      overrides: testOverrides(FakeBookRepository()),
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp.router(
-          theme: BookTheme.of(Brightness.light, _families),
-          debugShowCheckedModeBanner: false,
-          themeMode: ThemeMode.light,
-          routerConfig: createAppRouter(initialLocation: '/search'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: testOverrides(FakeBookRepository()),
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp.router(
+            theme: BookTheme.of(Brightness.light, _families),
+            debugShowCheckedModeBanner: false,
+            themeMode: ThemeMode.light,
+            routerConfig: createAppRouter(initialLocation: '/search'),
+          ),
         ),
       ),
-    ));
+    );
     await _capture(tester, key, 'shell-wide-search');
   }, skip: !_wantShots);
 }

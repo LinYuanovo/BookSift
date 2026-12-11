@@ -14,7 +14,12 @@ import '../theme/app_spacing.dart';
 /// 尺寸档位（设计规范 v1.1 §阴影/描边/图标统一策略）：24（导航）/ 20（base）/ 16（sm）/ 13（xs）。
 /// 原始 SVG 为纯黑 stroke，运行时用 [ColorFilter] sourceIn 染色到语义色 token。
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.name, {super.key, this.size = AppMetrics.iconBase, this.color});
+  const AppIcon(
+    this.name, {
+    super.key,
+    this.size = AppMetrics.iconBase,
+    this.color,
+  });
 
   /// symbol 名（不带 `i-` 前缀 / 不带扩展名），如 `home`、`check`、`clock`。
   final String name;
@@ -31,7 +36,8 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color resolved = color ?? IconTheme.of(context).color ?? AppColors.of(context).text;
+    final Color resolved =
+        color ?? IconTheme.of(context).color ?? AppColors.of(context).text;
     return SvgPicture.asset(
       assetName,
       width: size,

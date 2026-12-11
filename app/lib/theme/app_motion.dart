@@ -28,9 +28,23 @@ class AppMotionTheme extends ThemeExtension<AppMotionTheme> {
     this.reduceMotion = false,
   });
 
-  static const Cubic _standardCurve = Cubic(0.4, 0.0, 0.2, 1.0); // --curve-standard
-  static const Cubic _springCurve = Cubic(0.34, 1.4, 0.64, 1.0); // --curve-spring（easeOutBack 近似）
-  static const SpringDescription _spring = SpringDescription(mass: 1.0, stiffness: 380.0, damping: 26.0);
+  static const Cubic _standardCurve = Cubic(
+    0.4,
+    0.0,
+    0.2,
+    1.0,
+  ); // --curve-standard
+  static const Cubic _springCurve = Cubic(
+    0.34,
+    1.4,
+    0.64,
+    1.0,
+  ); // --curve-spring（easeOutBack 近似）
+  static const SpringDescription _spring = SpringDescription(
+    mass: 1.0,
+    stiffness: 380.0,
+    damping: 26.0,
+  );
 
   /// `--motion-instant` 100ms：按压反馈、徽标 pop-in。
   final Duration instant;
@@ -90,7 +104,8 @@ class AppMotionTheme extends ThemeExtension<AppMotionTheme> {
   /// 读取动效 token，并联动系统「减弱动态效果」（MediaQuery.disableAnimations）：
   /// 主题声明 reduceMotion 或系统禁用动画时返回 [reducedTokens]。
   static AppMotionTheme of(BuildContext context) {
-    final AppMotionTheme motion = Theme.of(context).extension<AppMotionTheme>() ?? standardTokens;
+    final AppMotionTheme motion =
+        Theme.of(context).extension<AppMotionTheme>() ?? standardTokens;
     if (motion.reduceMotion || MediaQuery.disableAnimationsOf(context)) {
       return reducedTokens;
     }
@@ -115,7 +130,8 @@ class AppMotionTheme extends ThemeExtension<AppMotionTheme> {
   MotionSpec get transition => (duration: normal, curve: emphasize);
 
   /// 列表 cascade 第 index 项延迟：40ms × index，上限前 8 项（§6.4）；reduceMotion 下归零。
-  Duration staggerAt(int index) => reduceMotion ? Duration.zero : staggerDelay * index.clamp(0, 7);
+  Duration staggerAt(int index) =>
+      reduceMotion ? Duration.zero : staggerDelay * index.clamp(0, 7);
 
   @override
   AppMotionTheme copyWith({
@@ -156,7 +172,11 @@ class AppMotionTheme extends ThemeExtension<AppMotionTheme> {
       return this;
     }
     Duration lerpDuration(Duration a, Duration b) => Duration(
-      microseconds: lerpDouble(a.inMicroseconds.toDouble(), b.inMicroseconds.toDouble(), t)!.round(),
+      microseconds: lerpDouble(
+        a.inMicroseconds.toDouble(),
+        b.inMicroseconds.toDouble(),
+        t,
+      )!.round(),
     );
     return AppMotionTheme(
       instant: lerpDuration(instant, other.instant),

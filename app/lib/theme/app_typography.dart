@@ -98,9 +98,21 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 26 / 15,
       fontWeight: FontWeight.w500,
     ),
-    bodyRich: TextStyle(fontFamily: families.bodyRich, fontSize: 15, height: 27 / 15),
-    secondary: TextStyle(fontFamily: families.secondary, fontSize: 13.5, height: 21 / 13.5),
-    caption: TextStyle(fontFamily: families.caption, fontSize: 12, height: 17 / 12),
+    bodyRich: TextStyle(
+      fontFamily: families.bodyRich,
+      fontSize: 15,
+      height: 27 / 15,
+    ),
+    secondary: TextStyle(
+      fontFamily: families.secondary,
+      fontSize: 13.5,
+      height: 21 / 13.5,
+    ),
+    caption: TextStyle(
+      fontFamily: families.caption,
+      fontSize: 12,
+      height: 17 / 12,
+    ),
     label: TextStyle(
       fontFamily: families.label,
       fontSize: 11,
@@ -115,10 +127,12 @@ class AppTypography extends ThemeExtension<AppTypography> {
   static final AppTypography standard = resolve(FontFamilySet.standard);
 
   /// 等宽数字（§2.2：计数类——命中数/采集计数/进度% 一律 tabular-nums，防布局跳动）。
-  static TextStyle tabular(TextStyle style) =>
-      style.copyWith(fontFeatures: const <FontFeature>[FontFeature.tabularFigures()]);
+  static TextStyle tabular(TextStyle style) => style.copyWith(
+    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+  );
 
-  static AppTypography of(BuildContext context) => Theme.of(context).extension<AppTypography>()!;
+  static AppTypography of(BuildContext context) =>
+      Theme.of(context).extension<AppTypography>()!;
 
   @override
   AppTypography copyWith({

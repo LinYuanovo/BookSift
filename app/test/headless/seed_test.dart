@@ -36,13 +36,17 @@ void main() {
     int? declaredSize,
     bool writeZip = true,
   }) async {
-    final Directory dir = await Directory('${tmp.path}${Platform.pathSeparator}pack').create();
+    final Directory dir = await Directory(
+      '${tmp.path}${Platform.pathSeparator}pack',
+    ).create();
     final File zip = File('${dir.path}${Platform.pathSeparator}$zipName');
     if (writeZip) {
       await zip.writeAsBytes(zipBytes);
     }
     final String sha = declaredSha ?? sha256.convert(zipBytes).toString();
-    await File('${dir.path}${Platform.pathSeparator}manifest.json').writeAsString(
+    await File(
+      '${dir.path}${Platform.pathSeparator}manifest.json',
+    ).writeAsString(
       jsonEncode(<String, Object?>{
         'pack_name': 'fake_pack',
         'pack_version': 3,
@@ -70,7 +74,10 @@ void main() {
         markTestSkipped('需在 app/ 目录下运行且资产已就位');
         return;
       }
-      final SeedPackReport r = await SeedInspector.inspect(dir, verifyHash: false);
+      final SeedPackReport r = await SeedInspector.inspect(
+        dir,
+        verifyHash: false,
+      );
 
       expect(r.ok, isTrue);
       expect(r.manifest['pack_name'], 'seed_pack_lite');
@@ -125,7 +132,10 @@ void main() {
         zipBytes: bytes,
         declaredSize: bytes.length + 1,
       );
-      final SeedPackReport r = await SeedInspector.inspect(dir, verifyHash: false);
+      final SeedPackReport r = await SeedInspector.inspect(
+        dir,
+        verifyHash: false,
+      );
       expect(r.sizeMatches, isFalse);
       expect(r.ok, isFalse);
     });
@@ -148,8 +158,12 @@ void main() {
         '${tmp.path}${Platform.pathSeparator}optional_sha',
       ).create();
       final List<int> bytes = const <int>[1, 2, 3];
-      await File('${dir.path}${Platform.pathSeparator}p.zip').writeAsBytes(bytes);
-      await File('${dir.path}${Platform.pathSeparator}manifest.json').writeAsString(
+      await File(
+        '${dir.path}${Platform.pathSeparator}p.zip',
+      ).writeAsBytes(bytes);
+      await File(
+        '${dir.path}${Platform.pathSeparator}manifest.json',
+      ).writeAsString(
         jsonEncode(<String, Object?>{
           'compression': <String, Object?>{
             'zip_file': 'p.zip',
@@ -169,17 +183,20 @@ void main() {
     test('manifest.json 不存在 → SeedInspectException', () async {
       await expectLater(
         SeedInspector.inspect(tmp.path),
-        throwsA(isA<SeedInspectException>().having(
-          (SeedInspectException e) => e.message,
-          'message',
-          contains('manifest.json 不存在'),
-        )),
+        throwsA(
+          isA<SeedInspectException>().having(
+            (SeedInspectException e) => e.message,
+            'message',
+            contains('manifest.json 不存在'),
+          ),
+        ),
       );
     });
 
     test('manifest 缺 compression.zip_file → SeedInspectException', () async {
-      await File('${tmp.path}${Platform.pathSeparator}manifest.json')
-          .writeAsString(jsonEncode(<String, Object?>{'pack_name': 'x'}));
+      await File(
+        '${tmp.path}${Platform.pathSeparator}manifest.json',
+      ).writeAsString(jsonEncode(<String, Object?>{'pack_name': 'x'}));
       await expectLater(
         SeedInspector.inspect(tmp.path),
         throwsA(isA<SeedInspectException>()),
@@ -190,9 +207,12 @@ void main() {
       final Directory outside = await Directory(
         '${tmp.path}${Platform.pathSeparator}outside',
       ).create();
-      final String outsidePath = '${outside.path}${Platform.pathSeparator}p.zip';
+      final String outsidePath =
+          '${outside.path}${Platform.pathSeparator}p.zip';
       await File(outsidePath).writeAsBytes(const <int>[1]);
-      await File('${tmp.path}${Platform.pathSeparator}manifest.json').writeAsString(
+      await File(
+        '${tmp.path}${Platform.pathSeparator}manifest.json',
+      ).writeAsString(
         jsonEncode(<String, Object?>{
           'compression': <String, Object?>{
             'zip_file': '../outside/p.zip',
@@ -209,20 +229,26 @@ void main() {
     });
 
     test('manifest JSON 损坏时返回可读的体检异常', () async {
-      await File('${tmp.path}${Platform.pathSeparator}manifest.json')
-          .writeAsString('{broken');
+      await File(
+        '${tmp.path}${Platform.pathSeparator}manifest.json',
+      ).writeAsString('{broken');
       await expectLater(
         SeedInspector.inspect(tmp.path),
-        throwsA(isA<SeedInspectException>().having(
-          (SeedInspectException e) => e.message,
-          'message',
-          contains('格式无效'),
-        )),
+        throwsA(
+          isA<SeedInspectException>().having(
+            (SeedInspectException e) => e.message,
+            'message',
+            contains('格式无效'),
+          ),
+        ),
       );
     });
 
     test('onProgress 逐阶段回调（CLI 靠它把进度写进日志）', () async {
-      final String dir = await makePack(zipName: 'p.zip', zipBytes: const <int>[9, 9, 9]);
+      final String dir = await makePack(
+        zipName: 'p.zip',
+        zipBytes: const <int>[9, 9, 9],
+      );
       final List<String> stages = <String>[];
       await SeedInspector.inspect(dir, onProgress: stages.add);
       expect(stages, hasLength(3));

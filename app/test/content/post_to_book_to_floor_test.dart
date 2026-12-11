@@ -39,15 +39,33 @@ FakeLibrary multiBookPost() {
         // 前 20 楼铺垫（把目标楼层推到屏外，跳转必须滚动才可见）。
         for (int i = 1; i <= 20; i++)
           FloorData(
-            floor: Floor(id: 700100 + i, postId: 700, seq: i, content: '铺垫第 $i 楼正文占位内容。', charCount: 13),
+            floor: Floor(
+              id: 700100 + i,
+              postId: 700,
+              seq: i,
+              content: '铺垫第 $i 楼正文占位内容。',
+              charCount: 13,
+            ),
             images: const <FloorImage>[],
           ),
         FloorData(
-          floor: const Floor(id: 700001, postId: 700, seq: 21, content: '第一本书甲的正文占位内容。', charCount: 13),
+          floor: const Floor(
+            id: 700001,
+            postId: 700,
+            seq: 21,
+            content: '第一本书甲的正文占位内容。',
+            charCount: 13,
+          ),
           images: const <FloorImage>[],
         ),
         FloorData(
-          floor: const Floor(id: 700002, postId: 700, seq: 21, content: '第二本书乙的正文占位内容。', charCount: 13),
+          floor: const Floor(
+            id: 700002,
+            postId: 700,
+            seq: 21,
+            content: '第二本书乙的正文占位内容。',
+            charCount: 13,
+          ),
           images: const <FloorImage>[],
         ),
       ],
@@ -85,15 +103,31 @@ FakeLibrary multiBookPost() {
       ),
     ],
     groups: const <BookGroup>[
-      BookGroup(id: 1, nameNorm: '甲书', authorEffNorm: '', entryTotal: 1, distinctComment: 1),
-      BookGroup(id: 2, nameNorm: '乙书', authorEffNorm: '', entryTotal: 1, distinctComment: 1),
+      BookGroup(
+        id: 1,
+        nameNorm: '甲书',
+        authorEffNorm: '',
+        entryTotal: 1,
+        distinctComment: 1,
+      ),
+      BookGroup(
+        id: 2,
+        nameNorm: '乙书',
+        authorEffNorm: '',
+        entryTotal: 1,
+        distinctComment: 1,
+      ),
     ],
   );
 }
 
 void main() {
-  testWidgets('帖 → 书名 chip → 书聚合 → 点卡 → 直达该书楼层（非同 seq 首楼）', (WidgetTester tester) async {
-    final FakeBookRepository repo = FakeBookRepository(library: multiBookPost());
+  testWidgets('帖 → 书名 chip → 书聚合 → 点卡 → 直达该书楼层（非同 seq 首楼）', (
+    WidgetTester tester,
+  ) async {
+    final FakeBookRepository repo = FakeBookRepository(
+      library: multiBookPost(),
+    );
     useSurface(tester);
     await tester.pumpWidget(testApp(repo, initial: '/post/700'));
     await tester.pumpAndSettle();
@@ -115,13 +149,18 @@ void main() {
     await tester.pumpAndSettle();
 
     // 回到帖子详情：应定位到乙书所在楼层（id=700002）。
-    final ContentDetailPage page = tester.widget(find.byType(ContentDetailPage));
-    expect(page.selection.initialFloorId, 700002, reason: '楼层锚点 = 条目 floor_ref（精确到书）');
+    final ContentDetailPage page = tester.widget(
+      find.byType(ContentDetailPage),
+    );
+    expect(
+      page.selection.initialFloorId,
+      700002,
+      reason: '楼层锚点 = 条目 floor_ref（精确到书）',
+    );
 
-    final ScrollPosition pos =
-        Scrollable.of(tester.element(find.text('第二本书乙的正文占位内容。'))).position;
+    final ScrollPosition pos = Scrollable.of(
+      tester.element(find.text('第二本书乙的正文占位内容。')),
+    ).position;
     expect(pos.pixels, greaterThan(0), reason: '确实滚到乙书那楼（非停首楼）');
   });
 }
-
-

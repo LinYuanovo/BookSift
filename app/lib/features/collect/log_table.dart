@@ -61,7 +61,8 @@ class LogTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double bodyHeight = (entries.length.clamp(0, maxVisibleRows) * rowHeight).toDouble();
+    final double bodyHeight =
+        (entries.length.clamp(0, maxVisibleRows) * rowHeight).toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -97,9 +98,18 @@ class _LogTableHeader extends StatelessWidget {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     // index.html:1000：label 字阶 · ls .08em（11×0.08≈0.88）· muted · w500 · 底线 border-strong。
-    final TextStyle th = t.label.copyWith(color: c.textMuted, fontWeight: FontWeight.w500, letterSpacing: 0.88);
+    final TextStyle th = t.label.copyWith(
+      color: c.textMuted,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0.88,
+    );
     Widget cell(String text, {double? width, int? flex}) {
-      final Widget label = Text(text, style: th, maxLines: 1, overflow: TextOverflow.clip);
+      final Widget label = Text(
+        text,
+        style: th,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+      );
       return width != null
           ? SizedBox(width: width, child: label)
           : Expanded(flex: flex!, child: label);
@@ -108,9 +118,13 @@ class _LogTableHeader extends StatelessWidget {
     return Container(
       height: LogTable.headerHeight,
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.borderStrong, width: AppMetrics.hairline)),
+        border: Border(
+          bottom: BorderSide(color: c.borderStrong, width: AppMetrics.hairline),
+        ),
       ),
-      padding: EdgeInsets.symmetric(horizontal: 12), // index.html:1000 padding space-2 space-3 的水平档
+      padding: EdgeInsets.symmetric(
+        horizontal: 12,
+      ), // index.html:1000 padding space-2 space-3 的水平档
       child: Row(
         children: <Widget>[
           cell('时间', width: _kTimeWidth),
@@ -143,10 +157,21 @@ class _LogTableRowState extends State<_LogTableRow> {
     final AppTypography t = AppTypography.of(context);
     final CollectLogEntry e = widget.entry;
     // index.html:1001–1002：mono 12/18 secondary；来源/事件 sans 12.5；时间列 muted tabular。
-    final TextStyle mono = t.mono.copyWith(fontSize: 12, height: 18 / 12, color: c.textSecondary);
-    final TextStyle timeStyle = AppTypography.tabular(mono.copyWith(color: c.textMuted));
-    final TextStyle sans = t.caption.copyWith(fontSize: 12.5, height: 18 / 12.5, color: c.textSecondary);
-    final (CollectBadgeVariant variant, String badgeLabel) = LogTable.statusBadgeOf(e);
+    final TextStyle mono = t.mono.copyWith(
+      fontSize: 12,
+      height: 18 / 12,
+      color: c.textSecondary,
+    );
+    final TextStyle timeStyle = AppTypography.tabular(
+      mono.copyWith(color: c.textMuted),
+    );
+    final TextStyle sans = t.caption.copyWith(
+      fontSize: 12.5,
+      height: 18 / 12.5,
+      color: c.textSecondary,
+    );
+    final (CollectBadgeVariant variant, String badgeLabel) =
+        LogTable.statusBadgeOf(e);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -158,22 +183,55 @@ class _LogTableRowState extends State<_LogTableRow> {
           color: _hovered ? c.text.withValues(alpha: 0.06) : null,
           border: widget.last
               ? null
-              : Border(bottom: BorderSide(color: c.border, width: AppMetrics.hairline)),
+              : Border(
+                  bottom: BorderSide(
+                    color: c.border,
+                    width: AppMetrics.hairline,
+                  ),
+                ),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: <Widget>[
-            SizedBox(width: _kTimeWidth, child: Text(formatHms(e.time), style: timeStyle, maxLines: 1)),
-            Expanded(flex: _kSourceFlex, child: Text(e.fname, style: sans, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            Expanded(flex: _kEventFlex, child: Text(e.event, style: sans, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            SizedBox(
+              width: _kTimeWidth,
+              child: Text(formatHms(e.time), style: timeStyle, maxLines: 1),
+            ),
+            Expanded(
+              flex: _kSourceFlex,
+              child: Text(
+                e.fname,
+                style: sans,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Expanded(
+              flex: _kEventFlex,
+              child: Text(
+                e.event,
+                style: sans,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             Expanded(
               flex: _kDetailFlex,
               // W5t 详情列为默认 secondary（index.html:2893 td 无染色 class，级别语义由状态列徽标承担）。
-              child: Text(e.detail, style: mono, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(
+                e.detail,
+                style: mono,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             SizedBox(
               width: _kStatusWidth,
-              child: CollectBadge(label: badgeLabel, variant: variant, height: 20),
+              child: CollectBadge(
+                label: badgeLabel,
+                variant: variant,
+                height: 20,
+              ),
             ),
           ],
         ),

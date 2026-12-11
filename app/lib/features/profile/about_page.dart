@@ -286,10 +286,7 @@ class _FeedbackLink extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: AppIcon(icon, size: 20, color: colors.textMuted),
-      title: Text(
-        title,
-        style: t.bodyStrong.copyWith(color: colors.text),
-      ),
+      title: Text(title, style: t.bodyStrong.copyWith(color: colors.text)),
       subtitle: Text(
         subtitle,
         style: t.caption.copyWith(color: colors.textMuted),

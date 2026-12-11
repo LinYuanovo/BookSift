@@ -24,8 +24,8 @@ class MotionPage<T> extends Page<T> {
 
 class _MotionPageRoute<T> extends PageRoute<T> {
   _MotionPageRoute(MotionPage<T> page)
-      : _currentPage = ValueNotifier<MotionPage<T>>(page),
-        super(settings: page);
+    : _currentPage = ValueNotifier<MotionPage<T>>(page),
+      super(settings: page);
 
   final ValueNotifier<MotionPage<T>> _currentPage;
   MotionPage<T> get page => settings as MotionPage<T>;
@@ -39,7 +39,9 @@ class _MotionPageRoute<T> extends PageRoute<T> {
 
   AppMotionTheme get motion {
     final BuildContext? context = navigator?.context;
-    return context == null ? AppMotionTheme.standardTokens : AppMotionTheme.of(context);
+    return context == null
+        ? AppMotionTheme.standardTokens
+        : AppMotionTheme.of(context);
   }
 
   @override
@@ -96,11 +98,12 @@ class _MotionPageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
   ) => ValueListenableBuilder<MotionPage<T>>(
     valueListenable: _currentPage,
-    builder: (BuildContext context, MotionPage<T> current, Widget? child) => Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
-      child: current.child,
-    ),
+    builder: (BuildContext context, MotionPage<T> current, Widget? child) =>
+        Semantics(
+          scopesRoute: true,
+          explicitChildNodes: true,
+          child: current.child,
+        ),
   );
 
   @override

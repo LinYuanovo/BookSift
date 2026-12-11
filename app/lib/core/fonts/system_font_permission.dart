@@ -18,7 +18,8 @@ final class MethodChannelSystemFontPermissionRequester
   @override
   Future<bool> requestReadFontsPermission() async {
     try {
-      return await _channel.invokeMethod<bool>('requestReadPermission') ?? false;
+      return await _channel.invokeMethod<bool>('requestReadPermission') ??
+          false;
     } on MissingPluginException {
       return false;
     } on PlatformException {
@@ -28,7 +29,8 @@ final class MethodChannelSystemFontPermissionRequester
 }
 
 /// 无权限需求的平台（非 Android / 测试）默认实现。
-final class NoopSystemFontPermissionRequester implements SystemFontPermissionRequester {
+final class NoopSystemFontPermissionRequester
+    implements SystemFontPermissionRequester {
   const NoopSystemFontPermissionRequester();
 
   @override

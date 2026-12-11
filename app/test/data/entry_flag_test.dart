@@ -208,11 +208,7 @@ void main() {
         d.avoidCount,
         all.where((EntryRow e) => e.recommendFlag == -1).length,
       );
-      expect(
-        scan.length,
-        d.scanCount,
-        reason: '仅扫书筛选条数须等于页头扫书计数（数字与点开的列表同源）',
-      );
+      expect(scan.length, d.scanCount, reason: '仅扫书筛选条数须等于页头扫书计数（数字与点开的列表同源）');
     });
   });
 }

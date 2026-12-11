@@ -52,10 +52,12 @@ void main() {
     });
 
     test('level.wire 是固定字面量，不随枚举重命名漂移', () {
-      expect(
-        RunLevel.values.map((RunLevel l) => l.wire).toList(),
-        <String>['info', 'ok', 'warn', 'error'],
-      );
+      expect(RunLevel.values.map((RunLevel l) => l.wire).toList(), <String>[
+        'info',
+        'ok',
+        'warn',
+        'error',
+      ]);
     });
 
     test('toJsonLine 是单行且可被 jsonDecode 还原', () {
@@ -125,27 +127,33 @@ void main() {
       final MemoryRunLogSink mem = MemoryRunLogSink();
       final RunLog log = RunLog(runId: 'r', sinks: <RunLogSink>[mem]);
 
-      log.emitCollect(CollectLogEntry(
-        time: DateTime.utc(2026),
-        fname: '全局',
-        event: '频控',
-        detail: '整轮暂停',
-        level: CollectLogLevel.warn,
-      ));
-      log.emitCollect(CollectLogEntry(
-        time: DateTime.utc(2026),
-        fname: '哀伤雪刃',
-        event: '入库',
-        detail: '+3 帖',
-        level: CollectLogLevel.ok,
-      ));
-      log.emitCollect(CollectLogEntry(
-        time: DateTime.utc(2026),
-        fname: 'x',
-        event: 'e',
-        detail: '',
-        level: CollectLogLevel.accent,
-      ));
+      log.emitCollect(
+        CollectLogEntry(
+          time: DateTime.utc(2026),
+          fname: '全局',
+          event: '频控',
+          detail: '整轮暂停',
+          level: CollectLogLevel.warn,
+        ),
+      );
+      log.emitCollect(
+        CollectLogEntry(
+          time: DateTime.utc(2026),
+          fname: '哀伤雪刃',
+          event: '入库',
+          detail: '+3 帖',
+          level: CollectLogLevel.ok,
+        ),
+      );
+      log.emitCollect(
+        CollectLogEntry(
+          time: DateTime.utc(2026),
+          fname: 'x',
+          event: 'e',
+          detail: '',
+          level: CollectLogLevel.accent,
+        ),
+      );
 
       expect(mem.events[0].scope, 'global');
       expect(mem.events[0].level, RunLevel.warn);
@@ -154,7 +162,10 @@ void main() {
       // accent 是 UI 强调色，不代表严重度 → 归 info。
       expect(mem.events[2].level, RunLevel.info);
       // 每条都标了来源，便于和 CLI 自身事件区分。
-      expect(mem.events.every((RunEvent e) => e.data['src'] == 'collect'), isTrue);
+      expect(
+        mem.events.every((RunEvent e) => e.data['src'] == 'collect'),
+        isTrue,
+      );
     });
 
     test('runLevelOf 覆盖全部 UI 级别', () {
@@ -185,20 +196,28 @@ void main() {
     });
 
     test('落盘为逐行 JSON，目录不存在时自动创建，close 后尾部行不丢', () async {
-      final String path = '${tmp.path}${Platform.pathSeparator}nested${Platform.pathSeparator}r.jsonl';
+      final String path =
+          '${tmp.path}${Platform.pathSeparator}nested${Platform.pathSeparator}r.jsonl';
       final FileRunLogSink sink = await FileRunLogSink.open(path);
       final RunLog log = RunLog(runId: 'r-file', sinks: <RunLogSink>[sink]);
       log.emit('global', '开始', detail: '第一条');
-      log.emit('yy小说吧', '入库', detail: '第二条', data: const <String, Object?>{'n': 2});
+      log.emit(
+        'yy小说吧',
+        '入库',
+        detail: '第二条',
+        data: const <String, Object?>{'n': 2},
+      );
       await log.close();
 
       final List<String> lines = await File(path).readAsLines();
       expect(lines, hasLength(2), reason: '未 await close 会丢尾行——本用例即回归防线');
-      final Map<String, dynamic> first = jsonDecode(lines[0]) as Map<String, dynamic>;
+      final Map<String, dynamic> first =
+          jsonDecode(lines[0]) as Map<String, dynamic>;
       expect(first['run'], 'r-file');
       expect(first['seq'], 1);
       expect(first['event'], '开始');
-      final Map<String, dynamic> second = jsonDecode(lines[1]) as Map<String, dynamic>;
+      final Map<String, dynamic> second =
+          jsonDecode(lines[1]) as Map<String, dynamic>;
       expect((second['data'] as Map<String, dynamic>)['n'], 2);
     });
 

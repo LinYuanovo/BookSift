@@ -25,8 +25,9 @@ void main() {
   group('入口接线', () {
     setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
-    testWidgets('帖子详情 ⋮「分享扫书」：带帖标题 + 全部楼层正文 + 发帖人当推荐人',
-        (WidgetTester tester) async {
+    testWidgets('帖子详情 ⋮「分享扫书」：带帖标题 + 全部楼层正文 + 发帖人当推荐人', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
       await tester.pumpWidget(testApp(repo, initial: '/post/7'));
       await tester.pumpAndSettle();
@@ -50,10 +51,13 @@ void main() {
       expect(spec.quote, contains('tieba.baidu.com/p/11097754039'));
     });
 
-    testWidgets('书聚合 ⋮「导出该书推荐」：书名 + 作者 + 多条推荐语拼接（推荐人/日期/排雷署名）',
-        (WidgetTester tester) async {
+    testWidgets('书聚合 ⋮「导出该书推荐」：书名 + 作者 + 多条推荐语拼接（推荐人/日期/排雷署名）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 904)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 904)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('更多'));
@@ -75,16 +79,21 @@ void main() {
       expect(spec.defaultWatermark, '扫书汇APP | BY 推荐人2013');
     });
 
-    testWidgets('书聚合导出跟随当前语义筛选：仅排雷 → 无推荐语条目显式标注 + 排雷署名',
-        (WidgetTester tester) async {
+    testWidgets('书聚合导出跟随当前语义筛选：仅排雷 → 无推荐语条目显式标注 + 排雷署名', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 904)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 904)),
+      );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(
-        of: find.byType(SegmentedPill<SemanticFilter>),
-        matching: find.text('仅排雷'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SegmentedPill<SemanticFilter>),
+          matching: find.text('仅排雷'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('更多'));
@@ -99,7 +108,9 @@ void main() {
       expect(spec.quote, isNot(contains('轻松日常向')), reason: '被筛掉的推荐条目不进卡片');
     });
 
-    testWidgets('我的 → 工具「文字转图」：AppIcon(share) 入口 + 自由模式弹层', (WidgetTester tester) async {
+    testWidgets('我的 → 工具「文字转图」：AppIcon(share) 入口 + 自由模式弹层', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
       await tester.pumpWidget(testApp(repo, initial: '/profile'));
       await tester.pumpAndSettle();
@@ -109,19 +120,37 @@ void main() {
       expect(find.text('文字转图'), findsOneWidget);
 
       // 入口图标走设计稿 SVG（i-share）；行尾 chevron 亦已迁设计 SVG（i-chev），tile 内零 Material Icon。
-      final Finder tile = find.ancestor(of: find.text('文字转图'), matching: find.byType(ListTile));
+      final Finder tile = find.ancestor(
+        of: find.text('文字转图'),
+        matching: find.byType(ListTile),
+      );
       expect(
-        tester.widget<AppIcon>(find.descendant(
-          of: tile, matching: find.byWidgetPredicate((Widget w) => w is AppIcon && w.name == 'share'),
-        )).name,
+        tester
+            .widget<AppIcon>(
+              find.descendant(
+                of: tile,
+                matching: find.byWidgetPredicate(
+                  (Widget w) => w is AppIcon && w.name == 'share',
+                ),
+              ),
+            )
+            .name,
         'share',
       );
       expect(
-        find.descendant(of: tile, matching: find.byWidgetPredicate((Widget w) => w is AppIcon && w.name == 'chev')),
+        find.descendant(
+          of: tile,
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is AppIcon && w.name == 'chev',
+          ),
+        ),
         findsOneWidget,
         reason: '行尾 chevron = 设计 SVG（i-chev 右向）',
       );
-      expect(find.descendant(of: tile, matching: find.byType(Icon)), findsNothing);
+      expect(
+        find.descendant(of: tile, matching: find.byType(Icon)),
+        findsNothing,
+      );
 
       await tester.tap(find.text('文字转图'));
       await tester.pumpAndSettle();
@@ -135,4 +164,5 @@ void main() {
 }
 
 /// 弹层内 Finder（入口测试里也用来断言「弹层未开时不误命中」）。
-Finder _inSheet(Finder matching) => find.descendant(of: find.byType(ShareSheet), matching: matching);
+Finder _inSheet(Finder matching) =>
+    find.descendant(of: find.byType(ShareSheet), matching: matching);

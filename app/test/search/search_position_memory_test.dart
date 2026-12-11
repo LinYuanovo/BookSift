@@ -24,7 +24,9 @@ import '../support/fake_book_repository.dart';
 import '../support/harness.dart';
 
 /// 筛选行收起动画的外层容器 key（search_page.dart 里 AnimatedCrossFade 的 key）。
-const ValueKey<String> kFilterCollapseKey = ValueKey<String>('search-filter-collapse');
+const ValueKey<String> kFilterCollapseKey = ValueKey<String>(
+  'search-filter-collapse',
+);
 
 /// 内存 settings KV 端口（纯微任务；testWidgets 假时钟区安全）。
 class MemoryKv implements SearchSettingsKv {
@@ -57,7 +59,10 @@ void main() {
         searchPositionSignature(base.copyWith(limit: 80, offset: 0)),
         searchPositionSignature(base.copyWith(limit: 40, offset: 0)),
       );
-      expect(searchPositionSignature(base), searchPositionSignature(base.copyWith(limit: 400)));
+      expect(
+        searchPositionSignature(base),
+        searchPositionSignature(base.copyWith(limit: 400)),
+      );
     });
 
     test('六维与排序各自独立成键；空条件（条件浏览）也是稳定签名', () {
@@ -69,17 +74,24 @@ void main() {
         searchPositionSignature(const SearchFilter(month: '4')),
         searchPositionSignature(const SearchFilter(tenDay: TenDayFilter.upper)),
         searchPositionSignature(const SearchFilter(channel: 'yy小说吧')),
-        searchPositionSignature(const SearchFilter(category: CategoryKind.avoid)),
+        searchPositionSignature(
+          const SearchFilter(category: CategoryKind.avoid),
+        ),
         searchPositionSignature(const SearchFilter(sort: SearchSort.timeAsc)),
       };
       expect(sigs, hasLength(8), reason: '只筛选不搜索 / 不搜索不筛选 / 换排序 互不串位');
-      expect(searchPositionSignature(none), searchPositionSignature(const SearchFilter(limit: 120)));
+      expect(
+        searchPositionSignature(none),
+        searchPositionSignature(const SearchFilter(limit: 120)),
+      );
     });
 
     test('搜索词含分隔符也不串味（「年|2025」不等于「年 + 2025」两个条件）', () {
       expect(
         searchPositionSignature(const SearchFilter(query: 'x|2025')),
-        isNot(searchPositionSignature(const SearchFilter(query: 'x', year: '2025'))),
+        isNot(
+          searchPositionSignature(const SearchFilter(query: 'x', year: '2025')),
+        ),
       );
     });
   });
@@ -92,7 +104,9 @@ void main() {
 
       await store.save('sig-a', 123.5);
       expect(await store.read('sig-a'), 123.5);
-      expect(kv.values.keys, <String>[SettingsKeys.searchPositions], reason: '只用一个 settings 键');
+      expect(kv.values.keys, <String>[
+        SettingsKeys.searchPositions,
+      ], reason: '只用一个 settings 键');
       expect(kv.positions, <String, dynamic>{'sig-a': 123.5});
     });
 
@@ -106,7 +120,10 @@ void main() {
       expect(await store.read('sig-0'), isNull, reason: '最久未用者被淘汰');
       expect(await store.read('sig-1'), isNull);
       expect(await store.read('sig-2'), 2.0, reason: '其余保留');
-      expect(await store.read('sig-${SearchPositionStore.maxEntries + 1}'), isNotNull);
+      expect(
+        await store.read('sig-${SearchPositionStore.maxEntries + 1}'),
+        isNotNull,
+      );
     });
 
     test('重复 save 同一签名 = 提到最近使用末尾（不会被先淘汰）', () async {
@@ -123,7 +140,8 @@ void main() {
     });
 
     test('脏数据（非 JSON / 非 map / 值非数值）不抛，回落「无记忆」', () async {
-      final MemoryKv kv = MemoryKv()..values[SettingsKeys.searchPositions] = 'not-json{';
+      final MemoryKv kv = MemoryKv()
+        ..values[SettingsKeys.searchPositions] = 'not-json{';
       final SearchPositionStore store = SearchPositionStore(kv);
       expect(await store.read('sig-a'), isNull);
 
@@ -145,16 +163,22 @@ void main() {
       await store.save('sig-real', 42);
       expect(await store.read('sig-real'), 42.0);
 
-      final Setting? row = await (db.select(db.settings)
-            ..where((Settings t) => t.key.equals(SettingsKeys.searchPositions)))
-          .getSingleOrNull();
+      final Setting? row =
+          await (db.select(db.settings)..where(
+                (Settings t) => t.key.equals(SettingsKeys.searchPositions),
+              ))
+              .getSingleOrNull();
       expect(row, isNotNull, reason: '落点 = settings 表的 search_positions 行');
       expect(jsonDecode(row!.value), <String, dynamic>{'sig-real': 42});
-      final int tables = ((await db
-                  .customSelect("SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table' AND name LIKE '%position%'")
-                  .getSingle())
-              .data['c']! as num)
-          .toInt();
+      final int tables =
+          ((await db
+                          .customSelect(
+                            "SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table' AND name LIKE '%position%'",
+                          )
+                          .getSingle())
+                      .data['c']!
+                  as num)
+              .toInt();
       expect(tables, 0, reason: '没有为位置记忆新建表');
     });
   });
@@ -165,10 +189,16 @@ void main() {
       final SearchDraftStore store = SearchDraftStore(kv);
       expect(await store.read(), isNull);
 
-      await store.save(const SearchDraft(
-        filter: SearchFilter(query: '十日终焉', year: '2025', category: CategoryKind.avoid),
-        submitted: true,
-      ));
+      await store.save(
+        const SearchDraft(
+          filter: SearchFilter(
+            query: '十日终焉',
+            year: '2025',
+            category: CategoryKind.avoid,
+          ),
+          submitted: true,
+        ),
+      );
       final SearchDraft? back = await store.read();
       expect(back, isNotNull);
       expect(back!.submitted, isTrue);
@@ -188,24 +218,29 @@ void main() {
     });
 
     test('脏数据不抛，回落 null（当无草稿）', () async {
-      final MemoryKv kv = MemoryKv()..values[SettingsKeys.searchDraft] = 'not-json{';
+      final MemoryKv kv = MemoryKv()
+        ..values[SettingsKeys.searchDraft] = 'not-json{';
       expect(await SearchDraftStore(kv).read(), isNull);
     });
 
-    testWidgets('重开恢复：settings 有已提交草稿 → 直接展示结果区（非搜索台）', (WidgetTester tester) async {
+    testWidgets('重开恢复：settings 有已提交草稿 → 直接展示结果区（非搜索台）', (
+      WidgetTester tester,
+    ) async {
       final FakeBookRepository r = FakeBookRepository(library: demoLibrary());
       final MemoryKv kv = MemoryKv();
       await SearchDraftStore(kv).save(
         const SearchDraft(filter: SearchFilter(query: '十日终焉'), submitted: true),
       );
       useSurface(tester);
-      await tester.pumpWidget(testApp(
-        r,
-        initial: '/search',
-        extraOverrides: <Override>[
-          searchDraftStoreProvider.overrideWithValue(SearchDraftStore(kv)),
-        ],
-      ));
+      await tester.pumpWidget(
+        testApp(
+          r,
+          initial: '/search',
+          extraOverrides: <Override>[
+            searchDraftStoreProvider.overrideWithValue(SearchDraftStore(kv)),
+          ],
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('搜索历史'), findsNothing, reason: '不是搜索台（console）');
       expect(find.text('1 条结果'), findsOneWidget, reason: '恢复已提交草稿 → 直接出结果');
@@ -221,47 +256,64 @@ void main() {
     });
 
     Widget subject() => testApp(
-          repo,
-          initial: '/search?q=', // 空词提交 = 条件浏览（6 书组，超一屏可滚）
-          extraOverrides: <Override>[
-            searchPositionStoreProvider.overrideWithValue(SearchPositionStore(kv)),
-          ],
-        );
+      repo,
+      initial: '/search?q=', // 空词提交 = 条件浏览（6 书组，超一屏可滚）
+      extraOverrides: <Override>[
+        searchPositionStoreProvider.overrideWithValue(SearchPositionStore(kv)),
+      ],
+    );
 
-    double offsetOf(WidgetTester tester) =>
-        tester.widget<ScrollChrome>(find.byType(ScrollChrome)).controller.offset;
+    double offsetOf(WidgetTester tester) => tester
+        .widget<ScrollChrome>(find.byType(ScrollChrome))
+        .controller
+        .offset;
 
-    testWidgets('有记忆 → 结果首帧后无动画恢复到上次偏移；筛选行不被误判成「下滑」而收起',
-        (WidgetTester tester) async {
-      kv.values[SettingsKeys.searchPositions] =
-          jsonEncode(<String, double>{searchPositionSignature(const SearchFilter()): 100});
+    testWidgets('有记忆 → 结果首帧后无动画恢复到上次偏移；筛选行不被误判成「下滑」而收起', (
+      WidgetTester tester,
+    ) async {
+      kv.values[SettingsKeys.searchPositions] = jsonEncode(<String, double>{
+        searchPositionSignature(const SearchFilter()): 100,
+      });
       useSurface(tester, height: 600);
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      expect(find.text('按条件筛选', skipOffstage: false), findsOneWidget, reason: '结果头行随列表滚出视口');
+      expect(
+        find.text('按条件筛选', skipOffstage: false),
+        findsOneWidget,
+        reason: '结果头行随列表滚出视口',
+      );
       expect(offsetOf(tester), 100, reason: '恢复到记忆的偏移');
       // 与「下滑收起筛选行」启发式互不干扰：恢复出的偏移不算用户下滑。
-      expect(tester.getSize(find.byKey(kFilterCollapseKey)).height, greaterThan(0), reason: '筛选行仍展开');
+      expect(
+        tester.getSize(find.byKey(kFilterCollapseKey)).height,
+        greaterThan(0),
+        reason: '筛选行仍展开',
+      );
     });
 
-    testWidgets('记忆偏移超过当前可滚范围 → 夹到 maxScrollExtent（页数不同也不跳飞）',
-        (WidgetTester tester) async {
-      kv.values[SettingsKeys.searchPositions] =
-          jsonEncode(<String, double>{searchPositionSignature(const SearchFilter()): 999999});
+    testWidgets('记忆偏移超过当前可滚范围 → 夹到 maxScrollExtent（页数不同也不跳飞）', (
+      WidgetTester tester,
+    ) async {
+      kv.values[SettingsKeys.searchPositions] = jsonEncode(<String, double>{
+        searchPositionSignature(const SearchFilter()): 999999,
+      });
       useSurface(tester, height: 600);
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
 
-      final ScrollController controller = tester.widget<ScrollChrome>(find.byType(ScrollChrome)).controller;
+      final ScrollController controller = tester
+          .widget<ScrollChrome>(find.byType(ScrollChrome))
+          .controller;
       expect(controller.offset, controller.position.maxScrollExtent);
       expect(controller.offset, lessThan(999999));
     });
 
     testWidgets('无记忆 / 条件变了 → 停在顶部，不恢复别的条件的位置', (WidgetTester tester) async {
       // 记的是「2025 年」条件的位置，进来的是无条件浏览 → 不该恢复。
-      kv.values[SettingsKeys.searchPositions] =
-          jsonEncode(<String, double>{searchPositionSignature(const SearchFilter(year: '2025')): 200});
+      kv.values[SettingsKeys.searchPositions] = jsonEncode(<String, double>{
+        searchPositionSignature(const SearchFilter(year: '2025')): 200,
+      });
       useSurface(tester, height: 600);
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
@@ -288,7 +340,9 @@ void main() {
       );
     });
 
-    testWidgets('关 App 重开往返：滚动 → 关闭（dispose）→ 重开 → 恢复到上次偏移', (WidgetTester tester) async {
+    testWidgets('关 App 重开往返：滚动 → 关闭（dispose）→ 重开 → 恢复到上次偏移', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 600);
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
@@ -308,7 +362,11 @@ void main() {
       // 重开：同一 KV（生产 = 同一 settings 表）。
       await tester.pumpWidget(subject());
       await tester.pumpAndSettle();
-      expect(offsetOf(tester), closeTo(scrolled, 1.0), reason: '关 App 重开恢复到上次浏览偏移');
+      expect(
+        offsetOf(tester),
+        closeTo(scrolled, 1.0),
+        reason: '关 App 重开恢复到上次浏览偏移',
+      );
     });
 
     testWidgets('目录跳转（程序化滚动）期间不写回位置', (WidgetTester tester) async {
@@ -318,7 +376,10 @@ void main() {
 
       await tester.tap(find.byTooltip('目录'));
       await tester.pumpAndSettle();
-      final Finder tiles = find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile));
+      final Finder tiles = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(ListTile),
+      );
       expect(tiles, findsNWidgets(6));
       await tester.tap(tiles.last);
       await tester.pumpAndSettle();

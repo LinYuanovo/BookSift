@@ -155,7 +155,14 @@ void main() {
         only2025.count,
         reason: '选年后月份候选计数 = 该年条目数（联动收缩，非全局 2000）',
       );
-      expect(monthSum, lessThan(base.months.map((DimCount d) => d.count).reduce((int a, int b) => a + b)));
+      expect(
+        monthSum,
+        lessThan(
+          base.months
+              .map((DimCount d) => d.count)
+              .reduce((int a, int b) => a + b),
+        ),
+      );
       // 年份维撇开自身：仍列出全部年份（不受 year 筛选把自己过滤空）。
       expect(withYear.years, isNotEmpty);
       // 类别维（除类别自身外受年约束）计数之和 = 2025 条目数。
@@ -289,25 +296,34 @@ void main() {
       // 原帖颜色标记（SUM(flag=1)）→ 无绿标恒 0；新口径与 [Queries.kindCountsOf] 同源，
       // 标题推书词也算推荐，帖页数字与书聚合页头一致。
       await db.customStatement(
-          "INSERT INTO posts (channel, title) VALUES ('哀伤雪刃', '推荐一本宝藏书')");
-      final int pid = ((await db
-                  .customSelect(
-                      "SELECT id FROM posts WHERE title = '推荐一本宝藏书' ORDER BY id DESC LIMIT 1")
-                  .getSingle())
-              .data['id']! as num)
-          .toInt();
+        "INSERT INTO posts (channel, title) VALUES ('哀伤雪刃', '推荐一本宝藏书')",
+      );
+      final int pid =
+          ((await db
+                          .customSelect(
+                            "SELECT id FROM posts WHERE title = '推荐一本宝藏书' ORDER BY id DESC LIMIT 1",
+                          )
+                          .getSingle())
+                      .data['id']!
+                  as num)
+              .toInt();
       await db.customStatement(
-          "INSERT INTO book_groups (name_norm, name_display) VALUES ('回归·宝藏书', '回归·宝藏书')");
-      final int gid = ((await db
-                  .customSelect(
-                      "SELECT id FROM book_groups WHERE name_norm = '回归·宝藏书'")
-                  .getSingle())
-              .data['id']! as num)
-          .toInt();
+        "INSERT INTO book_groups (name_norm, name_display) VALUES ('回归·宝藏书', '回归·宝藏书')",
+      );
+      final int gid =
+          ((await db
+                          .customSelect(
+                            "SELECT id FROM book_groups WHERE name_norm = '回归·宝藏书'",
+                          )
+                          .getSingle())
+                      .data['id']!
+                  as num)
+              .toInt();
       await db.customStatement(
-          'INSERT INTO book_entries (name, name_norm, channel, content_hash, category, '
-          "recommender, post_ref, book_group_id) VALUES ('回归·宝藏书', '回归·宝藏书', "
-          "'哀伤雪刃', 'regress-recommend-title-1', '扫书', '楼主', $pid, $gid)");
+        'INSERT INTO book_entries (name, name_norm, channel, content_hash, category, '
+        "recommender, post_ref, book_group_id) VALUES ('回归·宝藏书', '回归·宝藏书', "
+        "'哀伤雪刃', 'regress-recommend-title-1', '扫书', '楼主', $pid, $gid)",
+      );
 
       final PostDetailData? detail = await q.postDetail(pid);
       expect(detail, isNotNull);
@@ -322,18 +338,22 @@ void main() {
     });
 
     test('首页提示已读：清零全部吧 new_since_visit', () async {
-      await db.into(db.collectionState).insert(
-        const CollectionStateCompanion(
-          fname: Value<String>('提示吧A'),
-          newSinceVisit: Value<int>(3),
-        ),
-      );
-      await db.into(db.collectionState).insert(
-        const CollectionStateCompanion(
-          fname: Value<String>('提示吧B'),
-          newSinceVisit: Value<int>(5),
-        ),
-      );
+      await db
+          .into(db.collectionState)
+          .insert(
+            const CollectionStateCompanion(
+              fname: Value<String>('提示吧A'),
+              newSinceVisit: Value<int>(3),
+            ),
+          );
+      await db
+          .into(db.collectionState)
+          .insert(
+            const CollectionStateCompanion(
+              fname: Value<String>('提示吧B'),
+              newSinceVisit: Value<int>(5),
+            ),
+          );
       expect(
         (await db
                 .customSelect(
@@ -761,7 +781,9 @@ void main() {
       expect(find.textContaining('全部评价 2'), findsOneWidget);
     });
 
-    testWidgets('书聚合页：计数对比「扫书」可点 → 仅扫书筛选（390dp 四档不溢出）', (WidgetTester tester) async {
+    testWidgets('书聚合页：计数对比「扫书」可点 → 仅扫书筛选（390dp 四档不溢出）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester); // 390×844：四档语义筛选 + 排序触发器的最窄常规手机档
       await tester.pumpWidget(
         testApp(repo, home: const BookDetailPage(bookGroupId: 900)),
@@ -779,22 +801,26 @@ void main() {
       expect(trio.onScanTap, isNotNull, reason: '扫书档可点（原为不可交互）');
 
       // 语义 chips 第二档 = 仅扫书。
-      final SegmentedPill<SemanticFilter> pill = tester.widget<SegmentedPill<SemanticFilter>>(
-        find.byType(SegmentedPill<SemanticFilter>),
-      );
-      expect(
-        pill.options.map((o) => o.$2),
-        <String>['全部', '仅扫书', '仅推荐', '仅排雷'],
-      );
+      final SegmentedPill<SemanticFilter> pill = tester
+          .widget<SegmentedPill<SemanticFilter>>(
+            find.byType(SegmentedPill<SemanticFilter>),
+          );
+      expect(pill.options.map((o) => o.$2), <String>[
+        '全部',
+        '仅扫书',
+        '仅推荐',
+        '仅排雷',
+      ]);
 
       // 点计数「3 扫书」→ 直落「仅扫书」：列表 3 条 = 页头计数（数字与点开的列表同源）。
       await tester.tap(
         find.descendant(of: find.byType(CountTrio), matching: find.text('扫书')),
       );
       await tester.pumpAndSettle();
-      final SegmentedPill<SemanticFilter> after = tester.widget<SegmentedPill<SemanticFilter>>(
-        find.byType(SegmentedPill<SemanticFilter>),
-      );
+      final SegmentedPill<SemanticFilter> after = tester
+          .widget<SegmentedPill<SemanticFilter>>(
+            find.byType(SegmentedPill<SemanticFilter>),
+          );
       expect(after.selected, SemanticFilter.scan, reason: '点「扫书」= 落「仅扫书」档');
       expect(find.textContaining('全部评价 3'), findsOneWidget);
       expect(find.byType(BookEntryCard), findsNWidgets(3));
@@ -1053,7 +1079,10 @@ void main() {
         tester.getSize(find.byKey(kRandomBooksSheetKey)).height,
         closeTo(expectedH, 0.5),
       );
-      await tester.drag(find.byKey(kRandomBooksSheetKey), const Offset(0, -160));
+      await tester.drag(
+        find.byKey(kRandomBooksSheetKey),
+        const Offset(0, -160),
+      );
       await tester.pumpAndSettle();
       expect(
         tester.getSize(find.byKey(kRandomBooksSheetKey)).height,

@@ -12,8 +12,8 @@ import '../support/harness.dart';
 
 class _MutableCollectNotifier extends FakeCollectRunNotifier {
   _MutableCollectNotifier(CollectRunState initial)
-      : _current = initial,
-        super(initial: initial);
+    : _current = initial,
+      super(initial: initial);
 
   CollectRunState _current;
 
@@ -139,9 +139,7 @@ void main() {
       ),
     );
     useSurface(tester, height: 1200);
-    await tester.pumpWidget(
-      testApp(repo, home: const HomePage()),
-    );
+    await tester.pumpWidget(testApp(repo, home: const HomePage()));
     await tester.pumpAndSettle();
     expect(find.text('自采新内容 +3 条'), findsOneWidget);
     final int before = repo.calls['timelinePosts'] ?? 0;

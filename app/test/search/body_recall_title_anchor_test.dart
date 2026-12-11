@@ -19,19 +19,25 @@ void main() {
 
   tearDown(() async => db.close());
 
-  Future<int> addPost(String title) =>
-      db.into(db.posts).insert(PostsCompanion.insert(
-            title: Value<String?>(title),
-            channel: 'yy小说吧',
-            date: const Value<String?>('2025-04-20'),
-          ));
+  Future<int> addPost(String title) => db
+      .into(db.posts)
+      .insert(
+        PostsCompanion.insert(
+          title: Value<String?>(title),
+          channel: 'yy小说吧',
+          date: const Value<String?>('2025-04-20'),
+        ),
+      );
 
-  Future<int> addFloor(int postId, String text) =>
-      db.into(db.floors).insert(FloorsCompanion.insert(
-            postId: postId,
-            seq: 1,
-            content: Value<String>(text),
-          ));
+  Future<int> addFloor(int postId, String text) => db
+      .into(db.floors)
+      .insert(
+        FloorsCompanion.insert(
+          postId: postId,
+          seq: 1,
+          content: Value<String>(text),
+        ),
+      );
 
   Future<int> addEntry({
     required String name,
@@ -41,26 +47,26 @@ void main() {
     String? author,
     String? comment,
     int? groupId,
-  }) =>
-      db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-            name: name,
-            nameNorm: name.replaceAll(RegExp(r'[《》]'), ''),
-            author: Value<String?>(author),
-            channel: 'yy小说吧',
-            contentHash: hash,
-            date: const Value<String?>('2025-04-20'),
-            postRef: Value<int?>(postId),
-            floorRef: Value<int?>(floorId),
-            comment: Value<String?>(comment),
-            bookGroupId: Value<int?>(groupId),
-          ));
+  }) => db
+      .into(db.bookEntries)
+      .insert(
+        BookEntriesCompanion.insert(
+          name: name,
+          nameNorm: name.replaceAll(RegExp(r'[《》]'), ''),
+          author: Value<String?>(author),
+          channel: 'yy小说吧',
+          contentHash: hash,
+          date: const Value<String?>('2025-04-20'),
+          postRef: Value<int?>(postId),
+          floorRef: Value<int?>(floorId),
+          comment: Value<String?>(comment),
+          bookGroupId: Value<int?>(groupId),
+        ),
+      );
 
   test('无书名命中时，平台名正文命中仍可召回', () async {
     final int postId = await addPost('本月扫书');
-    final int floorId = await addFloor(
-      postId,
-      '这本发在起点，节奏和人物都不错。',
-    );
+    final int floorId = await addFloor(postId, '这本发在起点，节奏和人物都不错。');
     await addEntry(
       name: '《不是标题的正文书》',
       hash: 'anchor-3',
@@ -97,10 +103,7 @@ void main() {
     final SearchOutcome out = await queries.searchBooks(
       const SearchFilter(query: '起点'),
     );
-    expect(
-      out.page.items.map((GroupHit g) => g.nameNorm),
-      contains('正文之书'),
-    );
+    expect(out.page.items.map((GroupHit g) => g.nameNorm), contains('正文之书'));
   });
 
   test('标题命中保留，同时补充本条目正文命中的书', () async {
@@ -188,10 +191,7 @@ void main() {
     final SearchOutcome out = await queries.searchBooks(
       const SearchFilter(query: '起点', channel: 'yy小说吧'),
     );
-    expect(
-      out.page.items.map((GroupHit g) => g.nameNorm),
-      contains('允许书'),
-    );
+    expect(out.page.items.map((GroupHit g) => g.nameNorm), contains('允许书'));
     expect(
       out.page.items.map((GroupHit g) => g.nameNorm),
       isNot(contains('排除书')),

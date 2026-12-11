@@ -89,8 +89,10 @@ class _CollectPageState extends ConsumerState<CollectPage> {
 
     // 需求 5：采集命中「登录态失效」会自动降级并标记 → 只在新标记落定时提示一次
     // （toast + 采集日志里的「降级」事件；设置页 / 账号卡另行显示失效态文案）。
-    ref.listen<AsyncValue<bool>>(bdussInvalidProvider,
-        (AsyncValue<bool>? prev, AsyncValue<bool> next) {
+    ref.listen<AsyncValue<bool>>(bdussInvalidProvider, (
+      AsyncValue<bool>? prev,
+      AsyncValue<bool> next,
+    ) {
       final bool before = prev?.value ?? false;
       if (!before && (next.value ?? false)) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -147,7 +149,8 @@ class _CollectPageState extends ConsumerState<CollectPage> {
                   padding: EdgeInsets.symmetric(horizontal: s.space2),
                   child: Center(
                     child: CollectBadge(
-                      label: '并发 ${settings.concurrentForums}'
+                      label:
+                          '并发 ${settings.concurrentForums}'
                           '${settings.wifiOnly ? ' · 仅 WiFi' : ''}',
                       variant: CollectBadgeVariant.kind,
                     ),

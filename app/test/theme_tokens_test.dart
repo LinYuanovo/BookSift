@@ -13,8 +13,11 @@ import 'package:booksift/theme/book_theme.dart';
 
 /// WCAG 2.1 相对亮度（sRGB 通道线性化）。
 double relativeLuminance(Color color) {
-  double channel(double s) => s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+  double channel(double s) =>
+      s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * channel(color.r) +
+      0.7152 * channel(color.g) +
+      0.0722 * channel(color.b);
 }
 
 /// WCAG 2.1 对比度 (L1+0.05)/(L2+0.05)。
@@ -53,7 +56,11 @@ Map<String, Color> allSemanticColors(AppColors c) => <String, Color>{
 
 void expectContrastPairs(Map<String, (Color, Color)> pairs, double minRatio) {
   pairs.forEach((String name, (Color, Color) pair) {
-    expect(contrastRatio(pair.$1, pair.$2), greaterThanOrEqualTo(minRatio), reason: '$name 对比度不足 $minRatio:1');
+    expect(
+      contrastRatio(pair.$1, pair.$2),
+      greaterThanOrEqualTo(minRatio),
+      reason: '$name 对比度不足 $minRatio:1',
+    );
   });
 }
 
@@ -64,7 +71,10 @@ void main() {
 
   group('token 非空', () {
     test('light/dark ThemeData 均携带全部四个 ThemeExtension', () {
-      for (final ThemeData theme in <ThemeData>[BookTheme.light, BookTheme.dark]) {
+      for (final ThemeData theme in <ThemeData>[
+        BookTheme.light,
+        BookTheme.dark,
+      ]) {
         expect(theme.extension<AppColors>(), isNotNull);
         expect(theme.extension<AppTypography>(), isNotNull);
         expect(theme.extension<AppSpacing>(), isNotNull);
@@ -88,13 +98,26 @@ void main() {
     test('字阶非空：字号/行高为正，默认槽全 system（仅 mono = 平台等宽族）', () {
       final AppTypography t = AppTypography.standard;
       for (final TextStyle s in <TextStyle>[
-        t.display, t.title, t.headline, t.cardTitle,
-        t.body, t.bodyStrong, t.bodyRich, t.secondary, t.caption, t.label, t.mono,
+        t.display,
+        t.title,
+        t.headline,
+        t.cardTitle,
+        t.body,
+        t.bodyStrong,
+        t.bodyRich,
+        t.secondary,
+        t.caption,
+        t.label,
+        t.mono,
       ]) {
         expect(s.fontSize! > 0, isTrue);
         expect(s.height! > 0, isTrue);
       }
-      expect(t.display.fontFamily, isNull, reason: 'system 槽 = fontFamily null 走平台默认（v1.4 §2.2）');
+      expect(
+        t.display.fontFamily,
+        isNull,
+        reason: 'system 槽 = fontFamily null 走平台默认（v1.4 §2.2）',
+      );
       expect(t.title.fontFamily, isNull);
       expect(t.body.fontFamily, isNull);
       expect(t.mono.fontFamily, FontFamily.monospace);
@@ -106,7 +129,17 @@ void main() {
     test('间距 4/8 体系与圆角档位精确值', () {
       const AppSpacing s = AppSpacing.standard;
       expect(
-        <double>[s.space1, s.space2, s.space3, s.space4, s.space5, s.space6, s.space8, s.space10, s.space12],
+        <double>[
+          s.space1,
+          s.space2,
+          s.space3,
+          s.space4,
+          s.space5,
+          s.space6,
+          s.space8,
+          s.space10,
+          s.space12,
+        ],
         <double>[4, 8, 12, 16, 20, 24, 32, 40, 48],
       );
       expect(s.cardPadding, 20);
@@ -136,7 +169,10 @@ void main() {
     });
 
     test('按钮族主题：三套按钮共用 r14 / h48 / 水平 24', () {
-      for (final ThemeData theme in <ThemeData>[BookTheme.light, BookTheme.dark]) {
+      for (final ThemeData theme in <ThemeData>[
+        BookTheme.light,
+        BookTheme.dark,
+      ]) {
         for (final ButtonStyle? style in <ButtonStyle?>[
           theme.textButtonTheme.style,
           theme.outlinedButtonTheme.style,
@@ -167,7 +203,10 @@ void main() {
       expect(AppRadius.innerRadius(20, 16), 4);
       expect(AppRadius.innerRadius(20, 20), 0);
       expect(AppRadius.innerRadius(14, 20), 0);
-      expect(AppRadius.innerBorderRadius(20, 6), const BorderRadius.all(Radius.circular(14)));
+      expect(
+        AppRadius.innerBorderRadius(20, 6),
+        const BorderRadius.all(Radius.circular(14)),
+      );
     });
 
     test('动效 token：时长四档 + stagger + spring 参数精确值', () {
@@ -180,14 +219,27 @@ void main() {
       expect(m.spring.mass, 1.0);
       expect(m.spring.stiffness, 380.0);
       expect(m.spring.damping, 26.0);
-      expect(m.enter, (duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic));
-      expect(m.exit, (duration: const Duration(milliseconds: 200), curve: Curves.easeInCubic));
-      expect(m.switch_, (duration: const Duration(milliseconds: 300), curve: Curves.easeInOutCubicEmphasized));
+      expect(m.enter, (
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      ));
+      expect(m.exit, (
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeInCubic,
+      ));
+      expect(m.switch_, (
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubicEmphasized,
+      ));
       expect(m.transition, m.switch_);
       expect(m.pop.duration, const Duration(milliseconds: 100));
       expect(m.staggerAt(3), const Duration(milliseconds: 120));
       expect(m.staggerAt(7), const Duration(milliseconds: 280));
-      expect(m.staggerAt(99), const Duration(milliseconds: 280), reason: 'cascade 上限前 8 项');
+      expect(
+        m.staggerAt(99),
+        const Duration(milliseconds: 280),
+        reason: 'cascade 上限前 8 项',
+      );
     });
   });
 
@@ -229,11 +281,17 @@ void main() {
 
     test('与 §7.1 实测值一致（防色值搬运笔误）', () {
       expect(contrastRatio(light.text, light.surface), closeTo(15.82, 0.02));
-      expect(contrastRatio(light.textMuted, light.surface), closeTo(5.00, 0.02));
+      expect(
+        contrastRatio(light.textMuted, light.surface),
+        closeTo(5.00, 0.02),
+      );
       expect(contrastRatio(light.textMuted, light.canvas), closeTo(4.61, 0.02));
       expect(contrastRatio(light.onAccent, light.accent), closeTo(5.77, 0.02));
       expect(contrastRatio(light.bookname, light.surface), closeTo(4.80, 0.02));
-      expect(contrastRatio(light.recommend, light.recommendSoft), closeTo(5.07, 0.02));
+      expect(
+        contrastRatio(light.recommend, light.recommendSoft),
+        closeTo(5.07, 0.02),
+      );
       expect(contrastRatio(dark.text, dark.surface), closeTo(14.17, 0.02));
       expect(contrastRatio(dark.onAccent, dark.accent), closeTo(7.23, 0.02));
       expect(contrastRatio(dark.danger, dark.dangerSoft), closeTo(4.92, 0.02));
@@ -246,8 +304,16 @@ void main() {
       const AppMotionTheme m = AppMotionTheme.reducedTokens;
       expect(m.reduceMotion, isTrue);
       for (final Duration d in <Duration>[
-        m.instant, m.fast, m.normal, m.slow, m.staggerDelay,
-        m.enter.duration, m.exit.duration, m.pop.duration, m.switch_.duration, m.transition.duration,
+        m.instant,
+        m.fast,
+        m.normal,
+        m.slow,
+        m.staggerDelay,
+        m.enter.duration,
+        m.exit.duration,
+        m.pop.duration,
+        m.switch_.duration,
+        m.transition.duration,
         m.staggerAt(7),
       ]) {
         expect(d, lessThanOrEqualTo(const Duration(milliseconds: 100)));
@@ -257,15 +323,22 @@ void main() {
 
     test('标准 token 集 reduceMotion 缺省关闭', () {
       expect(AppMotionTheme.standardTokens.reduceMotion, isFalse);
-      expect(AppMotionTheme.standardTokens.normal, const Duration(milliseconds: 300));
+      expect(
+        AppMotionTheme.standardTokens.normal,
+        const Duration(milliseconds: 300),
+      );
     });
   });
 
   test('theme 目录之外无硬编码色值（路线图 M1-② lint 治理的测试化守卫）', () {
     final RegExp colorLiteral = RegExp(r'Color\(0[xX]|\bColors\.');
     final List<String> offenders = <String>[];
-    for (final FileSystemEntity entity in Directory('lib').listSync(recursive: true)) {
-      if (entity is! File || !entity.path.endsWith('.dart') || entity.path.endsWith('.g.dart')) {
+    for (final FileSystemEntity entity in Directory(
+      'lib',
+    ).listSync(recursive: true)) {
+      if (entity is! File ||
+          !entity.path.endsWith('.dart') ||
+          entity.path.endsWith('.g.dart')) {
         continue;
       }
       final String normalized = entity.path.replaceAll(r'\', '/');

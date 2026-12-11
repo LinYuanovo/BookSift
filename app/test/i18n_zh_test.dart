@@ -9,7 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// 需求 6：应用为纯中文 UI——长按选词的系统菜单（剪切/复制/粘贴/全选）必须走
 /// zh-CN（GlobalMaterialLocalizations），不得回落英文 DefaultMaterialLocalizations。
 void main() {
-  testWidgets('zh-CN 下 MaterialLocalizations 为中文（选词菜单文案）', (WidgetTester tester) async {
+  testWidgets('zh-CN 下 MaterialLocalizations 为中文（选词菜单文案）', (
+    WidgetTester tester,
+  ) async {
     late MaterialLocalizations localizations;
     await tester.pumpWidget(
       MaterialApp(
@@ -43,8 +45,11 @@ void main() {
     tearDown(() => WindowsSystemUiFont.debugOverrideFamily = null);
 
     test('flutter test 进程带 FLUTTER_TEST 标记（旁路分支生效的前提）', () {
-      expect(Platform.environment['FLUTTER_TEST'], isNotEmpty,
-          reason: 'flutter test/无标记时 WindowsSystemUiFont 会真调 user32 —— 标记即旁路开关');
+      expect(
+        Platform.environment['FLUTTER_TEST'],
+        isNotEmpty,
+        reason: 'flutter test/无标记时 WindowsSystemUiFont 会真调 user32 —— 标记即旁路开关',
+      );
     });
 
     test('设置 override 后不触发真实平台调用', () {
@@ -52,15 +57,24 @@ void main() {
     });
 
     test('system 槽角色注入系统字体；用户指定角色与 mono 保持原值', () {
-      final FontFamilySet injected = applySystemDefaultFont(FontFamilySet.standard);
+      final FontFamilySet injected = applySystemDefaultFont(
+        FontFamilySet.standard,
+      );
       for (final FontRole role in FontRole.values) {
         if (role == FontRole.mono) {
-          expect(injected.familyOf(role), FontFamily.monospace, reason: 'mono 保持等宽族');
+          expect(
+            injected.familyOf(role),
+            FontFamily.monospace,
+            reason: 'mono 保持等宽族',
+          );
         } else {
           expect(injected.familyOf(role), 'Fake UI Font');
         }
       }
-      final FontFamilySet mixed = FontFamilySet.standard.copyWithFamily(FontRole.title, 'MySerif');
+      final FontFamilySet mixed = FontFamilySet.standard.copyWithFamily(
+        FontRole.title,
+        'MySerif',
+      );
       final FontFamilySet result = applySystemDefaultFont(mixed);
       expect(result.title, 'MySerif', reason: '用户显式指定字体的角色不受影响');
       expect(result.body, 'Fake UI Font');

@@ -16,24 +16,36 @@ import 'package:booksift/theme/book_theme.dart';
 //   · 弹层交互断言 → 注入 [fakeRenderPng] + [FakeShareSink]（纯微任务，零 IO）。
 
 /// PNG 文件头 8 字节（判定「确实栅格化出了 PNG」）。
-const List<int> kPngMagic = <int>[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+const List<int> kPngMagic = <int>[
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+];
 
 /// 假 PNG 字节：magic + 填充。不是合法图像，只用于断言「字节流到了 sink」。
 Uint8List fakePng({int length = 64}) => Uint8List.fromList(<int>[
-      ...kPngMagic,
-      ...List<int>.filled(length - kPngMagic.length, 0),
-    ]);
+  ...kPngMagic,
+  ...List<int>.filled(length - kPngMagic.length, 0),
+]);
 
 /// 纯内存渲染端口（只有微任务 → 可在 testWidgets 假时钟区里 await）。
-Future<Uint8List> fakeRenderPng(GlobalKey boundaryKey, {double pixelRatio = kSharePixelRatio}) async =>
-    fakePng();
+Future<Uint8List> fakeRenderPng(
+  GlobalKey boundaryKey, {
+  double pixelRatio = kSharePixelRatio,
+}) async => fakePng();
 
 /// 内存导出端口：记下每次 save/share 的字节、文件名、文案与 iPad 锚点。
 final class FakeShareSink implements ShareSink {
   FakeShareSink({
     this.saveOutcome = const ShareOutcome(
       ShareOutcomeKind.saved,
-      path: r'C:\Users\x\Documents\booksift_share\booksift_share_20261013_120000.png',
+      path:
+          r'C:\Users\x\Documents\booksift_share\booksift_share_20261013_120000.png',
     ),
     this.shareOutcome = const ShareOutcome(ShareOutcomeKind.shared),
   });
@@ -57,7 +69,12 @@ final class FakeShareSink implements ShareSink {
   }
 
   @override
-  Future<ShareOutcome> share(Uint8List png, String fileName, {String? text, Rect? origin}) async {
+  Future<ShareOutcome> share(
+    Uint8List png,
+    String fileName, {
+    String? text,
+    Rect? origin,
+  }) async {
     sharedBytes.add(png);
     sharedNames.add(fileName);
     shareText = text;
@@ -80,8 +97,12 @@ Widget shareSheetHost(
       body: Builder(
         builder: (BuildContext context) => Center(
           child: TextButton(
-            onPressed: () =>
-                showShareSheet(context, spec, freeMode: freeMode, service: service),
+            onPressed: () => showShareSheet(
+              context,
+              spec,
+              freeMode: freeMode,
+              service: service,
+            ),
             child: const Text('打开弹层'),
           ),
         ),
@@ -98,14 +119,22 @@ Future<void> openShareSheet(
   ShareSink? sink,
   SharePngRenderer render = fakeRenderPng,
 }) async {
-  await tester.pumpWidget(shareSheetHost(spec, freeMode: freeMode, sink: sink, render: render));
+  await tester.pumpWidget(
+    shareSheetHost(spec, freeMode: freeMode, sink: sink, render: render),
+  );
   await tester.tap(find.text('打开弹层'));
   await tester.pumpAndSettle();
 }
 
 /// 弹层里当前渲染的卡片载荷（断言参数面板 → 卡片 的联动）。
-ShareCardSpec cardSpecOf(WidgetTester tester) =>
-    tester.widget<ShareCard>(find.descendant(of: find.byType(ShareSheet), matching: find.byType(ShareCard))).spec;
+ShareCardSpec cardSpecOf(WidgetTester tester) => tester
+    .widget<ShareCard>(
+      find.descendant(
+        of: find.byType(ShareSheet),
+        matching: find.byType(ShareCard),
+      ),
+    )
+    .spec;
 
 /// 演示载荷（§5.11 线框同形状：书名 + 作者 + 推荐人 + 引用正文）。
 const ShareCardSpec demoShareSpec = ShareCardSpec(

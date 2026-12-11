@@ -294,7 +294,8 @@ class Settings extends Table {
 }
 
 class ContentDocuments extends Table {
-  IntColumn get postId => integer().references(Posts, #id, onDelete: KeyAction.cascade)();
+  IntColumn get postId =>
+      integer().references(Posts, #id, onDelete: KeyAction.cascade)();
   TextColumn get sourceUrl => text().withDefault(const Constant(''))();
   TextColumn get fileName => text()();
   TextColumn get mediaType => text()();
@@ -373,7 +374,9 @@ class AppDatabase extends _$AppDatabase {
         final List<QueryRow> tables = await customSelect(
           "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('book_fts','floor_fts')",
         ).get();
-        final Set<String> names = tables.map((row) => row.read<String>('name')).toSet();
+        final Set<String> names = tables
+            .map((row) => row.read<String>('name'))
+            .toSet();
         if (names.contains(bookFtsTable)) {
           await customStatement('DROP TRIGGER IF EXISTS book_entries_au');
           await createBookFtsTriggers(customStatement);
@@ -397,7 +400,8 @@ class AppDatabase extends _$AppDatabase {
 ///
 /// 表结构/触发器 DDL 的单一出处是 `fts_schema.dart`（`data/fts_index.dart` 亦复用同一份，
 /// 保证「首建 / 重建 / 删除」三处逐字一致）。
-Future<void> _createFts(Future<void> Function(String) exec) => createAllFts(exec);
+Future<void> _createFts(Future<void> Function(String) exec) =>
+    createAllFts(exec);
 
 /// 查询索引（schema v4）：服务 queries.dart 检索/榜单/时间线/五维计数、maintenance.dart
 /// 去重、ingest.dart 聚合重算的实际 WHERE/ORDER BY/GROUP BY 列。真机 app.sqlite 此前
@@ -423,26 +427,38 @@ Future<void> _createQueryIndexes(Future<void> Function(String) exec) async {
   // 热门榜/字数榜 GROUP BY name_norm + LEFT JOIN book_groups ON name_norm
   // （queries.dart rankRows / wordRankRows）；去重按名取组成员
   // （maintenance.dart _fetchDupMembers WHERE name_norm=?，此前每组一次全表扫）。
-  await exec('CREATE INDEX IF NOT EXISTS idx_be_name ON book_entries(name_norm)');
+  await exec(
+    'CREATE INDEX IF NOT EXISTS idx_be_name ON book_entries(name_norm)',
+  );
   // 书聚合详情/评价列表 WHERE book_group_id=?（queries.dart bookDetail / bookEntries）；
   // 组聚合重算子查询 WHERE book_group_id=?1（ingest.dart / maintenance.dart _refreshGroupAggregates）。
-  await exec('CREATE INDEX IF NOT EXISTS idx_be_group ON book_entries(book_group_id)');
+  await exec(
+    'CREATE INDEX IF NOT EXISTS idx_be_group ON book_entries(book_group_id)',
+  );
   // 首页时间线关联书名 WHERE post_ref IN(…)（queries.dart timelinePosts）；
   // 帖内推荐/排雷计数 WHERE post_ref=?（queries.dart postDetail）。
-  await exec('CREATE INDEX IF NOT EXISTS idx_be_postref ON book_entries(post_ref)');
+  await exec(
+    'CREATE INDEX IF NOT EXISTS idx_be_postref ON book_entries(post_ref)',
+  );
   // 榜单时段过滤 WHERE date>=?（rankRows/wordRankRows）、数据截至 MAX(date)（dataCutoff）、
   // 五维计数 WHERE date IS NOT NULL GROUP BY substr(date,…)（dimensionCounts）、
   // 分类预览 ORDER BY date DESC（categoryPreview）。
   await exec('CREATE INDEX IF NOT EXISTS idx_be_date ON book_entries(date)');
   // 来源维计数 GROUP BY channel（dimensionCounts）、六维搜索来源筛选 WHERE channel IN/= ?
   // （queries.dart _dimClauses）；含 sub_channel，列序与 ETL idx_be_channel 一致。
-  await exec('CREATE INDEX IF NOT EXISTS idx_be_channel ON book_entries(channel, sub_channel)');
+  await exec(
+    'CREATE INDEX IF NOT EXISTS idx_be_channel ON book_entries(channel, sub_channel)',
+  );
   // 来源维「自采」WHERE origin='collected'（queries.dart _dimClauses）；
   // 种子导入清理/对账 DELETE|COUNT WHERE origin（seed_import.dart）。
-  await exec('CREATE INDEX IF NOT EXISTS idx_be_origin ON book_entries(origin)');
+  await exec(
+    'CREATE INDEX IF NOT EXISTS idx_be_origin ON book_entries(origin)',
+  );
   // 类别维计数 GROUP BY category（dimensionCounts）、随机书荒 WHERE category=?（randomBooks）、
   // 六维搜索类别筛选 WHERE category=?（_dimClauses）。ETL 无此索引，用 dev_seed 既有名。
-  await exec('CREATE INDEX IF NOT EXISTS idx_book_entries_category ON book_entries(category)');
+  await exec(
+    'CREATE INDEX IF NOT EXISTS idx_book_entries_category ON book_entries(category)',
+  );
 
   // ── posts（首页时间线）──
   // 时间线 WHERE date IS NOT NULL ORDER BY date DESC, id DESC（queries.dart timelinePosts）。

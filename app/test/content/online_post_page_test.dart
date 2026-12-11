@@ -92,13 +92,12 @@ List<String> _mockClipboard(WidgetTester tester) {
 List<String> _mockExternalLaunch(WidgetTester tester, {bool ok = true}) {
   final List<String> opened = <String>[];
   const MethodChannel channel = MethodChannel('booksift/external_launch');
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-    channel,
-    (MethodCall call) async {
-      opened.add((call.arguments as Map<dynamic, dynamic>)['url'] as String);
-      return ok;
-    },
-  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+    MethodCall call,
+  ) async {
+    opened.add((call.arguments as Map<dynamic, dynamic>)['url'] as String);
+    return ok;
+  });
   addTearDown(
     () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       channel,

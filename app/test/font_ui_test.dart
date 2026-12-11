@@ -19,7 +19,15 @@ import 'package:booksift/theme/app_typography.dart';
 import 'package:booksift/theme/book_theme.dart';
 
 import 'font_service_test.dart'
-    show FakeFileStore, FakePicker, FakeRegistrar, FakeSettingsStore, FakeSystemCatalog, fakeBytes, sampleFont, systemEntry;
+    show
+        FakeFileStore,
+        FakePicker,
+        FakeRegistrar,
+        FakeSettingsStore,
+        FakeSystemCatalog,
+        fakeBytes,
+        sampleFont,
+        systemEntry;
 
 /// 与 app.dart 同构的最小测试壳：watch FontService → BookTheme.of 注入 families。
 class TestApp extends ConsumerWidget {
@@ -30,7 +38,10 @@ class TestApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FontFamilySet families = ref.watch(fontServiceProvider).families;
-    return MaterialApp(theme: BookTheme.of(Brightness.light, families), home: home);
+    return MaterialApp(
+      theme: BookTheme.of(Brightness.light, families),
+      home: home,
+    );
   }
 }
 
@@ -51,7 +62,9 @@ uiService({bool withFont = false, String? rolesJson}) {
   final FakePicker picker = FakePicker();
   final FakeSystemCatalog catalog = FakeSystemCatalog();
   if (withFont) {
-    store.data[FontSettingsKeys.registry] = FontRegistryCodec.encode(<ImportedFont>[sampleFont()]);
+    store.data[FontSettingsKeys.registry] = FontRegistryCodec.encode(
+      <ImportedFont>[sampleFont()],
+    );
     files.files['f1.ttf'] = fakeBytes();
   }
   if (rolesJson != null) {
@@ -64,7 +77,14 @@ uiService({bool withFont = false, String? rolesJson}) {
     files: files,
     systemFonts: catalog,
   );
-  return (service: service, store: store, files: files, registrar: registrar, picker: picker, catalog: catalog);
+  return (
+    service: service,
+    store: store,
+    files: files,
+    registrar: registrar,
+    picker: picker,
+    catalog: catalog,
+  );
 }
 
 Widget wrap(Widget home, FontService service) => ProviderScope(
@@ -95,13 +115,19 @@ void main() {
       caseSensitive: false,
     );
     final RegExp colorLiteral = RegExp(r'Color\(0[xX]|\bColors\.');
-    final List<String> source = File('lib/features/profile/font_manage_page.dart').readAsLinesSync();
+    final List<String> source = File(
+      'lib/features/profile/font_manage_page.dart',
+    ).readAsLinesSync();
     final List<String> offenders = <String>[
       for (int i = 0; i < source.length; i++)
         if (forbidden.hasMatch(source[i]) || colorLiteral.hasMatch(source[i]))
           'lib/features/profile/font_manage_page.dart:${i + 1}: ${source[i].trim()}',
     ];
-    expect(offenders, isEmpty, reason: '字体管理页新增几何/颜色必须走 AppMetrics/AppSpacing/AppRadius/AppColors');
+    expect(
+      offenders,
+      isEmpty,
+      reason: '字体管理页新增几何/颜色必须走 AppMetrics/AppSpacing/AppRadius/AppColors',
+    );
   });
 
   testWidgets('设置页：字体管理入口 + 摘要；点击进入字体管理页', (WidgetTester tester) async {
@@ -121,7 +147,9 @@ void main() {
     expect(find.text('我的字体'), findsOneWidget);
   });
 
-  testWidgets('字体管理页：十角色行 + Aa 样张按角色排版（display 槽 → 样张换家族）', (WidgetTester tester) async {
+  testWidgets('字体管理页：十角色行 + Aa 样张按角色排版（display 槽 → 样张换家族）', (
+    WidgetTester tester,
+  ) async {
     useTallViewport(tester);
     final b = uiService(withFont: true, rolesJson: '{"display":"imported:f1"}');
     await b.service.bootstrap();
@@ -130,9 +158,16 @@ void main() {
 
     // 十角色行全部渲染（高视口下 ListView 不裁剪）
     for (final String label in <String>[
-      '展示大字', '页面标题', '栏目标题', '卡片标题',
-      '常规正文', '帖子正文', '摘要文字', '辅助信息',
-      '标签徽标', '等宽字体',
+      '展示大字',
+      '页面标题',
+      '栏目标题',
+      '卡片标题',
+      '常规正文',
+      '帖子正文',
+      '摘要文字',
+      '辅助信息',
+      '标签徽标',
+      '等宽字体',
     ]) {
       expect(find.text(label), findsOneWidget, reason: '$label 角色行缺失');
     }
@@ -143,7 +178,9 @@ void main() {
     expect(sampleFamily(tester, 22), isNull);
     expect(sampleFamily(tester, 18), isNull);
     expect(sampleFamily(tester, 11), isNull);
-    final Text monoPreview = tester.widget<Text>(find.textContaining('tid 11097754039'));
+    final Text monoPreview = tester.widget<Text>(
+      find.textContaining('tid 11097754039'),
+    );
     expect(monoPreview.style?.fontFamily, FontFamily.monospace);
   });
 
@@ -163,7 +200,9 @@ void main() {
 
     expect(b.service.families.title, 'MySerif');
     expect(sampleFamily(tester, 22), 'MySerif');
-    final Map<String, dynamic> roles = jsonDecode(b.store.data[FontSettingsKeys.roles]!) as Map<String, dynamic>;
+    final Map<String, dynamic> roles =
+        jsonDecode(b.store.data[FontSettingsKeys.roles]!)
+            as Map<String, dynamic>;
     expect(roles['title'], 'imported:f1');
   });
 
@@ -175,7 +214,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final Finder dropdown = find.byType(DropdownButton<FontSlot>).first;
-    final Finder box = find.ancestor(of: dropdown, matching: find.byType(Container)).first;
+    final Finder box = find
+        .ancestor(of: dropdown, matching: find.byType(Container))
+        .first;
     final Container container = tester.widget<Container>(box);
     final BoxDecoration decoration = container.decoration! as BoxDecoration;
     final AppColors colors = AppColors.of(tester.element(dropdown));
@@ -194,10 +235,9 @@ void main() {
       EdgeInsets.symmetric(horizontal: AppSpacing.standard.inputPaddingH),
     );
     expect(container.alignment, Alignment.center);
-    final Finder selectedText = find.descendant(
-      of: dropdown,
-      matching: find.text('系统默认'),
-    ).first;
+    final Finder selectedText = find
+        .descendant(of: dropdown, matching: find.text('系统默认'))
+        .first;
     expect(
       tester.getCenter(selectedText).dy,
       closeTo(tester.getCenter(box).dy, 0.5),
@@ -205,7 +245,9 @@ void main() {
     );
     final Finder chev = find.descendant(
       of: dropdown,
-      matching: find.byWidgetPredicate((Widget w) => w is AppIcon && w.name == 'chev'),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is AppIcon && w.name == 'chev',
+      ),
     );
     expect(
       tester.getCenter(chev).dy,
@@ -213,8 +255,8 @@ void main() {
       reason: '下拉箭头与触发区同一中线',
     );
 
-    final DropdownButton<FontSlot> button =
-        tester.widget<DropdownButton<FontSlot>>(dropdown);
+    final DropdownButton<FontSlot> button = tester
+        .widget<DropdownButton<FontSlot>>(dropdown);
     expect(button.style, typography.bodyStrong.copyWith(color: colors.text));
     expect(button.dropdownColor, colors.surfaceRaised);
     final AppIcon icon = button.icon! as AppIcon;
@@ -233,12 +275,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final Finder dropdown = find.byType(DropdownButton<FontSlot>).first;
-    final Finder box = find.ancestor(of: dropdown, matching: find.byType(Container)).first;
+    final Finder box = find
+        .ancestor(of: dropdown, matching: find.byType(Container))
+        .first;
     final Container container = tester.widget<Container>(box);
     final BoxDecoration decoration = container.decoration! as BoxDecoration;
     final AppColors colors = AppColors.of(tester.element(dropdown));
 
-    expect(tester.getSize(box).height, greaterThanOrEqualTo(AppMetrics.inputHeight));
+    expect(
+      tester.getSize(box).height,
+      greaterThanOrEqualTo(AppMetrics.inputHeight),
+    );
     expect(decoration.color, colors.surfaceRaised);
     expect(decoration.borderRadius, AppRadius.xlBorder);
     expect(container.clipBehavior, Clip.antiAlias);
@@ -246,7 +293,10 @@ void main() {
 
   testWidgets('恢复默认：全部角色回 system，样张家族清空', (WidgetTester tester) async {
     useTallViewport(tester);
-    final b = uiService(withFont: true, rolesJson: '{"display":"imported:f1","title":"imported:f1"}');
+    final b = uiService(
+      withFont: true,
+      rolesJson: '{"display":"imported:f1","title":"imported:f1"}',
+    );
     await b.service.bootstrap();
     await tester.pumpWidget(wrap(const FontManagePage(), b.service));
     await tester.pumpAndSettle();
@@ -261,7 +311,9 @@ void main() {
     expect(find.text('已恢复系统默认字体'), findsOneWidget);
   });
 
-  testWidgets('导入字体：按钮 → mock picker → 「我的字体」出现新条目', (WidgetTester tester) async {
+  testWidgets('导入字体：按钮 → mock picker → 「我的字体」出现新条目', (
+    WidgetTester tester,
+  ) async {
     useTallViewport(tester);
     final b = uiService();
     await b.service.bootstrap();
@@ -282,8 +334,11 @@ void main() {
     useTallViewport(tester);
     final b = uiService();
     final SystemFontEntry arial = systemEntry();
-    final SystemFontEntry kaiti =
-        systemEntry(familyName: 'Kaiti', fileName: 'Kaiti.otf', filePath: r'C:\Windows\Fonts\Kaiti.otf');
+    final SystemFontEntry kaiti = systemEntry(
+      familyName: 'Kaiti',
+      fileName: 'Kaiti.otf',
+      filePath: r'C:\Windows\Fonts\Kaiti.otf',
+    );
     b.catalog.fonts = <SystemFontEntry>[kaiti, arial];
     b.catalog.bytes[kaiti.filePath] = fakeBytes();
     await b.service.bootstrap();
@@ -297,7 +352,9 @@ void main() {
     expect(find.text('Kaiti'), findsOneWidget);
     expect(find.text('仅列出可加载的 ttf / otf / ttc 字体'), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(find.widgetWithText(FilledButton, '加入我的字体')).onPressed,
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, '加入我的字体'))
+          .onPressed,
       isNull,
       reason: '未选中字体时确认按钮禁用',
     );
@@ -358,11 +415,26 @@ void main() {
     // 并行子代理兼容锚点：11 个 getter + tabular + of 签名保持不变（编译期即验证）。
     final AppTypography t = AppTypography.resolve(FontFamilySet.standard);
     final List<TextStyle> all = <TextStyle>[
-      t.display, t.title, t.headline, t.cardTitle,
-      t.body, t.bodyStrong, t.bodyRich, t.secondary, t.caption, t.label, t.mono,
+      t.display,
+      t.title,
+      t.headline,
+      t.cardTitle,
+      t.body,
+      t.bodyStrong,
+      t.bodyRich,
+      t.secondary,
+      t.caption,
+      t.label,
+      t.mono,
     ];
     expect(all.length, 11);
     expect(AppTypography.tabular(t.mono).fontFeatures, isNotNull);
-    expect(BookTheme.of(Brightness.dark, t.families).extension<AppTypography>()!.families, t.families);
+    expect(
+      BookTheme.of(
+        Brightness.dark,
+        t.families,
+      ).extension<AppTypography>()!.families,
+      t.families,
+    );
   });
 }

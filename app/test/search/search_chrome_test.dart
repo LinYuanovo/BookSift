@@ -43,11 +43,17 @@ import 'online_search_test.dart'
         searchRoute;
 
 /// 筛选行收起动画的外层容器（search_page.dart 里 AnimatedCrossFade 的 key）。
-const ValueKey<String> kFilterCollapseKey = ValueKey<String>('search-filter-collapse');
+const ValueKey<String> kFilterCollapseKey = ValueKey<String>(
+  'search-filter-collapse',
+);
 
 /// 自带 /online/{tid} 最小路由的挂具：真实路由表的该路由由并行任务提供（集成阶段接上），
 /// 本用例只为验证整卡点击的 push 目标与参数。
-Widget onlinePushApp(FakeBookRepository repo, ScriptedAdapter adapter, GoRouter router) {
+Widget onlinePushApp(
+  FakeBookRepository repo,
+  ScriptedAdapter adapter,
+  GoRouter router,
+) {
   return ProviderScope(
     overrides: <Override>[
       ...testOverrides(repo),
@@ -67,8 +73,9 @@ void main() {
   setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
   group('筛选面板（按宽智能换行 + Tab 行动作组）', () {
-    testWidgets('宽度不足时维度 chips 按宽换行；清除/确认/目录在 Tab 行同排；compact 零溢出',
-        (WidgetTester tester) async {
+    testWidgets('宽度不足时维度 chips 按宽换行；清除/确认/目录在 Tab 行同排；compact 零溢出', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester); // 390×844 compact
       await tester.pumpWidget(testApp(repo, initial: searchRoute(kQuery)));
       await tester.pumpAndSettle();
@@ -88,7 +95,11 @@ void main() {
       // 分段控件优先占宽：默认字阶下「本地库 / 贴吧在线」固有宽 ≈150；
       // 旧布局（与 Spacer 1:1 平分余量）会被压到 ≈121 → 标签出「本…/贴…」。
       expect(
-        tester.getSize(find.byKey(const ValueKey<String>('search-sources-collapsed'))).width,
+        tester
+            .getSize(
+              find.byKey(const ValueKey<String>('search-sources-collapsed')),
+            )
+            .width,
         greaterThan(80),
         reason: '411dp 档也不出「本…/贴…」截断',
       );
@@ -112,7 +123,9 @@ void main() {
       expect(find.text('年·全部'), findsOneWidget, reason: '清空筛选回「全部」');
     });
 
-    testWidgets('宽屏（1024×768）：清除/确认/目录贴右、与 Tab 同一中线、零溢出', (WidgetTester tester) async {
+    testWidgets('宽屏（1024×768）：清除/确认/目录贴右、与 Tab 同一中线、零溢出', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, width: 1024, height: 768);
       await tester.pumpWidget(testApp(repo, initial: searchRoute(kQuery)));
       await tester.pumpAndSettle();
@@ -123,15 +136,32 @@ void main() {
       final Finder clear = find.byTooltip('清除筛选');
       final Finder confirm = find.byTooltip('确认筛选');
       final Finder toc = find.byTooltip('目录');
-      expect(tester.getTopLeft(clear).dx, greaterThan(xTabs), reason: '动作组在分段控件右侧');
-      expect(tester.getTopLeft(confirm).dx, greaterThan(tester.getTopLeft(clear).dx), reason: '确认在清除右侧');
-      expect(tester.getTopLeft(toc).dx, greaterThan(tester.getTopLeft(confirm).dx), reason: '目录在确认右侧');
+      expect(
+        tester.getTopLeft(clear).dx,
+        greaterThan(xTabs),
+        reason: '动作组在分段控件右侧',
+      );
+      expect(
+        tester.getTopLeft(confirm).dx,
+        greaterThan(tester.getTopLeft(clear).dx),
+        reason: '确认在清除右侧',
+      );
+      expect(
+        tester.getTopLeft(toc).dx,
+        greaterThan(tester.getTopLeft(confirm).dx),
+        reason: '目录在确认右侧',
+      );
 
       // 用户口径「居右对齐」：目录钮右缘贴页面右内边距（弹性槽吃满后不存在行尾余量）。
-      final AppSpacing s = AppSpacing.of(tester.element(find.byType(SearchPage)));
+      final AppSpacing s = AppSpacing.of(
+        tester.element(find.byType(SearchPage)),
+      );
       final Rect pageRect = tester.getRect(find.byType(SearchPage));
-      expect(tester.getTopRight(toc).dx, closeTo(pageRect.right - s.pagePadding, 0.5),
-          reason: '动作组贴右（旧布局余量落在动作组右侧）');
+      expect(
+        tester.getTopRight(toc).dx,
+        closeTo(pageRect.right - s.pagePadding, 0.5),
+        reason: '动作组贴右（旧布局余量落在动作组右侧）',
+      );
 
       // 上下对齐：动作图标与 Tab 标签同一中线。
       final double yTab = tester.getCenter(find.text('本地库')).dy;
@@ -141,7 +171,9 @@ void main() {
   });
 
   group('结果卡（计数 / 日期 / 命中正文）', () {
-    testWidgets('关键词命中：无「N 条」、日期贴右、正文 50 字内 + 关键词琥珀高亮', (WidgetTester tester) async {
+    testWidgets('关键词命中：无「N 条」、日期贴右、正文 50 字内 + 关键词琥珀高亮', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       // 「无限流」命中评语列（二级检索）→ snippet 自带 `[词]` 命中标记。
       await tester.pumpWidget(testApp(repo, initial: searchRoute('无限流')));
@@ -152,19 +184,33 @@ void main() {
 
       // 不再显示「N 条」冗余总数（用户口径：扫书 / 推荐 / 排雷 三档已足够）。
       expect(
-        find.descendant(of: card, matching: find.textContaining(RegExp(r'\d+\s*条'))),
+        find.descendant(
+          of: card,
+          matching: find.textContaining(RegExp(r'\d+\s*条')),
+        ),
         findsNothing,
       );
 
       // 最近日期贴右：右缘 = 卡片右内边距（cardPadding）。
-      final AppSpacing s = AppSpacing.of(tester.element(find.byType(SearchPage)));
-      final Finder date = find.descendant(of: card, matching: find.text('2025-04-28'));
+      final AppSpacing s = AppSpacing.of(
+        tester.element(find.byType(SearchPage)),
+      );
+      final Finder date = find.descendant(
+        of: card,
+        matching: find.text('2025-04-28'),
+      );
       expect(date, findsOneWidget);
-      expect(tester.getTopRight(date).dx, closeTo(tester.getRect(card).right - s.cardPadding, 0.5),
-          reason: '日期居右对齐');
+      expect(
+        tester.getTopRight(date).dx,
+        closeTo(tester.getRect(card).right - s.cardPadding, 0.5),
+        reason: '日期居右对齐',
+      );
 
       // 命中正文预览：snippet 命中标记保留 → 琥珀底高亮（c.highlight）。
-      final Finder preview = find.descendant(of: card, matching: find.byType(HighlightText));
+      final Finder preview = find.descendant(
+        of: card,
+        matching: find.byType(HighlightText),
+      );
       expect(preview, findsOneWidget, reason: '关键词命中的正文预览在场');
       final HighlightText hl = tester.widget<HighlightText>(preview);
       expect(hl.text, contains('[无限流]'), reason: 'snippet 命中标记原样交给高亮渲染');
@@ -175,9 +221,13 @@ void main() {
       );
 
       // Paint.color getter 经 float32 往返重建 Color，直接 == 比较会假阴性 → 走 ARGB 值。
-      final int expectedHl = AppColors.of(tester.element(preview)).highlight.toARGB32();
+      final int expectedHl = AppColors.of(
+        tester.element(preview),
+      ).highlight.toARGB32();
       bool hasHighlight = false;
-      final Text rich = tester.widget<Text>(find.descendant(of: preview, matching: find.byType(Text)).first);
+      final Text rich = tester.widget<Text>(
+        find.descendant(of: preview, matching: find.byType(Text)).first,
+      );
       rich.textSpan!.visitChildren((InlineSpan span) {
         final Paint? bg = span.style?.background;
         if (bg is Paint && bg.color.toARGB32() == expectedHl) {
@@ -194,9 +244,14 @@ void main() {
       await tester.pumpAndSettle();
 
       final Finder card = find.widgetWithText(AccentCard, '《十日终焉》');
-      final Finder preview = find.descendant(of: card, matching: find.byType(HighlightText));
+      final Finder preview = find.descendant(
+        of: card,
+        matching: find.byType(HighlightText),
+      );
       expect(preview, findsOneWidget, reason: '条件浏览卡也有正文预览（评语回退）');
-      final Text rich = tester.widget<Text>(find.descendant(of: preview, matching: find.byType(Text)).first);
+      final Text rich = tester.widget<Text>(
+        find.descendant(of: preview, matching: find.byType(Text)).first,
+      );
       bool anyBg = false;
       rich.textSpan!.visitChildren((InlineSpan span) {
         if (span.style?.background != null) {
@@ -209,21 +264,37 @@ void main() {
   });
 
   group('本地结果区滚动收起 / ScrollChrome', () {
-    testWidgets('ScrollChrome 与 ListView 共享 controller；下滑收起、仅回顶展开', (WidgetTester tester) async {
+    testWidgets('ScrollChrome 与 ListView 共享 controller；下滑收起、仅回顶展开', (
+      WidgetTester tester,
+    ) async {
       // 600dp 视口：6 张书级卡必超一屏 → 列表可滚动。
       useSurface(tester, height: 600);
-      await tester.pumpWidget(testApp(repo, initial: '/search?q=')); // 空关键词提交 = 条件浏览（6 书组）
+      await tester.pumpWidget(
+        testApp(repo, initial: '/search?q='),
+      ); // 空关键词提交 = 条件浏览（6 书组）
       await tester.pumpAndSettle();
 
       // 结果区接 ScrollChrome，且与内部 ListView 共享同一 ScrollController。
-      final Finder chrome = find.descendant(of: find.byType(SearchPage), matching: find.byType(ScrollChrome));
+      final Finder chrome = find.descendant(
+        of: find.byType(SearchPage),
+        matching: find.byType(ScrollChrome),
+      );
       expect(chrome, findsOneWidget);
-      final ScrollController controller = tester.widget<ScrollChrome>(chrome).controller;
-      final Finder listFinder = find.descendant(of: chrome, matching: find.byType(ListView));
-      expect(identical(controller, tester.widget<ListView>(listFinder).controller), isTrue,
-          reason: 'ScrollChrome 与 ListView 同一 ScrollController 实例');
+      final ScrollController controller = tester
+          .widget<ScrollChrome>(chrome)
+          .controller;
+      final Finder listFinder = find.descendant(
+        of: chrome,
+        matching: find.byType(ListView),
+      );
+      expect(
+        identical(controller, tester.widget<ListView>(listFinder).controller),
+        isTrue,
+        reason: 'ScrollChrome 与 ListView 同一 ScrollController 实例',
+      );
 
-      double panelHeight() => tester.getSize(find.byKey(kFilterCollapseKey)).height;
+      double panelHeight() =>
+          tester.getSize(find.byKey(kFilterCollapseKey)).height;
       expect(panelHeight(), greaterThan(0), reason: '初始展开');
       expect(find.text('按条件筛选'), findsOneWidget);
 
@@ -252,13 +323,16 @@ void main() {
       await tester.pumpWidget(testApp(repo, initial: '/search?q='));
       await tester.pumpAndSettle();
 
-      double panelHeight() => tester.getSize(find.byKey(kFilterCollapseKey)).height;
+      double panelHeight() =>
+          tester.getSize(find.byKey(kFilterCollapseKey)).height;
       expect(panelHeight(), greaterThan(0));
 
       // 先让搜索框获得焦点（模拟键盘弹起），再点确认钮。
       await tester.tap(find.byType(TextField).first);
       await tester.pumpAndSettle();
-      final FocusNode node = tester.widget<TextField>(find.byType(TextField).first).focusNode!;
+      final FocusNode node = tester
+          .widget<TextField>(find.byType(TextField).first)
+          .focusNode!;
       expect(node.hasFocus, isTrue);
 
       await tester.tap(find.byTooltip('确认筛选'));
@@ -269,14 +343,23 @@ void main() {
   });
 
   group('在线结果区 ScrollChrome / 整卡进在线帖子页', () {
-    testWidgets('整卡点击 push /online/{tid} 且不出站；外链钮打开原帖', (WidgetTester tester) async {
+    testWidgets('整卡点击 push /online/{tid} 且不出站；外链钮打开原帖', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[
-            postItem(tid: 101, title: '【扫书】十日终焉 超好看', replyNum: 12, time: 1760000000),
-          ],
-          page: pageInfo(hasMore: 0, totalCount: 1),
-        )),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[
+              postItem(
+                tid: 101,
+                title: '【扫书】十日终焉 超好看',
+                replyNum: 12,
+                time: 1760000000,
+              ),
+            ],
+            page: pageInfo(hasMore: 0, totalCount: 1),
+          ),
+        ),
       ]);
       final List<String> copied = mockClipboard(tester);
       final List<String> opened = mockExternalLaunch(tester);
@@ -290,8 +373,9 @@ void main() {
           ),
           GoRoute(
             path: '/online/:tid',
-            builder: (BuildContext context, GoRouterState state) =>
-                Scaffold(body: Text('online-thread-${state.pathParameters['tid']}')),
+            builder: (BuildContext context, GoRouterState state) => Scaffold(
+              body: Text('online-thread-${state.pathParameters['tid']}'),
+            ),
           ),
         ],
       );
@@ -302,17 +386,35 @@ void main() {
 
       expect(find.text('【扫书】十日终焉 超好看'), findsOneWidget);
       // 在线结果区接 ScrollChrome，且与内部 ListView 共享同一 ScrollController。
-      final Finder onlineView = find.byKey(const ValueKey<String>('online-results-view'));
-      final Finder chrome = find.descendant(of: onlineView, matching: find.byType(ScrollChrome));
+      final Finder onlineView = find.byKey(
+        const ValueKey<String>('online-results-view'),
+      );
+      final Finder chrome = find.descendant(
+        of: onlineView,
+        matching: find.byType(ScrollChrome),
+      );
       expect(chrome, findsOneWidget);
       final ScrollChrome chromeWidget = tester.widget(chrome);
-      final Finder listFinder = find.descendant(of: chrome, matching: find.byType(ListView));
-      expect(identical(chromeWidget.controller, tester.widget<ListView>(listFinder).controller), isTrue);
+      final Finder listFinder = find.descendant(
+        of: chrome,
+        matching: find.byType(ListView),
+      );
+      expect(
+        identical(
+          chromeWidget.controller,
+          tester.widget<ListView>(listFinder).controller,
+        ),
+        isTrue,
+      );
 
       // 整卡点击 → push 在线帖子页（tid 参数随行）；不再复制链接。
       await tester.tap(find.text('【扫书】十日终焉 超好看'));
       await tester.pumpAndSettle();
-      expect(find.text('online-thread-101'), findsOneWidget, reason: 'push /online/{tid} 落到在线帖子页');
+      expect(
+        find.text('online-thread-101'),
+        findsOneWidget,
+        reason: 'push /online/{tid} 落到在线帖子页',
+      );
       expect(copied, isEmpty, reason: '整卡点击不再复制链接');
 
       // 返回列表，点卡片右上角外链钮 → 打开原帖（不再写剪贴板）。

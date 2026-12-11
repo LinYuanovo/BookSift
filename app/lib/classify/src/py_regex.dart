@@ -168,8 +168,9 @@ String convertPyRegex(String src) {
       final int? slot = _patternNonBmpFolds[r];
       if (slot == null) {
         throw UnsupportedError(
-            'pattern 含未登记的非 BMP 字面量 U+${r.toRadixString(16).toUpperCase()}，'
-            '请先在 _patternNonBmpFolds 登记专属槽位: $src');
+          'pattern 含未登记的非 BMP 字面量 U+${r.toRadixString(16).toUpperCase()}，'
+          '请先在 _patternNonBmpFolds 登记专属槽位: $src',
+        );
       }
       out.writeCharCode(slot);
       i += 2;

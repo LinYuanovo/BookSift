@@ -229,8 +229,8 @@ abstract final class HeadlessEnv {
         'search_history',
         'settings',
       };
-      final List<String> missingTables = requiredTables.difference(rows.keys.toSet()).toList()
-        ..sort();
+      final List<String> missingTables =
+          requiredTables.difference(rows.keys.toSet()).toList()..sort();
       final Set<String> requiredTriggers = <String>{
         if (ftsModeWire != 'off') ...<String>[
           'book_entries_ai',
@@ -246,14 +246,15 @@ abstract final class HeadlessEnv {
             "'floors_ai', 'floors_ad', 'floors_au')",
           )
           .get();
-      final List<String> missingTriggers = requiredTriggers
-          .difference(
-            triggerRows
-                .map((QueryRow row) => row.read<String>('name'))
-                .toSet(),
-          )
-          .toList()
-        ..sort();
+      final List<String> missingTriggers =
+          requiredTriggers
+              .difference(
+                triggerRows
+                    .map((QueryRow row) => row.read<String>('name'))
+                    .toSet(),
+              )
+              .toList()
+            ..sort();
       final bool currentSchema = userVersion == db.schemaVersion;
       final bool schemaReady =
           currentSchema && missingTables.isEmpty && missingTriggers.isEmpty;
@@ -265,8 +266,8 @@ abstract final class HeadlessEnv {
             : (missingTables.isNotEmpty
                   ? '数据库缺少应用表：${missingTables.join(', ')}'
                   : missingTriggers.isNotEmpty
-                      ? '数据库缺少 FTS 同步触发器：${missingTriggers.join(', ')}'
-                      : '只读可读，schema user_version=$userVersion，${rows.length} 张表'),
+                  ? '数据库缺少 FTS 同步触发器：${missingTriggers.join(', ')}'
+                  : '只读可读，schema user_version=$userVersion，${rows.length} 张表'),
         hint: schemaReady ? '' : '使用当前版本 App 打开此库以修复 schema',
         data: <String, Object?>{
           'path': path,
@@ -401,7 +402,9 @@ abstract final class HeadlessEnv {
       return virtualBases.any((String base) {
         final String lowerBase = base.toLowerCase();
         return lowerName != lowerBase &&
-            suffixes.any((String suffix) => lowerName == '${lowerBase}_$suffix');
+            suffixes.any(
+              (String suffix) => lowerName == '${lowerBase}_$suffix',
+            );
       });
     }
 

@@ -23,7 +23,7 @@ import 'package:booksift/data/repo/collect_repository.dart';
 
 class FakeClock implements CollectClock {
   FakeClock([DateTime? start])
-      : _now = start ?? DateTime(2026, 10, 13, 8, 0, 0);
+    : _now = start ?? DateTime(2026, 10, 13, 8, 0, 0);
 
   DateTime _now;
 
@@ -35,8 +35,8 @@ class FakeClock implements CollectClock {
 
 /// 假 sleeper：推进假时钟并立即返回（免真等）。
 Sleeper fakeSleeper(FakeClock clock) => (Duration d) async {
-      clock.advance(d);
-    };
+  clock.advance(d);
+};
 
 // ── 假贴吧 API ───────────────────────────────────────────────────────────
 
@@ -101,12 +101,17 @@ class FakeTiebaApi implements TiebaApi {
   }
 
   void failThreads(String fname, Object error, {int times = 1, int? pn}) =>
-      _rules.add(_ErrorRule(
-          pn == null ? 'threads:$fname:' : 'threads:$fname:$pn', error, times));
+      _rules.add(
+        _ErrorRule(
+          pn == null ? 'threads:$fname:' : 'threads:$fname:$pn',
+          error,
+          times,
+        ),
+      );
 
-  void failPosts(int tid, Object error, {int times = 1, int? pn}) =>
-      _rules.add(_ErrorRule(
-          pn == null ? 'posts:$tid:' : 'posts:$tid:$pn', error, times));
+  void failPosts(int tid, Object error, {int times = 1, int? pn}) => _rules.add(
+    _ErrorRule(pn == null ? 'posts:$tid:' : 'posts:$tid:$pn', error, times),
+  );
 
   Object? _takeError(String key) {
     for (final _ErrorRule r in _rules) {
@@ -118,8 +123,12 @@ class FakeTiebaApi implements TiebaApi {
     return null;
   }
 
-  Future<T> _guard<T>(String key, String forum, int pn,
-      Future<T> Function() body) async {
+  Future<T> _guard<T>(
+    String key,
+    String forum,
+    int pn,
+    Future<T> Function() body,
+  ) async {
     final ApiCall call = ApiCall(key, forum, pn, clock.now());
     calls.add(call);
     _activeNow++;
@@ -145,13 +154,28 @@ class FakeTiebaApi implements TiebaApi {
 
   @override
   Future<ThreadsPage> getThreads(String fname, {int pn = 1, int rn = 100}) =>
-      _guard('threads:$fname:$pn', fname, pn, () async => _threads['$fname:$pn'] ??
-          const ThreadsPage(fid: 0, threads: <ThreadSummary>[], hasMore: false));
+      _guard(
+        'threads:$fname:$pn',
+        fname,
+        pn,
+        () async =>
+            _threads['$fname:$pn'] ??
+            const ThreadsPage(
+              fid: 0,
+              threads: <ThreadSummary>[],
+              hasMore: false,
+            ),
+      );
 
   @override
   Future<PostsPage> getPosts(int tid, {int pn = 1, int rn = 30}) => _guard(
-      'posts:$tid:$pn', tidForum[tid] ?? 'tid:$tid', pn,
-      () async => _posts['$tid:$pn'] ?? const PostsPage(floors: <FloorInfo>[], hasMore: false));
+    'posts:$tid:$pn',
+    tidForum[tid] ?? 'tid:$tid',
+    pn,
+    () async =>
+        _posts['$tid:$pn'] ??
+        const PostsPage(floors: <FloorInfo>[], hasMore: false),
+  );
 
   @override
   void close() => closed = true;
@@ -160,18 +184,27 @@ class FakeTiebaApi implements TiebaApi {
 // ── 错误样本（调度层语义分类见 tieba_api.mapTiebaError） ─────────────────
 
 CollectRequestException err429() => const CollectRequestException(
-    kind: CollectFailureKind.rateLimited, code: 429, message: 'HTTP 429');
+  kind: CollectFailureKind.rateLimited,
+  code: 429,
+  message: 'HTTP 429',
+);
 
 CollectRequestException err110001() => const CollectRequestException(
-    kind: CollectFailureKind.rateLimited,
-    code: 110001,
-    message: 'errorno=110001 需登录');
+  kind: CollectFailureKind.rateLimited,
+  code: 110001,
+  message: 'errorno=110001 需登录',
+);
 
 CollectRequestException errServer([int code = 4]) => CollectRequestException(
-    kind: CollectFailureKind.serverError, code: code, message: 'errorno=$code');
+  kind: CollectFailureKind.serverError,
+  code: code,
+  message: 'errorno=$code',
+);
 
 CollectRequestException errNetwork() => const CollectRequestException(
-    kind: CollectFailureKind.network, message: '网络异常 connectionTimeout');
+  kind: CollectFailureKind.network,
+  message: '网络异常 connectionTimeout',
+);
 
 // ── 数据脚本构造 ─────────────────────────────────────────────────────────
 
@@ -182,22 +215,21 @@ ThreadSummary mkThread({
   bool isTop = false,
   bool isDeleted = false,
   bool isFrsMask = false,
-}) =>
-    ThreadSummary(
-      tid: tid,
-      title: title ?? '推书帖 $tid《书名$tid》',
-      authorId: 1000 + tid,
-      author: '作者$tid',
-      createTime: createTime,
-      lastTime: createTime,
-      replyNum: 1,
-      viewNum: 10,
-      isTop: isTop,
-      isGood: false,
-      isDeleted: isDeleted,
-      isFrsMask: isFrsMask,
-      threadType: 0,
-    );
+}) => ThreadSummary(
+  tid: tid,
+  title: title ?? '推书帖 $tid《书名$tid》',
+  authorId: 1000 + tid,
+  author: '作者$tid',
+  createTime: createTime,
+  lastTime: createTime,
+  replyNum: 1,
+  viewNum: 10,
+  isTop: isTop,
+  isGood: false,
+  isDeleted: isDeleted,
+  isFrsMask: isFrsMask,
+  threadType: 0,
+);
 
 FloorInfo mkFloor({
   required int pid,
@@ -205,16 +237,15 @@ FloorInfo mkFloor({
   String text = '',
   List<ImageInfo> images = const <ImageInfo>[],
   int time = 1760000000,
-}) =>
-    FloorInfo(
-      pid: pid,
-      seq: seq,
-      authorId: 1,
-      author: '层主',
-      time: time,
-      text: text,
-      images: images,
-    );
+}) => FloorInfo(
+  pid: pid,
+  seq: seq,
+  authorId: 1,
+  author: '层主',
+  time: time,
+  text: text,
+  images: images,
+);
 
 /// 单页帖（默认 1 楼带一本书；hasMore=false）。
 PostsPage mkPostsPage(
@@ -224,24 +255,23 @@ PostsPage mkPostsPage(
   List<ImageInfo> images = const <ImageInfo>[],
   String title = '',
   int createTime = 0,
-}) =>
-    PostsPage(
-      floors: <FloorInfo>[
-        mkFloor(
-          pid: tid * 100 + 1,
-          seq: 1,
-          text: floorText ?? '《书名$tid》 作者：作者君$tid 非常好看推荐',
-          images: images,
-        ),
-      ],
-      hasMore: hasMore,
-      title: title,
-      authorId: 1000 + tid,
-      author: '作者$tid',
-      authorUserName: 'user_$tid',
-      createTime: createTime,
-      replyNum: 1,
-    );
+}) => PostsPage(
+  floors: <FloorInfo>[
+    mkFloor(
+      pid: tid * 100 + 1,
+      seq: 1,
+      text: floorText ?? '《书名$tid》 作者：作者君$tid 非常好看推荐',
+      images: images,
+    ),
+  ],
+  hasMore: hasMore,
+  title: title,
+  authorId: 1000 + tid,
+  author: '作者$tid',
+  authorUserName: 'user_$tid',
+  createTime: createTime,
+  replyNum: 1,
+);
 
 // ── 假分类函数（不依赖 lib/classify 真实现；top-level 以便跨 isolate 传递） ──
 
@@ -253,27 +283,34 @@ ClassifyResult fakeClassify({
 }) {
   if (title.contains('水贴') || title.contains('闲聊')) {
     return ClassifyResult(
-        kind: null, flag: 0, hitRules: const <String>['fake-R7'], booknames: booknames);
+      kind: null,
+      flag: 0,
+      hitRules: const <String>['fake-R7'],
+      booknames: booknames,
+    );
   }
   if (title.contains('排雷') || title.contains('避雷')) {
     return ClassifyResult(
-        kind: PostKind.mine,
-        flag: -1,
-        hitRules: const <String>['fake-R1'],
-        booknames: booknames);
+      kind: PostKind.mine,
+      flag: -1,
+      hitRules: const <String>['fake-R1'],
+      booknames: booknames,
+    );
   }
   if (title.contains('求书') || title.contains('书荒')) {
     return ClassifyResult(
-        kind: PostKind.seek,
-        flag: 0,
-        hitRules: const <String>['fake-R2'],
-        booknames: booknames);
+      kind: PostKind.seek,
+      flag: 0,
+      hitRules: const <String>['fake-R2'],
+      booknames: booknames,
+    );
   }
   return ClassifyResult(
-      kind: PostKind.scan,
-      flag: 1,
-      hitRules: const <String>['fake-R5'],
-      booknames: booknames);
+    kind: PostKind.scan,
+    flag: 1,
+    hitRules: const <String>['fake-R5'],
+    booknames: booknames,
+  );
 }
 
 /// 对标题含「坏帖」的帖抛错（模拟分类器确定性失败 → 永久失败不重试）。
@@ -285,10 +322,11 @@ ClassifyResult crashingClassify({
 }) {
   if (title.contains('坏帖')) throw StateError('分类器炸了（测试注入）');
   return fakeClassify(
-      title: title,
-      firstFloor: firstFloor,
-      fullText: fullText,
-      booknames: booknames);
+    title: title,
+    firstFloor: firstFloor,
+    fullText: fullText,
+    booknames: booknames,
+  );
 }
 
 // ── 环境组装 ─────────────────────────────────────────────────────────────
@@ -355,13 +393,14 @@ class TestEnv {
       await repo.setSetting('concurrent_forums', '$concurrency');
     }
     return TestEnv._(
-        db: db,
-        repo: repo,
-        api: api,
-        clock: effectiveClock,
-        service: service,
-        snapshots: snapshots,
-        networkGate: networkGate);
+      db: db,
+      repo: repo,
+      api: api,
+      clock: effectiveClock,
+      service: service,
+      snapshots: snapshots,
+      networkGate: networkGate,
+    );
   }
 
   Future<void> dispose() => db.close();

@@ -25,7 +25,10 @@ void main() {
         reason: '头部副行 = doc.metaLine',
       );
       // 格式分段（cards.dart SegmentedPill 复用）。
-      expect(inExportSheet(find.byType(SegmentedPill<BooklistFormat>)), findsOneWidget);
+      expect(
+        inExportSheet(find.byType(SegmentedPill<BooklistFormat>)),
+        findsOneWidget,
+      );
       expect(inExportSheet(find.text('Markdown')), findsOneWidget);
       expect(inExportSheet(find.text('TXT')), findsOneWidget);
       // 预览首行 + 出口按钮（本机非移动端 → 「保存文件」口径）。
@@ -33,10 +36,15 @@ void main() {
       expect(find.text('保存文件'), findsOneWidget);
       expect(find.text('分享'), findsOneWidget);
       expect(find.text('存到文档目录'), findsNothing, reason: '桌面口径不谎称文档目录兜底');
-      expect(inExportSheet(find.text('文件名: booksift_booklist_20261013_120000.md')), findsOneWidget);
+      expect(
+        inExportSheet(find.text('文件名: booksift_booklist_20261013_120000.md')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('图标守卫：弹层内零 Material Icon，关闭钮走设计 SVG', (WidgetTester tester) async {
+    testWidgets('图标守卫：弹层内零 Material Icon，关闭钮走设计 SVG', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
       await openExportSheet(tester, demoFavoritesDoc());
 
@@ -61,7 +69,10 @@ void main() {
       expect(preview, contains('═'), reason: 'TXT 文档头分隔线');
       expect(preview, contains('作\u3000者: 杀虫队队员'), reason: '全角标签对齐');
       expect(preview, isNot(contains('# ')), reason: '不再是 Markdown');
-      expect(inExportSheet(find.text('文件名: booksift_booklist_20261013_120000.txt')), findsOneWidget);
+      expect(
+        inExportSheet(find.text('文件名: booksift_booklist_20261013_120000.txt')),
+        findsOneWidget,
+      );
 
       await tester.tap(inExportSheet(find.text('Markdown')));
       await tester.pumpAndSettle();
@@ -77,14 +88,21 @@ void main() {
         generatedAt: demoExportNow,
         books: <ExportBook>[
           for (int i = 0; i < 30; i++)
-            ExportBook(title: '测试书名$i', recommendations: const <ExportRecommendation>[]),
+            ExportBook(
+              title: '测试书名$i',
+              recommendations: const <ExportRecommendation>[],
+            ),
         ],
       );
       await openExportSheet(tester, big);
 
       final String preview = previewTextOf(tester);
       final List<String> lines = preview.split('\n');
-      expect(lines.length, BooklistExportSheet.previewLineLimit + 1, reason: '20 行 + 1 行截断提示');
+      expect(
+        lines.length,
+        BooklistExportSheet.previewLineLimit + 1,
+        reason: '20 行 + 1 行截断提示',
+      );
       expect(lines.last, contains('……（共 '));
       expect(lines.last, contains(' 行，导出文件包含全部内容）'));
       expect(preview, isNot(contains('测试书名29')), reason: '尾部内容不进预览');
@@ -99,7 +117,9 @@ void main() {
   });
 
   group('保存 / 分享出口（注入 FakeTextFileSink）', () {
-    testWidgets('保存文件：sink 收到当前格式全文 + .md 文件名 + text/markdown', (WidgetTester tester) async {
+    testWidgets('保存文件：sink 收到当前格式全文 + .md 文件名 + text/markdown', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
       final FakeTextFileSink sink = FakeTextFileSink();
       final BooklistDoc doc = demoFavoritesDoc();
@@ -132,7 +152,9 @@ void main() {
       await dismissSnackBars(tester);
     });
 
-    testWidgets('分享：sink 收到全文 + 文案 heading；SnackBar 报「已交给系统分享面板」', (WidgetTester tester) async {
+    testWidgets('分享：sink 收到全文 + 文案 heading；SnackBar 报「已交给系统分享面板」', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
       final FakeTextFileSink sink = FakeTextFileSink();
       final BooklistDoc doc = demoBookDoc();
@@ -152,7 +174,10 @@ void main() {
     testWidgets('取消保存：SnackBar 报「已取消保存」', (WidgetTester tester) async {
       useSurface(tester, height: 1600);
       final FakeTextFileSink sink = FakeTextFileSink()
-        ..saveOutcome = const ShareOutcome(ShareOutcomeKind.cancelled, message: '已取消保存');
+        ..saveOutcome = const ShareOutcome(
+          ShareOutcomeKind.cancelled,
+          message: '已取消保存',
+        );
       await openExportSheet(tester, demoFavoritesDoc(), sink: sink);
 
       await tester.tap(find.text('保存文件'));
@@ -166,7 +191,8 @@ void main() {
       final FakeTextFileSink sink = FakeTextFileSink()
         ..shareOutcome = const ShareOutcome(
           ShareOutcomeKind.saved,
-          path: r'C:\Users\x\Documents\booksift_export\booksift_booklist_20261013_120000.md',
+          path:
+              r'C:\Users\x\Documents\booksift_export\booksift_booklist_20261013_120000.md',
           message: r'系统分享不可用（unavailable），已改为保存到：C:\Users\x\Documents',
         );
       await openExportSheet(tester, demoFavoritesDoc(), sink: sink);

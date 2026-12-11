@@ -17,7 +17,12 @@ import 'collect_format.dart';
 /// - 正文 caption muted；水位值 b = mono 11.5 w500 text 色（index.html:700）；
 /// - [plain] = 宽屏 dash-wm 无边框透明变体（index.html:2880 内联 border:none;padding:0;background:transparent）。
 class WatermarkCard extends StatelessWidget {
-  const WatermarkCard({super.key, required this.fromEpoch, required this.targetEpoch, this.plain = false});
+  const WatermarkCard({
+    super.key,
+    required this.fromEpoch,
+    required this.targetEpoch,
+    this.plain = false,
+  });
 
   /// 开跑前水位（epoch 秒；0 → '未采集'）。
   final int fromEpoch;
@@ -30,7 +35,12 @@ class WatermarkCard extends StatelessWidget {
   static TextStyle _valueStyle(BuildContext context) {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
-    return t.mono.copyWith(fontSize: 11.5, fontWeight: FontWeight.w500, color: c.text, height: 17 / 11.5);
+    return t.mono.copyWith(
+      fontSize: 11.5,
+      fontWeight: FontWeight.w500,
+      color: c.text,
+      height: 17 / 11.5,
+    );
   }
 
   @override
@@ -38,7 +48,10 @@ class WatermarkCard extends StatelessWidget {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     final AppSpacing s = AppSpacing.of(context);
-    final TextStyle body = t.caption.copyWith(color: c.textMuted, height: 20 / 12);
+    final TextStyle body = t.caption.copyWith(
+      color: c.textMuted,
+      height: 20 / 12,
+    );
     final Widget content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -54,9 +67,15 @@ class WatermarkCard extends StatelessWidget {
               style: body,
               children: <InlineSpan>[
                 const TextSpan(text: '已采到 '),
-                TextSpan(text: formatWatermark(fromEpoch), style: _valueStyle(context)),
+                TextSpan(
+                  text: formatWatermark(fromEpoch),
+                  style: _valueStyle(context),
+                ),
                 const TextSpan(text: ' → 完成后更新至 '),
-                TextSpan(text: formatWatermark(targetEpoch), style: _valueStyle(context)),
+                TextSpan(
+                  text: formatWatermark(targetEpoch),
+                  style: _valueStyle(context),
+                ),
                 const TextSpan(text: '（中途取消也不会重复）'),
               ],
             ),
@@ -70,8 +89,14 @@ class WatermarkCard extends StatelessWidget {
     return CustomPaint(
       painter: _DashedRectPainter(color: c.borderStrong),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: s.space5, vertical: s.space4), // index.html:697
-        decoration: BoxDecoration(color: c.surfaceRaised, borderRadius: AppRadius.lgBorder),
+        padding: EdgeInsets.symmetric(
+          horizontal: s.space5,
+          vertical: s.space4,
+        ), // index.html:697
+        decoration: BoxDecoration(
+          color: c.surfaceRaised,
+          borderRadius: AppRadius.lgBorder,
+        ),
         child: content,
       ),
     );
@@ -91,10 +116,12 @@ class _DashedRectPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = AppMetrics.hairline;
     final Path path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
-        const Radius.circular(AppRadius.lg),
-      ));
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
+          const Radius.circular(AppRadius.lg),
+        ),
+      );
     for (final PathMetric metric in path.computeMetrics()) {
       double distance = 0;
       while (distance < metric.length) {
@@ -106,5 +133,6 @@ class _DashedRectPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedRectPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_DashedRectPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

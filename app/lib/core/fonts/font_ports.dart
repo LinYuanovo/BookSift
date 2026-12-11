@@ -24,14 +24,16 @@ final class DriftFontSettingsStore implements FontSettingsStore {
 
   @override
   Future<String?> read(String key) async {
-    final Setting? row =
-        await (_db.select(_db.settings)..where((Settings t) => t.key.equals(key))).getSingleOrNull();
+    final Setting? row = await (_db.select(
+      _db.settings,
+    )..where((Settings t) => t.key.equals(key))).getSingleOrNull();
     return row?.value;
   }
 
   @override
-  Future<void> write(String key, String value) =>
-      _db.into(_db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  Future<void> write(String key, String value) => _db
+      .into(_db.settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 }
 
 /// 被选中的字体文件（bytes 已入内存，平台无关）。
@@ -77,7 +79,11 @@ final class RuntimeFontRegistrar implements FontRegistrar {
   @override
   Future<void> registerFamily(String familyName, Uint8List bytes) async {
     final FontLoader loader = FontLoader(familyName)
-      ..addFont(Future<ByteData>.value(ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes)));
+      ..addFont(
+        Future<ByteData>.value(
+          ByteData.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes),
+        ),
+      );
     await loader.load();
   }
 }

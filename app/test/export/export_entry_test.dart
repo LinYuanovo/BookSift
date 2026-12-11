@@ -31,7 +31,8 @@ Widget entryHost(FakeBookRepository repo, Widget page) {
     overrides: <Override>[
       queriesProvider.overrideWithValue(repo),
       appDatabaseProvider.overrideWith(
-        (Ref ref) => throw StateError('widget 测试禁止触碰真实数据库（见 app/test/TESTING.md）'),
+        (Ref ref) =>
+            throw StateError('widget 测试禁止触碰真实数据库（见 app/test/TESTING.md）'),
       ),
     ],
     child: MaterialApp(
@@ -49,7 +50,9 @@ void main() {
   setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
   group('我的 → 收藏夹导出入口', () {
-    testWidgets('段头「导出」图标（SVG external）→ 汇总全部收藏进弹层', (WidgetTester tester) async {
+    testWidgets('段头「导出」图标（SVG external）→ 汇总全部收藏进弹层', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 1600);
       await repo.toggleFavorite(
         targetType: FavoriteTarget.bookGroup,
@@ -70,7 +73,11 @@ void main() {
       final Finder exportBtn = find.byTooltip('导出书单');
       expect(exportBtn, findsOneWidget);
       expect(
-        tester.widget<AppIcon>(find.descendant(of: exportBtn, matching: find.byType(AppIcon))).name,
+        tester
+            .widget<AppIcon>(
+              find.descendant(of: exportBtn, matching: find.byType(AppIcon)),
+            )
+            .name,
         'external',
       );
 
@@ -79,7 +86,9 @@ void main() {
 
       expect(find.byType(BooklistExportSheet), findsOneWidget);
       // 收藏夹文档：书粒度补全 + 帖粒度都在。
-      final BooklistDoc doc = tester.widget<BooklistExportSheet>(find.byType(BooklistExportSheet)).doc;
+      final BooklistDoc doc = tester
+          .widget<BooklistExportSheet>(find.byType(BooklistExportSheet))
+          .doc;
       expect(doc.kind, BooklistDocKind.favorites);
       expect(doc.heading, '我的收藏书单');
       expect(doc.books, hasLength(1));
@@ -106,7 +115,9 @@ void main() {
   group('书聚合页 ⋮「导出书单(MD/TXT)」', () {
     testWidgets('菜单项在场且不动既有三项 → 弹层收到该书全量明细', (WidgetTester tester) async {
       useSurface(tester, height: 1600);
-      await tester.pumpWidget(entryHost(repo, const BookDetailPage(bookGroupId: 904)));
+      await tester.pumpWidget(
+        entryHost(repo, const BookDetailPage(bookGroupId: 904)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('更多'));
@@ -120,22 +131,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(BooklistExportSheet), findsOneWidget);
-      final BooklistDoc doc = tester.widget<BooklistExportSheet>(find.byType(BooklistExportSheet)).doc;
+      final BooklistDoc doc = tester
+          .widget<BooklistExportSheet>(find.byType(BooklistExportSheet))
+          .doc;
       expect(doc.kind, BooklistDocKind.singleBook);
       expect(doc.heading, '《逍遥小书生》推荐单');
       expect(doc.books.single.recommendations, hasLength(2));
-      expect(doc.books.single.recommendations.where((ExportRecommendation r) => r.avoid), hasLength(1));
+      expect(
+        doc.books.single.recommendations.where(
+          (ExportRecommendation r) => r.avoid,
+        ),
+        hasLength(1),
+      );
     });
 
     testWidgets('导出跟随当前语义筛选：仅排雷 → 明细只剩排雷条', (WidgetTester tester) async {
       useSurface(tester, height: 1600);
-      await tester.pumpWidget(entryHost(repo, const BookDetailPage(bookGroupId: 904)));
+      await tester.pumpWidget(
+        entryHost(repo, const BookDetailPage(bookGroupId: 904)),
+      );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(
-        of: find.byType(SegmentedPill<SemanticFilter>),
-        matching: find.text('仅排雷'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SegmentedPill<SemanticFilter>),
+          matching: find.text('仅排雷'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('更多'));
@@ -143,7 +165,9 @@ void main() {
       await tester.tap(find.text('导出书单(MD/TXT)'));
       await tester.pumpAndSettle();
 
-      final BooklistDoc doc = tester.widget<BooklistExportSheet>(find.byType(BooklistExportSheet)).doc;
+      final BooklistDoc doc = tester
+          .widget<BooklistExportSheet>(find.byType(BooklistExportSheet))
+          .doc;
       expect(doc.books.single.recommendations, hasLength(1));
       expect(doc.books.single.recommendations.single.avoid, isTrue);
       expect(doc.metaLine, contains('共 1 条 · 推荐 0 · 排雷 1'));

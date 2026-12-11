@@ -120,9 +120,7 @@ void main() {
   });
 
   test('使用指南源码使用版本占位符，不写死版本号', () {
-    final String guide = _readRepoFile(
-      'docs-content/guide-getting-started.md',
-    );
+    final String guide = _readRepoFile('docs-content/guide-getting-started.md');
 
     _expectAll(guide, <String>[
       r'BookSift-android-v{{version}}.apk',

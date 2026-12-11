@@ -39,8 +39,14 @@ class MemoryKv implements SearchSettingsKv {
 }
 
 /// 长按后拖动分隔条（与 shell/wide_panes_test.dart 同款手势）。
-Future<void> longPressDrag(WidgetTester tester, Finder target, double dx) async {
-  final TestGesture gesture = await tester.startGesture(tester.getCenter(target));
+Future<void> longPressDrag(
+  WidgetTester tester,
+  Finder target,
+  double dx,
+) async {
+  final TestGesture gesture = await tester.startGesture(
+    tester.getCenter(target),
+  );
   await tester.pump(const Duration(milliseconds: 600));
   await gesture.moveBy(Offset(dx, 0));
   await tester.pump();
@@ -61,7 +67,13 @@ void main() {
       final MemoryKv kv = MemoryKv();
       final ShellLayoutStore store = ShellLayoutStore(kv);
 
-      await store.save(const ShellLayout(railWidth: 316, railWidthExpanded: 316, detailFraction: 0.62));
+      await store.save(
+        const ShellLayout(
+          railWidth: 316,
+          railWidthExpanded: 316,
+          detailFraction: 0.62,
+        ),
+      );
       expect(kv.values.keys.toSet(), <String>{
         SettingsKeys.railWidth,
         SettingsKeys.railWidthExpanded,
@@ -73,7 +85,13 @@ void main() {
       expect(back.railWidthExpanded, 316);
       expect(back.detailFraction, 0.62);
 
-      await store.save(const ShellLayout(railWidth: 72, railWidthExpanded: 316, detailFraction: 0.62));
+      await store.save(
+        const ShellLayout(
+          railWidth: 72,
+          railWidthExpanded: 316,
+          detailFraction: 0.62,
+        ),
+      );
       expect((await store.read()).railWidth, 72, reason: '重复写同键 = UPSERT 覆盖');
       expect(kv.values.length, 3, reason: '始终只有三个键');
     });
@@ -104,20 +122,30 @@ void main() {
       expect(queries, isA<SearchSettingsKv>());
 
       final ShellLayoutStore store = ShellLayoutStore(queries);
-      await store.save(const ShellLayout(railWidth: 300, railWidthExpanded: 300, detailFraction: 0.55));
+      await store.save(
+        const ShellLayout(
+          railWidth: 300,
+          railWidthExpanded: 300,
+          detailFraction: 0.55,
+        ),
+      );
       expect((await store.read()).detailFraction, 0.55);
 
-      final Setting? row = await (db.select(db.settings)
-            ..where((Settings t) => t.key.equals(SettingsKeys.railWidth)))
-          .getSingleOrNull();
+      final Setting? row =
+          await (db.select(db.settings)
+                ..where((Settings t) => t.key.equals(SettingsKeys.railWidth)))
+              .getSingleOrNull();
       expect(row, isNotNull, reason: '落点 = settings 表的 rail_width 行');
       expect(row!.value, '300.0');
-      final int extraTables = ((await db
-                  .customSelect(
-                      "SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table' AND name LIKE '%layout%'")
-                  .getSingle())
-              .data['c']! as num)
-          .toInt();
+      final int extraTables =
+          ((await db
+                          .customSelect(
+                            "SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table' AND name LIKE '%layout%'",
+                          )
+                          .getSingle())
+                      .data['c']!
+                  as num)
+              .toInt();
       expect(extraTables, 0, reason: '没有为布局记忆新建表');
     });
   });
@@ -133,7 +161,8 @@ void main() {
         testApp(
           repo,
           extraOverrides: <Override>[
-            if (kv != null) shellLayoutStoreProvider.overrideWithValue(ShellLayoutStore(kv)),
+            if (kv != null)
+              shellLayoutStoreProvider.overrideWithValue(ShellLayoutStore(kv)),
           ],
         ),
       );
@@ -148,16 +177,24 @@ void main() {
 
       await pumpShell(tester, kv: kv);
 
-      expect(tester.getSize(find.byType(NavigationRail)).width, closeTo(316, 1),
-          reason: '导航栏宽按记忆恢复（缺省 256）');
+      expect(
+        tester.getSize(find.byType(NavigationRail)).width,
+        closeTo(316, 1),
+        reason: '导航栏宽按记忆恢复（缺省 256）',
+      );
       // 详情分隔条中心 x = 316（导航栏）+ 8（分隔条）+ 中间栏（余量 40%）+ 4（半条）。
       // 占比 0.6 = 详情栏占 60% → 分隔条左移到 40% 处（缺省 0.4 时在 60% 处）。
       final double expected = 316 + 8 + (1440 - 316 - 16) * 0.4 + 4;
-      expect(tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx, closeTo(expected, 3),
-          reason: '详情栏占比按记忆恢复');
+      expect(
+        tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx,
+        closeTo(expected, 3),
+        reason: '详情栏占比按记忆恢复',
+      );
     });
 
-    testWidgets('拖分隔条 / 收起展开 → 三条键落 KV（拖动过程不写、结束才写）', (WidgetTester tester) async {
+    testWidgets('拖分隔条 / 收起展开 → 三条键落 KV（拖动过程不写、结束才写）', (
+      WidgetTester tester,
+    ) async {
       final MemoryKv kv = MemoryKv();
       await pumpShell(tester, kv: kv);
       expect(kv.writes, 0, reason: '仅渲染不写盘');
@@ -169,14 +206,20 @@ void main() {
       await longPressDrag(tester, find.byTooltip('拖动调整详情栏宽度'), -120);
       expect(kv.writes, greaterThan(writesAfterRailDrag), reason: '拖动结束才落盘');
       final double rest = 1440 - 316 - 16;
-      expect(double.parse(kv.values[SettingsKeys.detailFraction]!), closeTo(0.4 + 120 / rest, 0.01),
-          reason: '左拖 120 = 详情栏变宽 120/余量');
+      expect(
+        double.parse(kv.values[SettingsKeys.detailFraction]!),
+        closeTo(0.4 + 120 / rest, 0.01),
+        reason: '左拖 120 = 详情栏变宽 120/余量',
+      );
 
       await tester.tap(find.byTooltip('收起导航栏'));
       await tester.pumpAndSettle();
       expect(double.parse(kv.values[SettingsKeys.railWidth]!), 72);
-      expect(double.parse(kv.values[SettingsKeys.railWidthExpanded]!), closeTo(316, 1),
-          reason: '收起前的展开宽单独记，重新展开才回得去');
+      expect(
+        double.parse(kv.values[SettingsKeys.railWidthExpanded]!),
+        closeTo(316, 1),
+        reason: '收起前的展开宽单独记，重新展开才回得去',
+      );
 
       await tester.tap(find.byTooltip('展开导航栏'));
       await tester.pumpAndSettle();
@@ -184,12 +227,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('内存仓不带 KV（widget 测试哨兵挂具）→ 记忆停用，拖拽仍正常且零异常', (WidgetTester tester) async {
+    testWidgets('内存仓不带 KV（widget 测试哨兵挂具）→ 记忆停用，拖拽仍正常且零异常', (
+      WidgetTester tester,
+    ) async {
       await pumpShell(tester);
-      expect(tester.getSize(find.byType(NavigationRail)).width, 256, reason: '缺省展开宽');
+      expect(
+        tester.getSize(find.byType(NavigationRail)).width,
+        256,
+        reason: '缺省展开宽',
+      );
 
       await longPressDrag(tester, find.byTooltip('拖动调整导航栏宽度'), 60);
-      expect(tester.getSize(find.byType(NavigationRail)).width, closeTo(316, 1));
+      expect(
+        tester.getSize(find.byType(NavigationRail)).width,
+        closeTo(316, 1),
+      );
       expect(tester.takeException(), isNull, reason: '端口缺失只是「不记忆」，不能抛错');
     });
   });

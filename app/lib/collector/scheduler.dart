@@ -26,8 +26,8 @@ const int kMaxIntervalBdussMs = 2000;
 /// [GlobalRateLimiter] 时）。匿名档原样返回历史值（1.5–3.0s），请求节奏一字不变。
 ({int minMs, int maxMs}) intervalMsFor({required bool bdussImported}) =>
     bdussImported
-        ? (minMs: kMinIntervalBdussMs, maxMs: kMaxIntervalBdussMs)
-        : (minMs: kMinIntervalMs, maxMs: kMaxIntervalMs);
+    ? (minMs: kMinIntervalBdussMs, maxMs: kMaxIntervalBdussMs)
+    : (minMs: kMinIntervalMs, maxMs: kMaxIntervalMs);
 
 /// 每日请求总预算（匿名 ≤300；§8.11）。
 const int kDailyBudgetAnonymous = 300;
@@ -192,8 +192,8 @@ class DailyBudget {
     this.limit = kDailyBudgetAnonymous,
     this.dateKey = 'collect_budget_date',
     this.countKey = 'collect_budget_count',
-  })  : _store = store,
-        _clock = clock;
+  }) : _store = store,
+       _clock = clock;
 
   final BudgetStore _store;
   final CollectClock _clock;
@@ -258,10 +258,10 @@ class GlobalRateLimiter {
     this.beforeStart,
     this.minMs = kMinIntervalMs,
     this.maxMs = kMaxIntervalMs,
-  })  : _clock = clock,
-        _sleeper = sleeper,
-        _rng = rng,
-        _budget = budget;
+  }) : _clock = clock,
+       _sleeper = sleeper,
+       _rng = rng,
+       _budget = budget;
 
   final CollectClock _clock;
   final Sleeper _sleeper;
@@ -297,7 +297,8 @@ class GlobalRateLimiter {
     await _budget.ensureAvailable();
     final int span = maxMs - minMs;
     final int intervalMs = minMs + (span > 0 ? _rng.nextInt(span + 1) : 0);
-    final DateTime last = _lastStart ?? _clock.now().subtract(Duration(milliseconds: intervalMs));
+    final DateTime last =
+        _lastStart ?? _clock.now().subtract(Duration(milliseconds: intervalMs));
     final DateTime earliest = last.add(Duration(milliseconds: intervalMs));
     final DateTime now = _clock.now();
     if (earliest.isAfter(now)) await _sleeper(earliest.difference(now));

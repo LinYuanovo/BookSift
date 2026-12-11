@@ -130,10 +130,8 @@ class CollectRunNotifier extends Notifier<CollectRunState>
       page = await api.getThreads(name, pn: 1);
     } on CollectRequestException catch (e) {
       throw CollectAddForumException(switch (e.kind) {
-        CollectFailureKind.rateLimited =>
-          '触发贴吧风控/频控（${e.message}），请稍后再试',
-        CollectFailureKind.serverError =>
-          '吧「$name」不存在或接口异常（${e.message}）',
+        CollectFailureKind.rateLimited => '触发贴吧风控/频控（${e.message}），请稍后再试',
+        CollectFailureKind.serverError => '吧「$name」不存在或接口异常（${e.message}）',
         CollectFailureKind.network => '网络错误：${e.message}',
       });
     } catch (e) {
@@ -158,9 +156,12 @@ class CollectRunNotifier extends Notifier<CollectRunState>
 
 /// 采集运行态（采集中心 UI 主数据源）。
 final NotifierProvider<CollectRunNotifier, CollectRunState>
-    collectRunStateProvider =
-    NotifierProvider<CollectRunNotifier, CollectRunState>(CollectRunNotifier.new);
+collectRunStateProvider = NotifierProvider<CollectRunNotifier, CollectRunState>(
+  CollectRunNotifier.new,
+);
 
 /// 控制入口（按钮/开关/添加吧对话框消费）。
 final Provider<CollectController> collectControllerProvider =
-    Provider<CollectController>((Ref ref) => ref.watch(collectRunStateProvider.notifier));
+    Provider<CollectController>(
+      (Ref ref) => ref.watch(collectRunStateProvider.notifier),
+    );

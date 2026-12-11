@@ -41,7 +41,11 @@ enum TiebaAccountProbeKind {
 
 /// 单次探测结果。
 class TiebaAccountProbeResult {
-  const TiebaAccountProbeResult(this.kind, {this.nickname = '', this.message = ''});
+  const TiebaAccountProbeResult(
+    this.kind, {
+    this.nickname = '',
+    this.message = '',
+  });
 
   final TiebaAccountProbeKind kind;
 
@@ -55,12 +59,15 @@ class TiebaAccountProbeResult {
 /// 探测客户端（dio 可注入）。
 class TiebaAccountProbe {
   TiebaAccountProbe({Dio? dio})
-      : _dio = dio ??
-            Dio(BaseOptions(
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
               connectTimeout: const Duration(seconds: 15),
               receiveTimeout: const Duration(seconds: 30),
               followRedirects: false, // 302 视为风控信号（TiebaClient 同款）
-            ));
+            ),
+          );
 
   final Dio _dio;
 
@@ -72,8 +79,10 @@ class TiebaAccountProbe {
     };
     params['sign'] = computeFormSign(params);
     final String body = params.entries
-        .map((MapEntry<String, String> e) =>
-            '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+        .map(
+          (MapEntry<String, String> e) =>
+              '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}',
+        )
         .join('&');
 
     final Response<String> resp;
@@ -100,17 +109,27 @@ class TiebaAccountProbe {
           message: 'HTTP $status',
         );
       }
-      return TiebaAccountProbeResult(TiebaAccountProbeKind.network,
-          message: '${e.type.name}: ${e.message ?? ''}');
+      return TiebaAccountProbeResult(
+        TiebaAccountProbeKind.network,
+        message: '${e.type.name}: ${e.message ?? ''}',
+      );
     }
 
     final String text = resp.data ?? '';
     // 验证码页/HTML 特征（TiebaSearchClient._checkCaptcha 同款标记集）。
     final String probe = text.length > 1024 ? text.substring(0, 1024) : text;
-    for (final String marker in const <String>['wappass', '<!DOCTYPE', '<html', '安全验证', '验证码']) {
+    for (final String marker in const <String>[
+      'wappass',
+      '<!DOCTYPE',
+      '<html',
+      '安全验证',
+      '验证码',
+    ]) {
       if (probe.contains(marker)) {
-        return TiebaAccountProbeResult(TiebaAccountProbeKind.risk,
-            message: '命中验证码页特征（$marker）');
+        return TiebaAccountProbeResult(
+          TiebaAccountProbeKind.risk,
+          message: '命中验证码页特征（$marker）',
+        );
       }
     }
 
@@ -118,21 +137,28 @@ class TiebaAccountProbe {
     try {
       json = jsonDecode(text);
     } on FormatException {
-      return const TiebaAccountProbeResult(TiebaAccountProbeKind.server,
-          message: '响应不是 JSON');
+      return const TiebaAccountProbeResult(
+        TiebaAccountProbeKind.server,
+        message: '响应不是 JSON',
+      );
     }
     if (json is! Map) {
-      return const TiebaAccountProbeResult(TiebaAccountProbeKind.server,
-          message: '响应根节点非对象');
+      return const TiebaAccountProbeResult(
+        TiebaAccountProbeKind.server,
+        message: '响应根节点非对象',
+      );
     }
     final Map<String, dynamic> root = Map<String, dynamic>.from(json);
     final int code = _intOf(root['error_code']);
     if (code != 0) {
       final String msg = '${root['error_msg'] ?? ''}';
-      final bool loginInvalid = (code >= 110000 && code < 111000) ||
+      final bool loginInvalid =
+          (code >= 110000 && code < 111000) ||
           kLoginInvalidHints.any((String h) => msg.contains(h));
       return TiebaAccountProbeResult(
-        loginInvalid ? TiebaAccountProbeKind.invalid : TiebaAccountProbeKind.server,
+        loginInvalid
+            ? TiebaAccountProbeKind.invalid
+            : TiebaAccountProbeKind.server,
         message: 'errorno=$code $msg'.trim(),
       );
     }
@@ -144,7 +170,10 @@ class TiebaAccountProbe {
         nickname = '${user['user_name'] ?? ''}'.trim();
       }
     }
-    return TiebaAccountProbeResult(TiebaAccountProbeKind.ok, nickname: nickname);
+    return TiebaAccountProbeResult(
+      TiebaAccountProbeKind.ok,
+      nickname: nickname,
+    );
   }
 
   static int _intOf(Object? v) => v is int ? v : (int.tryParse('$v') ?? 0);

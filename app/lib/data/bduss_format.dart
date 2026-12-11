@@ -22,7 +22,10 @@ String? parseBdussInput(String raw) {
   if (s.isEmpty) {
     return null;
   }
-  final RegExpMatch? m = RegExp(r'BDUSS\s*=\s*([^;\s]+)', caseSensitive: false).firstMatch(s);
+  final RegExpMatch? m = RegExp(
+    r'BDUSS\s*=\s*([^;\s]+)',
+    caseSensitive: false,
+  ).firstMatch(s);
   if (m != null) {
     s = m.group(1)!;
   }

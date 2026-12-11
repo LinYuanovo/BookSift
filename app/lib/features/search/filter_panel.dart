@@ -39,7 +39,11 @@ String? filterValueOf(SearchFilter f, CategoryDim dim) => switch (dim) {
 };
 
 class SearchFilterPanel extends ConsumerWidget {
-  const SearchFilterPanel({super.key, required this.filter, required this.onConfirm});
+  const SearchFilterPanel({
+    super.key,
+    required this.filter,
+    required this.onConfirm,
+  });
 
   final SearchFilter filter;
 
@@ -53,7 +57,12 @@ class SearchFilterPanel extends ConsumerWidget {
     // 单一 Wrap：chips 取固有宽、不拉伸；宽度够 → 单行，不够 → 按容器宽度换行。
     // 清除 / 确认在 Tab 行（与目录同排），见 SearchPage。
     return Padding(
-      padding: EdgeInsets.fromLTRB(s.pagePadding, s.space3, s.pagePadding, s.space2),
+      padding: EdgeInsets.fromLTRB(
+        s.pagePadding,
+        s.space3,
+        s.pagePadding,
+        s.space2,
+      ),
       child: Wrap(
         spacing: s.chipGap,
         runSpacing: s.space2,
@@ -125,15 +134,25 @@ void _pickDimension(
           final AppTypography t = AppTypography.of(context);
           final AppSpacing s = AppSpacing.of(context);
           final SearchFilter filter = ref.watch(searchDraftProvider).filter;
-          final CategoryCounts? counts = ref.watch(searchFilterCountsProvider(filter)).value;
+          final CategoryCounts? counts = ref
+              .watch(searchFilterCountsProvider(filter))
+              .value;
           final List<DimCount> values = DimensionChips.valuesOf(dim, counts);
           return Padding(
-            padding: EdgeInsets.fromLTRB(s.pagePadding, 0, s.pagePadding, s.space6),
+            padding: EdgeInsets.fromLTRB(
+              s.pagePadding,
+              0,
+              s.pagePadding,
+              s.space6,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(kDimPanelTitles[dim]!, style: t.headline.copyWith(color: c.text)),
+                Text(
+                  kDimPanelTitles[dim]!,
+                  style: t.headline.copyWith(color: c.text),
+                ),
                 SizedBox(height: s.space4),
                 Flexible(
                   child: SingleChildScrollView(
@@ -156,7 +175,9 @@ void _pickDimension(
                             count: counts == null ? null : v.count,
                             selected: current == v.value,
                             compact: false,
-                            dangerTint: dim == CategoryDim.category && v.value == CategoryKind.avoid,
+                            dangerTint:
+                                dim == CategoryDim.category &&
+                                v.value == CategoryKind.avoid,
                             onTap: () {
                               notifier.setDimension(dim, v.value);
                               Navigator.of(sheetContext).pop();

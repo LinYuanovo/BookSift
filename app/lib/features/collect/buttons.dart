@@ -51,18 +51,30 @@ class CollectButton extends StatelessWidget {
     final (Color? bg, Color fg, BoxBorder? border) = switch (kind) {
       CollectButtonKind.accent => (c.accent, c.onAccent, null),
       CollectButtonKind.dangerSoft => (c.dangerSoft, c.danger, null),
-      CollectButtonKind.outline => (null, c.text, Border.all(color: c.borderStrong, width: AppMetrics.hairline)),
+      CollectButtonKind.outline => (
+        null,
+        c.text,
+        Border.all(color: c.borderStrong, width: AppMetrics.hairline),
+      ),
     };
     final bool enabled = onPressed != null;
     final TextStyle textStyle = (small ? t.secondary : t.bodyStrong).copyWith(
       color: fg,
-      fontWeight: kind == CollectButtonKind.outline ? FontWeight.w500 : FontWeight.w600,
-      letterSpacing: 0.3, // index.html:318 `.btn{letter-spacing:.02em}`（15px × .02）
+      fontWeight: kind == CollectButtonKind.outline
+          ? FontWeight.w500
+          : FontWeight.w600,
+      letterSpacing:
+          0.3, // index.html:318 `.btn{letter-spacing:.02em}`（15px × .02）
     );
     final Widget content = Container(
       height: small ? AppMetrics.buttonHeightSmall : AppMetrics.buttonHeight,
-      padding: EdgeInsets.symmetric(horizontal: small ? s.buttonSmallPaddingH : s.buttonPaddingH),
-      decoration: BoxDecoration(borderRadius: AppRadius.mdBorder, border: border),
+      padding: EdgeInsets.symmetric(
+        horizontal: small ? s.buttonSmallPaddingH : s.buttonPaddingH,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.mdBorder,
+        border: border,
+      ),
       // 居中由 Row（min 裹内容 / max 全宽）+ 固定高度内 crossAxisAlignment.center 承担；
       // 不得用 Container.alignment —— 其会把非 block 按钮膨胀到整宽（设计 btn 裹内容）。
       child: Row(
@@ -73,21 +85,38 @@ class CollectButton extends StatelessWidget {
             AppIcon(iconName!, size: 16, color: fg),
             SizedBox(width: s.space2),
           ],
-          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: textStyle)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textStyle,
+            ),
+          ),
         ],
       ),
     );
     final Widget ink = bg == null
         ? Material(
             type: MaterialType.transparency,
-            child: InkWell(onTap: onPressed, borderRadius: AppRadius.mdBorder, child: content),
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: AppRadius.mdBorder,
+              child: content,
+            ),
           )
         : Material(
             color: bg,
             borderRadius: AppRadius.mdBorder,
-            child: InkWell(onTap: onPressed, borderRadius: AppRadius.mdBorder, child: content),
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: AppRadius.mdBorder,
+              child: content,
+            ),
           );
-    final Widget sized = block ? SizedBox(width: double.infinity, child: ink) : ink;
+    final Widget sized = block
+        ? SizedBox(width: double.infinity, child: ink)
+        : ink;
     // `.btn[disabled]{opacity:.4;pointer-events:none}`（index.html:332）。
     return enabled ? sized : Opacity(opacity: 0.4, child: sized);
   }

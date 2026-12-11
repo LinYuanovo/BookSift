@@ -28,7 +28,17 @@ final RegExp _punctRe = RegExp(
 
 /// 占位值集合（merge_etl.py:56 NULLISH）——norm_person 命中即归空。
 const Set<String> _nullish = <String>{
-  '', '无', '不详', '未知', 'null', 'None', 'NULL', '-', '——', 'N/A', 'n/a',
+  '',
+  '无',
+  '不详',
+  '未知',
+  'null',
+  'None',
+  'NULL',
+  '-',
+  '——',
+  'N/A',
+  'n/a',
 };
 
 /// NFKC 兼容子集：全角 ASCII（U+FF01–U+FF5E）→ 半角；表意空格（U+3000）→ 空格。
@@ -52,20 +62,14 @@ String nfkc(String s) {
 /// NFKC → 去所有空白 → 去常见标点 → 小写。
 String normText(String s) {
   if (s.isEmpty) return '';
-  return nfkc(s)
-      .replaceAll(_wsRe, '')
-      .replaceAll(_punctRe, '')
-      .toLowerCase();
+  return nfkc(s).replaceAll(_wsRe, '').replaceAll(_punctRe, '').toLowerCase();
 }
 
 /// 书名归一化（merge_etl.py:66 norm_name）：NFKC → 剥离包裹符与空白 → 去标点 → 小写。
 /// （包裹符剥离由 [_punctRe] 承担，见库注释差异 2。）
 String normName(String s) {
   if (s.isEmpty) return '';
-  return nfkc(s)
-      .replaceAll(_wsRe, '')
-      .replaceAll(_punctRe, '')
-      .toLowerCase();
+  return nfkc(s).replaceAll(_wsRe, '').replaceAll(_punctRe, '').toLowerCase();
 }
 
 /// 人名归一化（merge_etl.py:74 norm_person）：NFKC → 去空白 → 小写；
@@ -77,7 +81,8 @@ String normPerson(String s) {
 }
 
 /// sha1 前 16 hex（merge_etl.py:86 h16）。
-String h16(String s) => sha1.convert(utf8.encode(s)).toString().substring(0, 16);
+String h16(String s) =>
+    sha1.convert(utf8.encode(s)).toString().substring(0, 16);
 
 /// book_entries.content_hash，两种口径：
 ///
@@ -94,7 +99,8 @@ String entryContentHash({
   required String authorNorm,
   required String commentNormHash,
   int? postRef,
-}) =>
-    h16(postRef == null
-        ? '$nameNorm\u001f$authorNorm\u001f$commentNormHash'
-        : '$nameNorm\u001f$authorNorm\u001f$commentNormHash\u001f$postRef');
+}) => h16(
+  postRef == null
+      ? '$nameNorm\u001f$authorNorm\u001f$commentNormHash'
+      : '$nameNorm\u001f$authorNorm\u001f$commentNormHash\u001f$postRef',
+);

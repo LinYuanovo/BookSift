@@ -33,7 +33,12 @@ enum CollectBadgeVariant {
 /// 通用徽标（h24 pill · 600 字 · padding 0 10，index.html:275–287）。
 /// dtable 状态列用 [height] 20 的紧凑档（index.html:2892 内联 height:20px）。
 class CollectBadge extends StatelessWidget {
-  const CollectBadge({super.key, required this.label, required this.variant, this.height = 24});
+  const CollectBadge({
+    super.key,
+    required this.label,
+    required this.variant,
+    this.height = 24,
+  });
 
   final String label;
   final CollectBadgeVariant variant;
@@ -60,7 +65,9 @@ class CollectBadge extends StatelessWidget {
     final (Color bg, Color fg) = _colors(context);
     return Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 10), // index.html:277 padding 0 10px
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+      ), // index.html:277 padding 0 10px
       decoration: BoxDecoration(color: bg, borderRadius: AppRadius.pillBorder),
       // 居中用 Center(factor 1) 而非 Container.alignment —— 后者在有界约束下膨胀到整宽。
       child: Center(
@@ -68,7 +75,11 @@ class CollectBadge extends StatelessWidget {
         heightFactor: 1,
         child: Text(
           label,
-          style: t.label.copyWith(fontWeight: FontWeight.w600, color: fg, letterSpacing: 0),
+          style: t.label.copyWith(
+            fontWeight: FontWeight.w600,
+            color: fg,
+            letterSpacing: 0,
+          ),
         ),
       ),
     );
@@ -78,7 +89,12 @@ class CollectBadge extends StatelessWidget {
 /// 面板标题（`.panel-title`，index.html:912–914：label 字阶 + 13px stroke2 图标 +
 /// letterSpacing .14em（token label 同值 1.54px）+ 发丝延伸线）。
 class PanelTitle extends StatelessWidget {
-  const PanelTitle({super.key, required this.label, required this.iconName, this.marginBottom});
+  const PanelTitle({
+    super.key,
+    required this.label,
+    required this.iconName,
+    this.marginBottom,
+  });
 
   final String label;
   final String iconName;
@@ -100,7 +116,9 @@ class PanelTitle extends StatelessWidget {
           SizedBox(width: s.space2),
           Text(label, style: t.label.copyWith(color: c.textMuted)),
           SizedBox(width: s.space2),
-          Expanded(child: Container(height: AppMetrics.hairline, color: c.border)),
+          Expanded(
+            child: Container(height: AppMetrics.hairline, color: c.border),
+          ),
         ],
       ),
     );

@@ -65,7 +65,8 @@ class _ScrollChromeState extends State<ScrollChrome> {
       setState(() => _canScroll = canScroll);
       if (!canScroll) return false;
     }
-    if (canScroll && (n is ScrollStartNotification || n is ScrollUpdateNotification)) {
+    if (canScroll &&
+        (n is ScrollStartNotification || n is ScrollUpdateNotification)) {
       _showJumpTemporarily();
     }
     return false;
@@ -142,7 +143,8 @@ class _ScrollChromeState extends State<ScrollChrome> {
                   SizedBox(height: s.space2),
                   _JumpButton(
                     tooltip: '跳到底部',
-                    onTap: () => _jumpTo(widget.controller.position.maxScrollExtent),
+                    onTap: () =>
+                        _jumpTo(widget.controller.position.maxScrollExtent),
                     icon: AppIcon('chev', size: 20, color: c.textSecondary),
                   ),
                 ],
@@ -157,7 +159,11 @@ class _ScrollChromeState extends State<ScrollChrome> {
 
 /// 圆形悬浮按钮（44px 触控目标，surface 底 + 发丝描边 + 浮层阴影 token）。
 class _JumpButton extends StatelessWidget {
-  const _JumpButton({required this.tooltip, required this.onTap, required this.icon});
+  const _JumpButton({
+    required this.tooltip,
+    required this.onTap,
+    required this.icon,
+  });
 
   final String tooltip;
   final VoidCallback onTap;
@@ -181,7 +187,9 @@ class _JumpButton extends StatelessWidget {
         ),
         child: Material(
           color: c.surface,
-          shape: CircleBorder(side: BorderSide(color: c.border, width: AppMetrics.hairline)),
+          shape: CircleBorder(
+            side: BorderSide(color: c.border, width: AppMetrics.hairline),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

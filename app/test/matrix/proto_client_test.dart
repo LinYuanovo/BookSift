@@ -72,15 +72,17 @@ class TimeoutAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ResponseBody protoBody(List<int> bytes,
-        {int status = 200, String contentType = 'application/octet-stream'}) =>
-    ResponseBody.fromBytes(
-      bytes,
-      status,
-      headers: <String, List<String>>{
-        Headers.contentTypeHeader: <String>[contentType],
-      },
-    );
+ResponseBody protoBody(
+  List<int> bytes, {
+  int status = 200,
+  String contentType = 'application/octet-stream',
+}) => ResponseBody.fromBytes(
+  bytes,
+  status,
+  headers: <String, List<String>>{
+    Headers.contentTypeHeader: <String>[contentType],
+  },
+);
 
 ResponseBody frsBody({int errorno = 0, String errmsg = ''}) {
   final res = FrsPageResIdl()
@@ -99,23 +101,31 @@ ResponseBody pbBody({int errorno = 0, String errmsg = ''}) {
 }
 
 TiebaClient scripted(ScriptedAdapter a) => TiebaClient(
-      random: Random(7),
-      minIntervalMs: 0,
-      maxIntervalMs: 0,
-      dio: Dio()..httpClientAdapter = a,
-    );
+  random: Random(7),
+  minIntervalMs: 0,
+  maxIntervalMs: 0,
+  dio: Dio()..httpClientAdapter = a,
+);
 
 Map<String, String> lowerHeaders(RequestOptions o) =>
     o.headers.map((k, v) => MapEntry(k.toLowerCase(), '$v'));
 
 Uint8List multipartPayload(Uint8List body) {
   final head = utf8.encode(
-      '--$kBoundary\r\nContent-Disposition: form-data; name="data"; filename="file"\r\n\r\n');
+    '--$kBoundary\r\nContent-Disposition: form-data; name="data"; filename="file"\r\n\r\n',
+  );
   final tail = utf8.encode('\r\n--$kBoundary--\r\n');
   expect(body.length, greaterThan(head.length + tail.length));
-  expect(body.sublist(0, head.length), head,
-      reason: 'multipart head 必须逐字节等于 aiotieba pack_proto_request 形态');
-  expect(body.sublist(body.length - tail.length), tail, reason: 'multipart tail');
+  expect(
+    body.sublist(0, head.length),
+    head,
+    reason: 'multipart head 必须逐字节等于 aiotieba pack_proto_request 形态',
+  );
+  expect(
+    body.sublist(body.length - tail.length),
+    tail,
+    reason: 'multipart tail',
+  );
   return body.sublist(head.length, body.length - tail.length);
 }
 
@@ -126,8 +136,10 @@ void main() {
       await scripted(a).getThreads('扫书');
       final o = a.requests.single;
       expect(o.method, 'POST');
-      expect(o.uri.toString(),
-          'http://$kAppHost/c/f/frs/page?cmd=$kFrsPageCmd');
+      expect(
+        o.uri.toString(),
+        'http://$kAppHost/c/f/frs/page?cmd=$kFrsPageCmd',
+      );
       final h = lowerHeaders(o);
       expect(h['x_bd_data_type'], 'protobuf');
       expect(h['user-agent'], kUserAgent);
@@ -139,34 +151,43 @@ void main() {
       final a = ScriptedAdapter(<ResponseBody>[frsBody()]);
       await scripted(a).getThreads('扫书');
       final payload = multipartPayload(a.bodies.single);
-      expect(utf8.decode(payload, allowMalformed: true),
-          isNot(contains('Content-Type')),
-          reason: 'part 内不得出现 part 级 Content-Type（core/http.py:134-142）');
+      expect(
+        utf8.decode(payload, allowMalformed: true),
+        isNot(contains('Content-Type')),
+        reason: 'part 内不得出现 part 级 Content-Type（core/http.py:134-142）',
+      );
       expect(FrsPageReqIdl.fromBuffer(payload), isA<FrsPageReqIdl>());
     });
 
-    test('参数映射：pn=1→0 / pn=3→3、rnNeed=rn+5、kw/sortType/isGood、common 常量',
-        () async {
-      final a = ScriptedAdapter(<ResponseBody>[frsBody(), frsBody()]);
-      final c = scripted(a);
-      await c.getThreads('扫书', pn: 1, rn: 100);
-      await c.getThreads('扫书', pn: 3, rn: 50,
-          sortType: ThreadSort.hot, isGood: true);
-      final r1 = FrsPageReqIdl.fromBuffer(multipartPayload(a.bodies[0])).data;
-      expect(r1.kw, '扫书');
-      expect(r1.pn, 0, reason: '首页映射 pn=0（get_threads/_api.py:23）');
-      expect(r1.rn, 100);
-      expect(r1.rnNeed, 105);
-      expect(r1.sortType, ThreadSort.create);
-      expect(r1.isGood, 0);
-      expect(r1.common.clientType, 2);
-      expect(r1.common.clientVersion, kLegacyVersion);
-      final r2 = FrsPageReqIdl.fromBuffer(multipartPayload(a.bodies[1])).data;
-      expect(r2.pn, 3);
-      expect(r2.rnNeed, 55);
-      expect(r2.sortType, ThreadSort.hot);
-      expect(r2.isGood, 1);
-    });
+    test(
+      '参数映射：pn=1→0 / pn=3→3、rnNeed=rn+5、kw/sortType/isGood、common 常量',
+      () async {
+        final a = ScriptedAdapter(<ResponseBody>[frsBody(), frsBody()]);
+        final c = scripted(a);
+        await c.getThreads('扫书', pn: 1, rn: 100);
+        await c.getThreads(
+          '扫书',
+          pn: 3,
+          rn: 50,
+          sortType: ThreadSort.hot,
+          isGood: true,
+        );
+        final r1 = FrsPageReqIdl.fromBuffer(multipartPayload(a.bodies[0])).data;
+        expect(r1.kw, '扫书');
+        expect(r1.pn, 0, reason: '首页映射 pn=0（get_threads/_api.py:23）');
+        expect(r1.rn, 100);
+        expect(r1.rnNeed, 105);
+        expect(r1.sortType, ThreadSort.create);
+        expect(r1.isGood, 0);
+        expect(r1.common.clientType, 2);
+        expect(r1.common.clientVersion, kLegacyVersion);
+        final r2 = FrsPageReqIdl.fromBuffer(multipartPayload(a.bodies[1])).data;
+        expect(r2.pn, 3);
+        expect(r2.rnNeed, 55);
+        expect(r2.sortType, ThreadSort.hot);
+        expect(r2.isGood, 1);
+      },
+    );
   });
 
   group('getPosts 请求形态（pb/page，cmd=302001）', () {
@@ -174,10 +195,17 @@ void main() {
       final a = ScriptedAdapter(<ResponseBody>[pbBody(), pbBody(), pbBody()]);
       final c = scripted(a);
       await c.getPosts(123456, pn: 2, rn: 1);
-      await c.getPosts(123456, rn: 50, sort: PostSort.desc, onlyThreadAuthor: true);
+      await c.getPosts(
+        123456,
+        rn: 50,
+        sort: PostSort.desc,
+        onlyThreadAuthor: true,
+      );
       await c.getPosts(123456, rn: 15);
-      expect(a.requests.first.uri.toString(),
-          'https://$kAppHost/c/f/pb/page?cmd=$kPbPageCmd');
+      expect(
+        a.requests.first.uri.toString(),
+        'https://$kAppHost/c/f/pb/page?cmd=$kPbPageCmd',
+      );
       final d1 = PbPageReqIdl.fromBuffer(multipartPayload(a.bodies[0])).data;
       expect(d1.kz.toInt(), 123456);
       expect(d1.pn, 2);
@@ -202,22 +230,26 @@ void main() {
       expect(c.risk.consecutiveFailures, 0);
     });
 
-    test('errorno≠0 → TiebaServerException + errornoCount/consecutiveFailures/signal',
-        () async {
-      final a = ScriptedAdapter(<ResponseBody>[
-        frsBody(errorno: 110001, errmsg: '登录态失效'),
-      ]);
-      final c = scripted(a);
-      await expectLater(
-        c.getThreads('扫书'),
-        throwsA(isA<TiebaServerException>()
-            .having((e) => e.code, 'code', 110001)
-            .having((e) => e.msg, 'msg', '登录态失效')),
-      );
-      expect(c.risk.errornoCount, 1);
-      expect(c.risk.consecutiveFailures, 1);
-      expect(c.risk.signals.single, contains('errorno=110001'));
-    });
+    test(
+      'errorno≠0 → TiebaServerException + errornoCount/consecutiveFailures/signal',
+      () async {
+        final a = ScriptedAdapter(<ResponseBody>[
+          frsBody(errorno: 110001, errmsg: '登录态失效'),
+        ]);
+        final c = scripted(a);
+        await expectLater(
+          c.getThreads('扫书'),
+          throwsA(
+            isA<TiebaServerException>()
+                .having((e) => e.code, 'code', 110001)
+                .having((e) => e.msg, 'msg', '登录态失效'),
+          ),
+        );
+        expect(c.risk.errornoCount, 1);
+        expect(c.risk.consecutiveFailures, 1);
+        expect(c.risk.signals.single, contains('errorno=110001'));
+      },
+    );
 
     test('空 body（200 零字节）→ 默认实例成功，不误判风控', () async {
       final a = ScriptedAdapter(<ResponseBody>[protoBody(<int>[])]);
@@ -228,38 +260,57 @@ void main() {
   });
 
   group('风控信号（§8.12：验证码/HTTP/网络三类计数）', () {
-    test('content-type text/html → CaptchaDetectedException + captchaCount', () async {
-      final a = ScriptedAdapter(<ResponseBody>[
-        protoBody(utf8.encode('<html><body>安全验证</body></html>'),
-            contentType: 'text/html; charset=utf-8'),
-      ]);
-      final c = scripted(a);
-      await expectLater(c.getThreads('扫书'),
-          throwsA(isA<CaptchaDetectedException>()));
-      expect(c.risk.captchaCount, 1);
-      expect(c.risk.consecutiveFailures, 1);
-      expect(c.risk.signals.single, contains('content-type=text/html'));
-    });
+    test(
+      'content-type text/html → CaptchaDetectedException + captchaCount',
+      () async {
+        final a = ScriptedAdapter(<ResponseBody>[
+          protoBody(
+            utf8.encode('<html><body>安全验证</body></html>'),
+            contentType: 'text/html; charset=utf-8',
+          ),
+        ]);
+        final c = scripted(a);
+        await expectLater(
+          c.getThreads('扫书'),
+          throwsA(isA<CaptchaDetectedException>()),
+        );
+        expect(c.risk.captchaCount, 1);
+        expect(c.risk.consecutiveFailures, 1);
+        expect(c.risk.signals.single, contains('content-type=text/html'));
+      },
+    );
 
     test('body 特征词 wappass（CT 仍是 octet-stream）→ 同样拦截', () async {
       final a = ScriptedAdapter(<ResponseBody>[
         protoBody(utf8.encode('${'x' * 200}wappass.baidu.com${'y' * 2000}')),
       ]);
       final c = scripted(a);
-      await expectLater(c.getThreads('扫书'),
-          throwsA(isA<CaptchaDetectedException>()
-              .having((e) => e.evidence, 'evidence', contains('wappass'))));
+      await expectLater(
+        c.getThreads('扫书'),
+        throwsA(
+          isA<CaptchaDetectedException>().having(
+            (e) => e.evidence,
+            'evidence',
+            contains('wappass'),
+          ),
+        ),
+      );
       expect(c.risk.captchaCount, 1);
     });
 
-    test('HTTP 429 → DioException rethrow + httpErrorCount + 风控特征 signal', () async {
-      final a = ScriptedAdapter(<ResponseBody>[protoBody(<int>[], status: 429)]);
-      final c = scripted(a);
-      await expectLater(c.getThreads('扫书'), throwsA(isA<DioException>()));
-      expect(c.risk.httpErrorCount, 1);
-      expect(c.risk.consecutiveFailures, 1);
-      expect(c.risk.signals.single, contains('(风控特征)'));
-    });
+    test(
+      'HTTP 429 → DioException rethrow + httpErrorCount + 风控特征 signal',
+      () async {
+        final a = ScriptedAdapter(<ResponseBody>[
+          protoBody(<int>[], status: 429),
+        ]);
+        final c = scripted(a);
+        await expectLater(c.getThreads('扫书'), throwsA(isA<DioException>()));
+        expect(c.risk.httpErrorCount, 1);
+        expect(c.risk.consecutiveFailures, 1);
+        expect(c.risk.signals.single, contains('(风控特征)'));
+      },
+    );
 
     test('网络层异常 → networkErrorCount + net_ 前缀 signal，不计 httpError', () async {
       final c = TiebaClient(
@@ -276,8 +327,7 @@ void main() {
   });
 
   group('客户端熔断（连续失败 ≥3）', () {
-    test('三连败后下一次请求零发包直接 CircuitBreakerException + breakerTrips',
-        () async {
+    test('三连败后下一次请求零发包直接 CircuitBreakerException + breakerTrips', () async {
       final a = ScriptedAdapter(<ResponseBody>[
         frsBody(errorno: 1),
         frsBody(errorno: 1),
@@ -285,12 +335,16 @@ void main() {
       ]);
       final c = scripted(a);
       for (var i = 0; i < 3; i++) {
-        await expectLater(c.getThreads('扫书'),
-            throwsA(isA<TiebaServerException>()));
+        await expectLater(
+          c.getThreads('扫书'),
+          throwsA(isA<TiebaServerException>()),
+        );
       }
       expect(c.risk.tripped, isTrue);
-      await expectLater(c.getThreads('扫书'),
-          throwsA(isA<CircuitBreakerException>()));
+      await expectLater(
+        c.getThreads('扫书'),
+        throwsA(isA<CircuitBreakerException>()),
+      );
       expect(a.requests, hasLength(3), reason: '熔断后不得再发包');
       expect(c.risk.breakerTrips, 1);
     });
@@ -335,14 +389,17 @@ void main() {
       m.consecutiveFailures = 3;
       expect(m.tripped, isTrue);
       expect(m.totalAnomalies, 10);
-      expect(
-        m.toJson().keys,
-        [
-          'requests', 'errorno_count', 'captcha_count', 'http_error_count',
-          'network_error_count', 'consecutive_failures', 'breaker_trips',
-          'total_anomalies', 'signals',
-        ],
-      );
+      expect(m.toJson().keys, [
+        'requests',
+        'errorno_count',
+        'captcha_count',
+        'http_error_count',
+        'network_error_count',
+        'consecutive_failures',
+        'breaker_trips',
+        'total_anomalies',
+        'signals',
+      ]);
     });
   });
 

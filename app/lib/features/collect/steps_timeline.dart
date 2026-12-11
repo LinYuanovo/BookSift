@@ -17,7 +17,11 @@ import 'collect_format.dart';
 /// - pending：灰描边 + muted 数字 + 标题 muted w400（index.html:532）；
 /// - 连接线 1.5px border 色，left 11 / top 26 / bottom 0（index.html:520），末步无线。
 class StepsTimeline extends StatelessWidget {
-  const StepsTimeline({super.key, required this.globalStep, this.activeDetail = ''});
+  const StepsTimeline({
+    super.key,
+    required this.globalStep,
+    this.activeDetail = '',
+  });
 
   /// 当前全局步骤（之前 = done，之后 = pending）。
   final CollectStep globalStep;
@@ -44,7 +48,9 @@ class StepsTimeline extends StatelessWidget {
                   child: Container(color: c.border),
                 ),
               Padding(
-                padding: EdgeInsets.only(bottom: step == CollectStep.values.last ? 0 : s.space5),
+                padding: EdgeInsets.only(
+                  bottom: step == CollectStep.values.last ? 0 : s.space5,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -92,7 +98,9 @@ class _StepDot extends StatelessWidget {
     final bool active = cmp == 0;
 
     final Color bg = done ? c.recommend : c.surfaceRaised;
-    final Color borderColor = done ? c.recommend : (active ? c.accent : c.borderStrong);
+    final Color borderColor = done
+        ? c.recommend
+        : (active ? c.accent : c.borderStrong);
     final Widget dot = Container(
       width: 23, // index.html:523
       height: 23,
@@ -100,12 +108,19 @@ class _StepDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: Border.all(color: borderColor, width: 1.5), // index.html:524 border 1.5px
+        border: Border.all(
+          color: borderColor,
+          width: 1.5,
+        ), // index.html:524 border 1.5px
       ),
       child: done
           // 白勾取 surfaceRaised token：light 下 = 设计 #FFFDF8（index.html:527），
           // dark 下自动换深勾保证与 recommend 底对比。
-          ? AppIcon('check', size: 12, color: c.surfaceRaised) // index.html:1635 ic.xs 12px
+          ? AppIcon(
+              'check',
+              size: 12,
+              color: c.surfaceRaised,
+            ) // index.html:1635 ic.xs 12px
           : Text(
               '${step.number}',
               style: t.label.copyWith(
@@ -127,10 +142,7 @@ class _StepDot extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         clipBehavior: Clip.none,
-        children: <Widget>[
-          _PulseHalo(),
-          dot,
-        ],
+        children: <Widget>[_PulseHalo(), dot],
       ),
     );
   }
@@ -141,7 +153,8 @@ class _PulseHalo extends StatefulWidget {
   State<_PulseHalo> createState() => _PulseHaloState();
 }
 
-class _PulseHaloState extends State<_PulseHalo> with SingleTickerProviderStateMixin {
+class _PulseHaloState extends State<_PulseHalo>
+    with SingleTickerProviderStateMixin {
   // 周期取 AppMotionTheme.pulse（= index.html:528 pulseRing 1.6s，token 治理 §6.2：
   // 组件不硬编码毫秒数）；reduceMotion 退化集 pulse=0 → 不 repeat，静态渲染。
   late final AnimationController _controller = AnimationController(vsync: this);
@@ -153,7 +166,8 @@ class _PulseHaloState extends State<_PulseHalo> with SingleTickerProviderStateMi
     if (motion.pulse > Duration.zero) {
       _controller.duration = motion.pulse;
     }
-    if (motion.reduceMotion || (_controller.duration ?? Duration.zero) == Duration.zero) {
+    if (motion.reduceMotion ||
+        (_controller.duration ?? Duration.zero) == Duration.zero) {
       // reduceMotion 中途开启（系统开关/主题切换触发本回调）：停掉已 repeat 的控制器，退化静态。
       if (_controller.isAnimating) {
         _controller.stop();
@@ -187,7 +201,10 @@ class _PulseHaloState extends State<_PulseHalo> with SingleTickerProviderStateMi
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: <BoxShadow>[
-              BoxShadow(color: c.accent.withValues(alpha: 0.35 * (1 - p)), spreadRadius: 6 * p),
+              BoxShadow(
+                color: c.accent.withValues(alpha: 0.35 * (1 - p)),
+                spreadRadius: 6 * p,
+              ),
             ],
           ),
         );
@@ -198,7 +215,11 @@ class _PulseHaloState extends State<_PulseHalo> with SingleTickerProviderStateMi
 
 /// 步骤文字（b = body-strong 14px；small = caption muted，index.html:530–532）。
 class _StepText extends StatelessWidget {
-  const _StepText({required this.step, required this.state, required this.detail});
+  const _StepText({
+    required this.step,
+    required this.state,
+    required this.detail,
+  });
 
   final CollectStep step;
   final _StepState state;
@@ -217,11 +238,17 @@ class _StepText extends StatelessWidget {
           style: t.bodyStrong.copyWith(
             fontSize: 14, // index.html:530 font-size:14px
             color: pending ? c.textMuted : c.text,
-            fontWeight: pending ? FontWeight.w400 : FontWeight.w500, // index.html:532
+            fontWeight: pending
+                ? FontWeight.w400
+                : FontWeight.w500, // index.html:532
           ),
         ),
         Text(
-          stepSubtitle(step, active: state == _StepState.active, detail: detail),
+          stepSubtitle(
+            step,
+            active: state == _StepState.active,
+            detail: detail,
+          ),
           style: t.caption.copyWith(color: c.textMuted),
         ),
       ],

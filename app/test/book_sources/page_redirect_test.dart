@@ -80,5 +80,4 @@ target[method]('/'+piece()+'?mod=viewthread&t'+callerName('ignored')+'=385404&_d
       isNull,
     );
   });
-
 }

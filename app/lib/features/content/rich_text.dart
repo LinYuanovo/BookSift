@@ -24,7 +24,9 @@ final RegExp _bookPattern = RegExp(r'《([^《》\n]{1,40})》');
 /// 字符类必须是白名单而非 `[^\s《》…]` 黑名单：黑名单会把 `https://a.b/c。下一句`
 /// 整段吞进链接（中文句号与汉字都不在排除集里），点击复制得到脏 URL。
 /// 取值 = RFC 3986 保留/非保留字符集，天然排除全部非 ASCII。
-final RegExp _urlPattern = RegExp(r"https?://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+");
+final RegExp _urlPattern = RegExp(
+  r"https?://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+",
+);
 
 const String _urlTrailingCut = '.,;:!?，。；：！？、)]}】>"\'…';
 
@@ -180,7 +182,10 @@ class _FloorRichTextState extends State<FloorRichText> {
       return _wordHighlighted(text, base);
     }
     final AppColors c = AppColors.of(context);
-    final RegExp re = RegExp(RegExp.escape(widget.searchWord), caseSensitive: false);
+    final RegExp re = RegExp(
+      RegExp.escape(widget.searchWord),
+      caseSensitive: false,
+    );
     final List<TextSpan> spans = <TextSpan>[];
     int cursor = 0;
     for (final RegExpMatch m in re.allMatches(text)) {
@@ -189,14 +194,16 @@ class _FloorRichTextState extends State<FloorRichText> {
       }
       final int k = _searchCursor++;
       final bool focused = k == widget.searchFocusIndex;
-      spans.add(TextSpan(
-        text: m.group(0),
-        // 当前命中：accent 底 + onAccent 字色（对比度由 token 保证）；普通命中琥珀底不改字色。
-        style: base.copyWith(
-          background: Paint()..color = focused ? c.accent : c.highlight,
-          color: focused ? c.onAccent : null,
+      spans.add(
+        TextSpan(
+          text: m.group(0),
+          // 当前命中：accent 底 + onAccent 字色（对比度由 token 保证）；普通命中琥珀底不改字色。
+          style: base.copyWith(
+            background: Paint()..color = focused ? c.accent : c.highlight,
+            color: focused ? c.onAccent : null,
+          ),
         ),
-      ));
+      );
       cursor = m.end;
     }
     if (cursor < text.length) {
@@ -207,7 +214,9 @@ class _FloorRichTextState extends State<FloorRichText> {
 
   /// 外部搜索词逐词 IGNORE_CASE 琥珀高亮（§5.6 渲染管线 4；页内搜索命中间隙也用）。
   List<TextSpan> _wordHighlighted(String text, TextStyle base) {
-    final List<String> words = widget.highlightWords.where((String w) => w.trim().isNotEmpty).toList();
+    final List<String> words = widget.highlightWords
+        .where((String w) => w.trim().isNotEmpty)
+        .toList();
     if (words.isEmpty) {
       return <TextSpan>[TextSpan(text: text)];
     }
@@ -221,7 +230,12 @@ class _FloorRichTextState extends State<FloorRichText> {
       if (m.start > cursor) {
         spans.add(TextSpan(text: text.substring(cursor, m.start)));
       }
-      spans.add(TextSpan(text: m.group(0), style: base.copyWith(background: bg)));
+      spans.add(
+        TextSpan(
+          text: m.group(0),
+          style: base.copyWith(background: bg),
+        ),
+      );
       cursor = m.end;
     }
     if (cursor < text.length) {
@@ -249,44 +263,56 @@ class _FloorRichTextState extends State<FloorRichText> {
           if (widget.selectable) {
             // P1-6 选择模式：书名并入连续文本流（《》原样可复制）。
             // 桌面档额外挂 recognizer：单击跳书名搜索（长按让位给选词）。
-            spans.add(TextSpan(
-              text: '《$name》',
-              style: base.copyWith(color: c.bookname, fontWeight: FontWeight.w600),
-              recognizer: widget.keepTapWhileSelectable
-                  ? _tap(() => widget.onBookTap(name))
-                  : null,
-            ));
-          } else {
-            spans.add(WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: _BookSpan(
-                name: name,
-                style: t.bodyRich.copyWith(color: c.bookname, fontWeight: FontWeight.w600),
-                onTap: () => widget.onBookTap(name),
-                onLongPress: () {
-                  Clipboard.setData(ClipboardData(text: name));
-                  showAppToast(context, '书名已复制到剪贴板');
-                },
+            spans.add(
+              TextSpan(
+                text: '《$name》',
+                style: base.copyWith(
+                  color: c.bookname,
+                  fontWeight: FontWeight.w600,
+                ),
+                recognizer: widget.keepTapWhileSelectable
+                    ? _tap(() => widget.onBookTap(name))
+                    : null,
               ),
-            ));
+            );
+          } else {
+            spans.add(
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: _BookSpan(
+                  name: name,
+                  style: t.bodyRich.copyWith(
+                    color: c.bookname,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onTap: () => widget.onBookTap(name),
+                  onLongPress: () {
+                    Clipboard.setData(ClipboardData(text: name));
+                    showAppToast(context, '书名已复制到剪贴板');
+                  },
+                ),
+              ),
+            );
           }
         case UrlSegment(:final String url):
-          spans.add(TextSpan(
-            text: url,
-            style: base.copyWith(
-              color: c.info,
-              decoration: TextDecoration.underline,
-              decorationColor: c.info,
+          spans.add(
+            TextSpan(
+              text: url,
+              style: base.copyWith(
+                color: c.info,
+                decoration: TextDecoration.underline,
+                decorationColor: c.info,
+              ),
+              // P1-6 选择模式：链接点击复制暂停（recognizer 不挂载），样式保持视觉连续；
+              // 桌面档保留单击复制（拖选仍可用）。
+              recognizer: widget.selectable && !widget.keepTapWhileSelectable
+                  ? null
+                  : _tap(() {
+                      Clipboard.setData(ClipboardData(text: url));
+                      showAppToast(context, '链接已复制到剪贴板');
+                    }),
             ),
-            // P1-6 选择模式：链接点击复制暂停（recognizer 不挂载），样式保持视觉连续；
-            // 桌面档保留单击复制（拖选仍可用）。
-            recognizer: widget.selectable && !widget.keepTapWhileSelectable
-                ? null
-                : _tap(() {
-                    Clipboard.setData(ClipboardData(text: url));
-                    showAppToast(context, '链接已复制到剪贴板');
-                  }),
-          ));
+          );
       }
     }
     return Text.rich(TextSpan(style: base, children: spans));
@@ -295,7 +321,12 @@ class _FloorRichTextState extends State<FloorRichText> {
 
 /// 《书名》可点 span（MI-3：InkWell 涟漪即时触发，不等待播完）。
 class _BookSpan extends StatelessWidget {
-  const _BookSpan({required this.name, required this.style, required this.onTap, required this.onLongPress});
+  const _BookSpan({
+    required this.name,
+    required this.style,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
   final String name;
   final TextStyle style;
@@ -338,9 +369,16 @@ class FloorHeader extends StatelessWidget {
       child: Row(
         children: <Widget>[
           // 楼层头圆点 = 装饰色块（设计 dot-sep 语汇 index.html:669），非结构图标，不用 Material Icon。
-          Container(width: 7, height: 7, decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle)),
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
+          ),
           SizedBox(width: s.space2),
-          Text('$seq楼', style: t.label.copyWith(color: c.textMuted, letterSpacing: 0)),
+          Text(
+            '$seq楼',
+            style: t.label.copyWith(color: c.textMuted, letterSpacing: 0),
+          ),
         ],
       ),
     );

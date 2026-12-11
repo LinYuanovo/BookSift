@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show TargetPlatform, debugDefaultTargetPlatformOverride;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,71 +40,102 @@ void main() {
       repo = FakeBookRepository(library: demoLibrary());
     });
 
-    testWidgets('AppBar 开关进入/退出选择模式 + 逐楼层 SelectionArea + AppBar 零 Material Icon',
-        (WidgetTester tester) async {
-      useSurface(tester);
-      await tester.pumpWidget(testApp(repo, home: const ContentDetailPage(selection: PostSelection(postId: 7))));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'AppBar 开关进入/退出选择模式 + 逐楼层 SelectionArea + AppBar 零 Material Icon',
+      (WidgetTester tester) async {
+        useSurface(tester);
+        await tester.pumpWidget(
+          testApp(
+            repo,
+            home: const ContentDetailPage(selection: PostSelection(postId: 7)),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // 阅读模式：无 SelectionArea，书名 = 独立可点 span（InkWell 承载的 Text）。
-      // 限定正文：头部书目 chip 也渲染《篡水浒》（PostBookChip）。
-      expect(find.byType(SelectionArea), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(FloorRichText),
-          matching: find.text('《篡水浒》'),
-        ),
-        findsOneWidget,
-      );
+        // 阅读模式：无 SelectionArea，书名 = 独立可点 span（InkWell 承载的 Text）。
+        // 限定正文：头部书目 chip 也渲染《篡水浒》（PostBookChip）。
+        expect(find.byType(SelectionArea), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(FloorRichText),
+            matching: find.text('《篡水浒》'),
+          ),
+          findsOneWidget,
+        );
 
-      // 切换钮 = 设计 SVG copy.svg（20px → 非 -s 档）；AppBar（home 挂具不可 pop → 无返回键）
-      // 零 Material Icon，恰两枚 SVG（自由复制 + 更多）。
-      final Finder toggle = find.byTooltip('自由复制');
-      expect(toggle, findsOneWidget);
-      expect(
-        tester.widget<AppIcon>(find.descendant(of: toggle, matching: find.byType(AppIcon))).assetName,
-        'assets/icons/copy.svg',
-      );
-      expect(find.descendant(of: find.byType(AppBar), matching: find.byType(Icon)), findsNothing);
-      expect(find.descendant(of: find.byType(AppBar), matching: find.byType(SvgPicture)), findsNWidgets(2));
+        // 切换钮 = 设计 SVG copy.svg（20px → 非 -s 档）；AppBar（home 挂具不可 pop → 无返回键）
+        // 零 Material Icon，恰两枚 SVG（自由复制 + 更多）。
+        final Finder toggle = find.byTooltip('自由复制');
+        expect(toggle, findsOneWidget);
+        expect(
+          tester
+              .widget<AppIcon>(
+                find.descendant(of: toggle, matching: find.byType(AppIcon)),
+              )
+              .assetName,
+          'assets/icons/copy.svg',
+        );
+        expect(
+          find.descendant(of: find.byType(AppBar), matching: find.byType(Icon)),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byType(SvgPicture),
+          ),
+          findsNWidgets(2),
+        );
 
-      // 进入选择模式：帖 7 两楼 → 两个 SelectionArea；书名 WidgetSpan+InkWell 已撤。
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
-      expect(find.byType(SelectionArea), findsNWidgets(2));
-      expect(
-        find.descendant(
-          of: find.byType(FloorRichText),
-          matching: find.text('《篡水浒》'),
-        ),
-        findsNothing,
-        reason: '书名降级为可选纯文本 span（头部书目 chip 不算正文）',
-      );
-      expect(find.textContaining('本期主推'), findsOneWidget, reason: '楼层富文本仍在（Text.rich）');
+        // 进入选择模式：帖 7 两楼 → 两个 SelectionArea；书名 WidgetSpan+InkWell 已撤。
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(find.byType(SelectionArea), findsNWidgets(2));
+        expect(
+          find.descendant(
+            of: find.byType(FloorRichText),
+            matching: find.text('《篡水浒》'),
+          ),
+          findsNothing,
+          reason: '书名降级为可选纯文本 span（头部书目 chip 不算正文）',
+        );
+        expect(
+          find.textContaining('本期主推'),
+          findsOneWidget,
+          reason: '楼层富文本仍在（Text.rich）',
+        );
 
-      // 退出钮换 close.svg，AppBar 仍零 Material Icon。
-      final Finder exit = find.byTooltip('退出自由复制');
-      expect(exit, findsOneWidget);
-      expect(
-        tester.widget<AppIcon>(find.descendant(of: exit, matching: find.byType(AppIcon))).assetName,
-        'assets/icons/close.svg',
-      );
-      expect(find.descendant(of: find.byType(AppBar), matching: find.byType(Icon)), findsNothing);
+        // 退出钮换 close.svg，AppBar 仍零 Material Icon。
+        final Finder exit = find.byTooltip('退出自由复制');
+        expect(exit, findsOneWidget);
+        expect(
+          tester
+              .widget<AppIcon>(
+                find.descendant(of: exit, matching: find.byType(AppIcon)),
+              )
+              .assetName,
+          'assets/icons/close.svg',
+        );
+        expect(
+          find.descendant(of: find.byType(AppBar), matching: find.byType(Icon)),
+          findsNothing,
+        );
 
-      // 退出 → 回阅读模式，手势 span 复原（头部书目 chip 恒在，限定正文断言）。
-      await tester.tap(exit);
-      await tester.pumpAndSettle();
-      expect(find.byType(SelectionArea), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byType(FloorRichText),
-          matching: find.text('《篡水浒》'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.byTooltip('自由复制'), findsOneWidget);
-      await dismissSnackBars(tester);
-    });
+        // 退出 → 回阅读模式，手势 span 复原（头部书目 chip 恒在，限定正文断言）。
+        await tester.tap(exit);
+        await tester.pumpAndSettle();
+        expect(find.byType(SelectionArea), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(FloorRichText),
+            matching: find.text('《篡水浒》'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byTooltip('自由复制'), findsOneWidget);
+        await dismissSnackBars(tester);
+      },
+    );
 
     testWidgets('长按楼层正文 → 进入选择模式（P1-6 主入口）', (WidgetTester tester) async {
       useSurface(tester);
@@ -121,7 +153,9 @@ void main() {
       await dismissSnackBars(tester);
     });
 
-    testWidgets('选择模式书名/URL 点击手势暂停；退出恢复 §5.6 再搜闭环', (WidgetTester tester) async {
+    testWidgets('选择模式书名/URL 点击手势暂停；退出恢复 §5.6 再搜闭环', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       await tester.pumpWidget(testApp(repo, initial: '/post/7'));
       await tester.pumpAndSettle();
@@ -131,7 +165,11 @@ void main() {
 
       // 结构性暂停：无 WidgetSpan 残留；书名 span（《》原样、bookname 色保持）与 URL span
       // （info 色下划线保持）recognizer 一律 null。
-      TextSpan? spanOf(String floorMatch, String spanMatch, {bool prefix = false}) {
+      TextSpan? spanOf(
+        String floorMatch,
+        String spanMatch, {
+        bool prefix = false,
+      }) {
         final Text rich = tester.widget<Text>(find.textContaining(floorMatch));
         TextSpan? found;
         bool hasWidgetSpan = false;
@@ -140,12 +178,18 @@ void main() {
             hasWidgetSpan = true;
           }
           if (span is TextSpan &&
-              (prefix ? (span.text ?? '').startsWith(spanMatch) : span.text == spanMatch)) {
+              (prefix
+                  ? (span.text ?? '').startsWith(spanMatch)
+                  : span.text == spanMatch)) {
             found = span;
           }
           return true;
         });
-        expect(hasWidgetSpan, isFalse, reason: '选择模式不得残留 WidgetSpan+InkWell 书名');
+        expect(
+          hasWidgetSpan,
+          isFalse,
+          reason: '选择模式不得残留 WidgetSpan+InkWell 书名',
+        );
         return found;
       }
 
@@ -176,18 +220,28 @@ void main() {
 
       await tester.tap(bodyBook);
       await tester.pumpAndSettle();
-      final SearchDraft draft = containerOf(tester, find.byType(SearchPage)).read(searchDraftProvider);
+      final SearchDraft draft = containerOf(
+        tester,
+        find.byType(SearchPage),
+      ).read(searchDraftProvider);
       expect(draft.filter.query, '篡水浒');
       expect(draft.submitted, isTrue);
       await dismissSnackBars(tester);
     });
 
-    testWidgets('embedded 右槽形态：开关与长按入口同样生效（§9.7 双形态兼容）', (WidgetTester tester) async {
+    testWidgets('embedded 右槽形态：开关与长按入口同样生效（§9.7 双形态兼容）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
-      await tester.pumpWidget(testApp(
-        repo,
-        home: const ContentDetailPage(selection: PostSelection(postId: 7), embedded: true),
-      ));
+      await tester.pumpWidget(
+        testApp(
+          repo,
+          home: const ContentDetailPage(
+            selection: PostSelection(postId: 7),
+            embedded: true,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('自由复制'));
@@ -207,12 +261,18 @@ void main() {
 
     testWidgets('选择模式不吞上下帖横滑（逐楼层包裹：非正文区拖拽仍翻页）', (WidgetTester tester) async {
       useSurface(tester);
-      await tester.pumpWidget(testApp(
-        repo,
-        home: const ContentDetailPage(
-          selection: PostSelection(postId: 7, siblings: <int>[7, 14403], position: 0),
+      await tester.pumpWidget(
+        testApp(
+          repo,
+          home: const ContentDetailPage(
+            selection: PostSelection(
+              postId: 7,
+              siblings: <int>[7, 14403],
+              position: 0,
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(find.text('帖子详情 1/2'), findsOneWidget);
 
@@ -230,7 +290,9 @@ void main() {
       await dismissSnackBars(tester);
     });
 
-    testWidgets('任务 6 反馈：进出各一条 toast，楼层流无固定提示条（正文不被下压）', (WidgetTester tester) async {
+    testWidgets('任务 6 反馈：进出各一条 toast，楼层流无固定提示条（正文不被下压）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       await tester.pumpWidget(testApp(repo, initial: '/post/7'));
       await tester.pumpAndSettle();
@@ -242,7 +304,11 @@ void main() {
       // 进入：弹一条用法说明 toast；固定提示条已删除。
       await tester.tap(find.byTooltip('自由复制'));
       await tester.pumpAndSettle();
-      expect(find.text('已开启文字选择：长按楼层正文即可选词复制'), findsOneWidget, reason: '进入 toast 用法说明');
+      expect(
+        find.text('已开启文字选择：长按楼层正文即可选词复制'),
+        findsOneWidget,
+        reason: '进入 toast 用法说明',
+      );
       expect(
         find.text('自由复制模式：长按楼层正文选择文字'),
         findsNothing,
@@ -252,7 +318,11 @@ void main() {
 
       // toast 自行淡出后页面不残留提示；选择模式本身仍在（页面级状态）。
       await dismissSnackBars(tester);
-      expect(find.text('已开启文字选择：长按楼层正文即可选词复制'), findsNothing, reason: 'toast 自行消失');
+      expect(
+        find.text('已开启文字选择：长按楼层正文即可选词复制'),
+        findsNothing,
+        reason: 'toast 自行消失',
+      );
       expect(find.byType(SelectionArea), findsNWidgets(2), reason: '选择模式持续有效');
 
       // 退出：再弹一条 toast（AppBar 开关是同一出口）；SelectionArea 撤销。
@@ -272,17 +342,30 @@ void main() {
     late FakeBookRepository repo;
     setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
-    testWidgets('Windows：默认逐楼层 SelectionArea；书名可整段复制且单击仍能搜索', (WidgetTester tester) async {
+    testWidgets('Windows：默认逐楼层 SelectionArea；书名可整段复制且单击仍能搜索', (
+      WidgetTester tester,
+    ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       try {
         useSurface(tester, width: 1440, height: 900);
         await tester.pumpWidget(
-          testApp(repo, home: const ContentDetailPage(selection: PostSelection(postId: 7))),
+          testApp(
+            repo,
+            home: const ContentDetailPage(selection: PostSelection(postId: 7)),
+          ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(SelectionArea), findsNWidgets(2), reason: '未点开关就已可选中');
-        expect(find.byTooltip('自由复制'), findsOneWidget, reason: 'AppBar 开关仍在（切成「纯复制」档）');
+        expect(
+          find.byType(SelectionArea),
+          findsNWidgets(2),
+          reason: '未点开关就已可选中',
+        );
+        expect(
+          find.byTooltip('自由复制'),
+          findsOneWidget,
+          reason: 'AppBar 开关仍在（切成「纯复制」档）',
+        );
 
         bool hasWidgetSpan = false;
         TextSpan? bookSpan;
@@ -296,7 +379,11 @@ void main() {
           }
           return true;
         });
-        expect(hasWidgetSpan, isFalse, reason: '书名不能再用 WidgetSpan+InkWell，否则整段复制会漏掉书名');
+        expect(
+          hasWidgetSpan,
+          isFalse,
+          reason: '书名不能再用 WidgetSpan+InkWell，否则整段复制会漏掉书名',
+        );
         expect(bookSpan, isNotNull, reason: '书名并回文本流');
         expect(bookSpan!.recognizer, isNotNull, reason: '桌面档单击书名仍要能跳搜索');
       } finally {
@@ -307,7 +394,10 @@ void main() {
     testWidgets('Android：默认仍不可选中（保持长按进模式）', (WidgetTester tester) async {
       useSurface(tester);
       await tester.pumpWidget(
-        testApp(repo, home: const ContentDetailPage(selection: PostSelection(postId: 7))),
+        testApp(
+          repo,
+          home: const ContentDetailPage(selection: PostSelection(postId: 7)),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byType(SelectionArea), findsNothing);

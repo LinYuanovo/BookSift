@@ -27,10 +27,14 @@ const int _entryTarget = 2000;
 const String _defaultSeed = '../work/seed_pack/_build/seed_lite.db';
 
 Future<void> main(List<String> args) async {
-  final String seedPath = args.isNotEmpty ? args[0] : File(_defaultSeed).absolute.path;
+  final String seedPath = args.isNotEmpty
+      ? args[0]
+      : File(_defaultSeed).absolute.path;
   if (!File(seedPath).existsSync()) {
-    stderr.writeln('源库不存在: $seedPath'
-        '（先在 app/ 下跑 dart run tool/bake_clean_seed.dart）');
+    stderr.writeln(
+      '源库不存在: $seedPath'
+      '（先在 app/ 下跑 dart run tool/bake_clean_seed.dart）',
+    );
     exitCode = 1;
     return;
   }
@@ -43,21 +47,28 @@ Future<void> main(List<String> args) async {
   final AppDatabase db = AppDatabase(NativeDatabase(out));
   // 触发 onCreate：createAll + FTS5 虚拟表/触发器 + user_version = schemaVersion。
   await db.customSelect('SELECT 1').get();
-  await db.customStatement("ATTACH DATABASE '${seedPath.replaceAll("'", "''")}' AS seed");
+  await db.customStatement(
+    "ATTACH DATABASE '${seedPath.replaceAll("'", "''")}' AS seed",
+  );
 
   Future<void> exec(String sql) => db.customStatement(sql);
   Future<int> scalar(String sql) async =>
-      ((await db.customSelect(sql).get()).single.data.values.first as num).toInt();
+      ((await db.customSelect(sql).get()).single.data.values.first as num)
+          .toInt();
 
   // 源库必须已带 v3 分类列（= 清洗库形态）；缺列说明传了未清洗的 seed_lite.db，
   // 继续下去会静默退回粗分类，故硬失败而不是兜底派生。
-  final List<QueryRow> seedPostCols =
-      await db.customSelect('PRAGMA seed.table_info(posts)').get();
-  final Set<String> colNames =
-      seedPostCols.map((QueryRow r) => r.data['name'] as String).toSet();
+  final List<QueryRow> seedPostCols = await db
+      .customSelect('PRAGMA seed.table_info(posts)')
+      .get();
+  final Set<String> colNames = seedPostCols
+      .map((QueryRow r) => r.data['name'] as String)
+      .toSet();
   if (!colNames.contains('post_kind') || !colNames.contains('recommend_flag')) {
-    stderr.writeln('源库 posts 缺 post_kind/recommend_flag：$seedPath\n'
-        '本工具直迁 v3 分类结果，请先跑 dart run tool/bake_clean_seed.dart 生成清洗库。');
+    stderr.writeln(
+      '源库 posts 缺 post_kind/recommend_flag：$seedPath\n'
+      '本工具直迁 v3 分类结果，请先跑 dart run tool/bake_clean_seed.dart 生成清洗库。',
+    );
     await db.close();
     exitCode = 1;
     return;
@@ -74,16 +85,32 @@ Future<void> main(List<String> args) async {
     SELECT be.id FROM seed.book_entries be JOIN seed.posts p ON p.id = be.post_ref
     WHERE p.post_kind = '排雷' LIMIT 300''');
   // b) 大佬评级三档（book_grade → recommend_flag 映射的展示来源）。
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE book_grade='#FF0000' ORDER BY date DESC LIMIT 120");
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE book_grade='#11850A' ORDER BY date DESC LIMIT 120");
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE book_grade='#000000' ORDER BY date DESC LIMIT 80");
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE book_grade='#FF0000' ORDER BY date DESC LIMIT 120",
+  );
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE book_grade='#11850A' ORDER BY date DESC LIMIT 120",
+  );
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE book_grade='#000000' ORDER BY date DESC LIMIT 80",
+  );
   // c) 求书/日常类别。
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE category='求书' LIMIT 120");
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE category='日常' LIMIT 120");
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE category='求书' LIMIT 120",
+  );
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE category='日常' LIMIT 120",
+  );
   // d) 稀有渠道全量（两吧/龙空论坛）+ 丫丫书屋抽样。
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE channel='两吧'");
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE channel='龙空论坛'");
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE channel='丫丫书屋' LIMIT 100");
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE channel='两吧'",
+  );
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE channel='龙空论坛'",
+  );
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE channel='丫丫书屋' LIMIT 100",
+  );
   // e) Top 热门书组（≥40 条）各取 ≤15 条：热门榜/搜索组卡计数语料（世子很凶 188 等）。
   await exec('''
     INSERT OR IGNORE INTO sel_e
@@ -94,7 +121,9 @@ Future<void> main(List<String> args) async {
       FROM seed.book_entries be WHERE be.book_group_id IS NOT NULL
     ) WHERE rn <= 15 AND cnt >= 40 ORDER BY cnt DESC LIMIT 450''');
   // f) 近期条目（2025-03 起）：热门榜「本年/本月/近30天」时段（锚 2025-04-30）语料。
-  await exec("INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE date >= '2025-03-01' ORDER BY date DESC LIMIT 250");
+  await exec(
+    "INSERT OR IGNORE INTO sel_e SELECT id FROM seed.book_entries WHERE date >= '2025-03-01' ORDER BY date DESC LIMIT 250",
+  );
   // g) 富推荐语条目（书聚合页评价卡语料）。
   await exec('''
     INSERT OR IGNORE INTO sel_e
@@ -105,7 +134,9 @@ Future<void> main(List<String> args) async {
   // 修到恰好 2000：超出按插入序裁剪，不足随机补满。
   int selected = await scalar('SELECT COUNT(*) FROM sel_e');
   if (selected > _entryTarget) {
-    await exec('DELETE FROM sel_e WHERE id NOT IN (SELECT id FROM sel_e ORDER BY rowid LIMIT $_entryTarget)');
+    await exec(
+      'DELETE FROM sel_e WHERE id NOT IN (SELECT id FROM sel_e ORDER BY rowid LIMIT $_entryTarget)',
+    );
   } else if (selected < _entryTarget) {
     await exec('''
       INSERT OR IGNORE INTO sel_e
@@ -119,9 +150,11 @@ Future<void> main(List<String> args) async {
     INSERT OR IGNORE INTO sel_p
     SELECT DISTINCT be.post_ref FROM seed.book_entries be
     JOIN sel_e ON sel_e.id = be.id WHERE be.post_ref IS NOT NULL''');
-  await exec('''
+  await exec(
+    '''
     INSERT OR IGNORE INTO sel_p
-    SELECT id FROM seed.posts WHERE date >= '2025-01-01' ORDER BY date DESC LIMIT 60''');
+    SELECT id FROM seed.posts WHERE date >= '2025-01-01' ORDER BY date DESC LIMIT 60''',
+  );
 
   // 楼层抽样（floor_fts trigram 索引 ≈ 10× 文本，控制 fixture 体积）：
   // 全部帖首楼 + 40 个详情样本帖（20 排雷 + 20 最新）深楼层 + 条目引用楼层 + URL 楼层。
@@ -157,7 +190,9 @@ Future<void> main(List<String> args) async {
     JOIN seed.book_entries be ON be.floor_ref = f.id JOIN sel_e ON sel_e.id = be.id
     WHERE f.char_count <= 600 LIMIT 600''');
   await exec('CREATE TEMP TABLE sel_i (id INTEGER PRIMARY KEY)');
-  await exec('INSERT OR IGNORE INTO sel_i SELECT i.id FROM seed.images i JOIN sel_f ON sel_f.id = i.floor_id');
+  await exec(
+    'INSERT OR IGNORE INTO sel_i SELECT i.id FROM seed.images i JOIN sel_f ON sel_f.id = i.floor_id',
+  );
   await exec('CREATE TEMP TABLE sel_g (id INTEGER PRIMARY KEY)');
   await exec('''
     INSERT OR IGNORE INTO sel_g
@@ -260,23 +295,44 @@ Future<void> main(List<String> args) async {
     'images': await scalar('SELECT COUNT(*) FROM images'),
     'book_groups': await scalar('SELECT COUNT(*) FROM book_groups'),
     'kind_排雷': await scalar("SELECT COUNT(*) FROM posts WHERE post_kind='排雷'"),
-    'cat_排雷': await scalar("SELECT COUNT(*) FROM book_entries WHERE category='排雷'"),
-    'cat_求书': await scalar("SELECT COUNT(*) FROM book_entries WHERE category='求书'"),
-    'cat_日常': await scalar("SELECT COUNT(*) FROM book_entries WHERE category='日常'"),
-    'origin_collected': await scalar("SELECT COUNT(*) FROM book_entries WHERE origin='collected'"),
-    'origin_imported': await scalar("SELECT COUNT(*) FROM book_entries WHERE origin='imported'"),
+    'cat_排雷': await scalar(
+      "SELECT COUNT(*) FROM book_entries WHERE category='排雷'",
+    ),
+    'cat_求书': await scalar(
+      "SELECT COUNT(*) FROM book_entries WHERE category='求书'",
+    ),
+    'cat_日常': await scalar(
+      "SELECT COUNT(*) FROM book_entries WHERE category='日常'",
+    ),
+    'origin_collected': await scalar(
+      "SELECT COUNT(*) FROM book_entries WHERE origin='collected'",
+    ),
+    'origin_imported': await scalar(
+      "SELECT COUNT(*) FROM book_entries WHERE origin='imported'",
+    ),
     'fts_rows': await scalar('SELECT COUNT(*) FROM book_fts'),
     'floor_fts_rows': await scalar('SELECT COUNT(*) FROM floor_fts'),
-    'fts_3gram_hits': await scalar("SELECT COUNT(*) FROM book_fts WHERE book_fts MATCH '\"十日终焉\"'"),
-    'entries_2025_04': await scalar("SELECT COUNT(*) FROM book_entries WHERE date >= '2025-04-01' AND date < '2025-05-01'"),
-    'date_groups': await scalar('SELECT COUNT(DISTINCT date) FROM posts WHERE date IS NOT NULL'),
+    'fts_3gram_hits': await scalar(
+      "SELECT COUNT(*) FROM book_fts WHERE book_fts MATCH '\"十日终焉\"'",
+    ),
+    'entries_2025_04': await scalar(
+      "SELECT COUNT(*) FROM book_entries WHERE date >= '2025-04-01' AND date < '2025-05-01'",
+    ),
+    'date_groups': await scalar(
+      'SELECT COUNT(DISTINCT date) FROM posts WHERE date IS NOT NULL',
+    ),
   };
   await db.close();
 
-  stdout.writeln('dev_seed.db 生成完毕: ${out.path} (${(out.lengthSync() / 1048576).toStringAsFixed(2)} MB)');
-  stdout.writeln('user_version=$userVersion (须为 $expectedVersion) selected=$selected');
+  stdout.writeln(
+    'dev_seed.db 生成完毕: ${out.path} (${(out.lengthSync() / 1048576).toStringAsFixed(2)} MB)',
+  );
+  stdout.writeln(
+    'user_version=$userVersion (须为 $expectedVersion) selected=$selected',
+  );
   counts.forEach((String k, int v) => stdout.writeln('  $k = $v'));
-  if (userVersion != expectedVersion || counts['book_entries'] != _entryTarget) {
+  if (userVersion != expectedVersion ||
+      counts['book_entries'] != _entryTarget) {
     exitCode = 1;
   }
 }

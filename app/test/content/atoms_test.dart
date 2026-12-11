@@ -25,13 +25,15 @@ import '../support/harness.dart';
 
 /// 用明色主题包裹单个原子（AppColors/AppTypography/AppSpacing 扩展均来自 BookTheme.light）。
 Widget _atom(Widget child) => MaterialApp(
-      theme: BookTheme.light,
-      home: Scaffold(body: Center(child: child)),
-    );
+  theme: BookTheme.light,
+  home: Scaffold(body: Center(child: child)),
+);
 
 void main() {
   group('CountDuo（设计 04 行 1449–1452 / CSS 542–555）', () {
-    testWidgets('数字在前、标签在后 + 零 Material Icon（Icons.circle 已删）', (WidgetTester tester) async {
+    testWidgets('数字在前、标签在后 + 零 Material Icon（Icons.circle 已删）', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(_atom(const CountDuo(recommend: 5, avoid: 1)));
       await tester.pumpAndSettle();
 
@@ -49,11 +51,19 @@ void main() {
       expect(avoidLabel, findsOneWidget);
 
       // 数字在前：数字 x 坐标严格小于同侧标签 x 坐标。
-      expect(tester.getTopLeft(recNum).dx, lessThan(tester.getTopLeft(recLabel).dx));
-      expect(tester.getTopLeft(avoidNum).dx, lessThan(tester.getTopLeft(avoidLabel).dx));
+      expect(
+        tester.getTopLeft(recNum).dx,
+        lessThan(tester.getTopLeft(recLabel).dx),
+      );
+      expect(
+        tester.getTopLeft(avoidNum).dx,
+        lessThan(tester.getTopLeft(avoidLabel).dx),
+      );
     });
 
-    testWidgets('数字 = 衬线 700 17px tabular，推荐绿 / 排雷红（CSS 553–555）', (WidgetTester tester) async {
+    testWidgets('数字 = 衬线 700 17px tabular，推荐绿 / 排雷红（CSS 553–555）', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(_atom(const CountDuo(recommend: 5, avoid: 1)));
       await tester.pumpAndSettle();
 
@@ -72,15 +82,21 @@ void main() {
       expect(avoidNum.style?.fontWeight, FontWeight.w700);
     });
 
-    testWidgets('点击标签仍触发语义筛选回调（onRecommendTap/onAvoidTap 语义保留）', (WidgetTester tester) async {
+    testWidgets('点击标签仍触发语义筛选回调（onRecommendTap/onAvoidTap 语义保留）', (
+      WidgetTester tester,
+    ) async {
       int rec = 0;
       int avoid = 0;
-      await tester.pumpWidget(_atom(CountDuo(
-        recommend: 5,
-        avoid: 1,
-        onRecommendTap: () => rec++,
-        onAvoidTap: () => avoid++,
-      )));
+      await tester.pumpWidget(
+        _atom(
+          CountDuo(
+            recommend: 5,
+            avoid: 1,
+            onRecommendTap: () => rec++,
+            onAvoidTap: () => avoid++,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('排雷'));
@@ -95,13 +111,19 @@ void main() {
   });
 
   group('SemanticBadge（设计 04 行 1465/1479）', () {
-    testWidgets('recommend→check-s.svg / avoid→alert-s.svg，零 Material Icon', (WidgetTester tester) async {
-      await tester.pumpWidget(_atom(const Column(
-        children: <Widget>[
-          SemanticBadge(tone: SemanticTone.recommend, animate: false),
-          SemanticBadge(tone: SemanticTone.avoid, animate: false),
-        ],
-      )));
+    testWidgets('recommend→check-s.svg / avoid→alert-s.svg，零 Material Icon', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _atom(
+          const Column(
+            children: <Widget>[
+              SemanticBadge(tone: SemanticTone.recommend, animate: false),
+              SemanticBadge(tone: SemanticTone.avoid, animate: false),
+            ],
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // 硬红线：徽标内不得残留 Material check_rounded / warning_amber。
@@ -110,14 +132,25 @@ void main() {
       expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
 
       // 13px ≤ xs 档 → 自动选 stroke2 的 -s 变体（AppIcon.assetName 契约）。
-      final Iterable<String> assets =
-          tester.widgetList<AppIcon>(find.byType(AppIcon)).map((AppIcon i) => i.assetName);
-      expect(assets, containsAll(<String>['assets/icons/check-s.svg', 'assets/icons/alert-s.svg']));
+      final Iterable<String> assets = tester
+          .widgetList<AppIcon>(find.byType(AppIcon))
+          .map((AppIcon i) => i.assetName);
+      expect(
+        assets,
+        containsAll(<String>[
+          'assets/icons/check-s.svg',
+          'assets/icons/alert-s.svg',
+        ]),
+      );
       expect(find.byType(SvgPicture), findsNWidgets(2));
     });
 
-    testWidgets('scan 档 = 灰「扫书」徽标（sunken 底 + textSecondary 字，无图标）', (WidgetTester tester) async {
-      await tester.pumpWidget(_atom(const SemanticBadge(tone: SemanticTone.scan, animate: false)));
+    testWidgets('scan 档 = 灰「扫书」徽标（sunken 底 + textSecondary 字，无图标）', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _atom(const SemanticBadge(tone: SemanticTone.scan, animate: false)),
+      );
       await tester.pumpAndSettle();
 
       expect(SemanticBadge.labelOf(SemanticTone.scan), '扫书');
@@ -126,24 +159,48 @@ void main() {
       // 与 ask 档同规格的灰徽标：无图标、sunken 底；字色 textSecondary（sunken 底上 textMuted 偏淡）。
       expect(find.byType(SvgPicture), findsNothing, reason: '中性档不带图标');
       expect(find.byType(Icon), findsNothing);
-      expect(tester.widget<Text>(label).style?.color, AppColors.light.textSecondary);
-      final Finder box = find.ancestor(of: label, matching: find.byType(Container)).first;
-      expect((tester.widget<Container>(box).decoration! as BoxDecoration).color, AppColors.light.surfaceSunken);
+      expect(
+        tester.widget<Text>(label).style?.color,
+        AppColors.light.textSecondary,
+      );
+      final Finder box = find
+          .ancestor(of: label, matching: find.byType(Container))
+          .first;
+      expect(
+        (tester.widget<Container>(box).decoration! as BoxDecoration).color,
+        AppColors.light.surfaceSunken,
+      );
       // 色条比 neutral 深一档（borderStrong），卡片才看得出「有语义」。
       final BuildContext context = tester.element(label);
-      expect(barColorOf(context, SemanticTone.scan), AppColors.light.borderStrong);
+      expect(
+        barColorOf(context, SemanticTone.scan),
+        AppColors.light.borderStrong,
+      );
       expect(barColorOf(context, SemanticTone.neutral), AppColors.light.border);
     });
 
     test('toneOf：flag 优先，flag==0 再按类别分档（扫书=scan / 求书=ask / 其余=neutral）', () {
-      expect(toneOf(flag: 1, category: CategoryKind.scan), SemanticTone.recommend);
-      expect(toneOf(flag: 1, category: CategoryKind.avoid), SemanticTone.recommend, reason: 'flag 优先于类别');
+      expect(
+        toneOf(flag: 1, category: CategoryKind.scan),
+        SemanticTone.recommend,
+      );
+      expect(
+        toneOf(flag: 1, category: CategoryKind.avoid),
+        SemanticTone.recommend,
+        reason: 'flag 优先于类别',
+      );
       expect(toneOf(flag: -1, category: CategoryKind.scan), SemanticTone.avoid);
       expect(toneOf(flag: 0, category: CategoryKind.scan), SemanticTone.scan);
       expect(toneOf(flag: 0, category: CategoryKind.ask), SemanticTone.ask);
       // 排雷类无红标 = 中性：entryFlagOf 只在 grade 为空且 category=排雷 时给 −1，不会走到这一档。
-      expect(toneOf(flag: 0, category: CategoryKind.avoid), SemanticTone.neutral);
-      expect(toneOf(flag: 0, category: CategoryKind.daily), SemanticTone.neutral);
+      expect(
+        toneOf(flag: 0, category: CategoryKind.avoid),
+        SemanticTone.neutral,
+      );
+      expect(
+        toneOf(flag: 0, category: CategoryKind.daily),
+        SemanticTone.neutral,
+      );
       expect(toneOf(flag: 0, category: null), SemanticTone.neutral);
     });
 
@@ -169,11 +226,17 @@ void main() {
         origin: Origin.builtin,
         quality: 2,
       );
-      await tester.pumpWidget(_atom(BookEntryCard(entry: entry, onSourceTap: () {})));
+      await tester.pumpWidget(
+        _atom(BookEntryCard(entry: entry, onSourceTap: () {})),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('查看'), findsOneWidget);
-      expect(find.text('原帖 ↗'), findsNothing, reason: '「原帖」已改「查看」（点击是进原帖详情，非外链语义）');
+      expect(
+        find.text('原帖 ↗'),
+        findsNothing,
+        reason: '「原帖」已改「查看」（点击是进原帖详情，非外链语义）',
+      );
       expect(find.byIcon(Icons.north_east_rounded), findsNothing);
     });
   });
@@ -181,25 +244,35 @@ void main() {
   group('BookEntryCard 首行与摘录', () {
     /// 造一条扫书条目（无颜色标记 → 中性扫书档）。
     EntryRow entry({String? comment, String date = '2025-04-28'}) => EntryRow(
-          id: 1,
-          name: '《测试书》',
-          nameNorm: '测试书',
-          channel: 'yy小说吧',
-          category: CategoryKind.scan,
-          origin: Origin.builtin,
-          quality: 2,
-          date: date,
-          comment: comment,
-        );
+      id: 1,
+      name: '《测试书》',
+      nameNorm: '测试书',
+      channel: 'yy小说吧',
+      category: CategoryKind.scan,
+      origin: Origin.builtin,
+      quality: 2,
+      date: date,
+      comment: comment,
+    );
 
-    testWidgets('折叠态摘录 = comment 前 100 字符 + …；展开全文后显示全文', (WidgetTester tester) async {
+    testWidgets('折叠态摘录 = comment 前 100 字符 + …；展开全文后显示全文', (
+      WidgetTester tester,
+    ) async {
       final String comment = "推${'字' * 120}尾";
       expect(comment.runes.length, 122);
-      await tester.pumpWidget(_atom(BookEntryCard(entry: entry(comment: comment), expandableComment: true)));
+      await tester.pumpWidget(
+        _atom(
+          BookEntryCard(
+            entry: entry(comment: comment),
+            expandableComment: true,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // 按字符（runes）截断，不是按行数：折叠态恰为前 100 字 + 省略号。
-      final String preview = '${String.fromCharCodes(comment.runes.take(100))}…';
+      final String preview =
+          '${String.fromCharCodes(comment.runes.take(100))}…';
       expect(find.text(preview), findsOneWidget);
       expect(find.text(comment), findsNothing, reason: '折叠态不渲染全文');
 
@@ -213,26 +286,41 @@ void main() {
       expect(find.text(preview), findsOneWidget);
     });
 
-    testWidgets('不足 100 字不截断、不给「展开全文」；未开 expandableComment 也按 100 字截断',
-        (WidgetTester tester) async {
+    testWidgets('不足 100 字不截断、不给「展开全文」；未开 expandableComment 也按 100 字截断', (
+      WidgetTester tester,
+    ) async {
       const String short = '稳更的长篇，节奏不错。';
-      await tester.pumpWidget(_atom(BookEntryCard(entry: entry(comment: short), expandableComment: true)));
+      await tester.pumpWidget(
+        _atom(
+          BookEntryCard(entry: entry(comment: short), expandableComment: true),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text(short), findsOneWidget);
       expect(find.text('展开全文'), findsNothing);
 
       final String long = "长${'字' * 130}";
-      await tester.pumpWidget(_atom(BookEntryCard(entry: entry(comment: long))));
+      await tester.pumpWidget(
+        _atom(BookEntryCard(entry: entry(comment: long))),
+      );
       await tester.pumpAndSettle();
       // 用户口径：所有正文预览统一 100 字截断（无展开入口的卡也不再全文照登）。
       final String clipped = '${String.fromCharCodes(long.runes.take(100))}…';
       expect(find.text(clipped), findsOneWidget);
       expect(find.text(long), findsNothing, reason: '超 100 字不再全文照登');
-      expect(find.text('展开全文'), findsNothing, reason: '未开 expandableComment 不给展开入口');
+      expect(
+        find.text('展开全文'),
+        findsNothing,
+        reason: '未开 expandableComment 不给展开入口',
+      );
     });
 
-    testWidgets('hideBookName：首行不渲染书名，日期仍在（书聚合页整页同书）', (WidgetTester tester) async {
-      await tester.pumpWidget(_atom(BookEntryCard(entry: entry(), hideBookName: true)));
+    testWidgets('hideBookName：首行不渲染书名，日期仍在（书聚合页整页同书）', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _atom(BookEntryCard(entry: entry(), hideBookName: true)),
+      );
       await tester.pumpAndSettle();
       expect(find.text('《测试书》'), findsNothing);
       expect(find.text('2025-04-28'), findsOneWidget);
@@ -242,48 +330,61 @@ void main() {
       expect(find.text('《测试书》'), findsOneWidget, reason: '默认仍显示书名（随机书荒/分类预览）');
     });
 
-    testWidgets('扫书作者名（推荐人）按 6 字符截断：超出补「…」，≤6 字原样',
-        (WidgetTester tester) async {
+    testWidgets('扫书作者名（推荐人）按 6 字符截断：超出补「…」，≤6 字原样', (
+      WidgetTester tester,
+    ) async {
       EntryRow withRec(String rec) => EntryRow(
-            id: 1,
-            name: '《测试书》',
-            nameNorm: '测试书',
-            recommender: rec,
-            channel: 'yy小说吧',
-            category: CategoryKind.scan,
-            origin: Origin.builtin,
-            quality: 2,
-            date: '2025-04-28',
-          );
+        id: 1,
+        name: '《测试书》',
+        nameNorm: '测试书',
+        recommender: rec,
+        channel: 'yy小说吧',
+        category: CategoryKind.scan,
+        origin: Origin.builtin,
+        quality: 2,
+        date: '2025-04-28',
+      );
       // 8 字 → 前 6 字 + …。
-      await tester.pumpWidget(_atom(BookEntryCard(
-        entry: withRec('扫书作者一二三四五'),
-        showRecommender: true,
-        onSourceTap: () {},
-      )));
+      await tester.pumpWidget(
+        _atom(
+          BookEntryCard(
+            entry: withRec('扫书作者一二三四五'),
+            showRecommender: true,
+            onSourceTap: () {},
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('扫书作者一二…'), findsOneWidget);
       expect(find.text('扫书作者一二三四五'), findsNothing);
 
       // 5 字 → 原样（不截断）。
-      await tester.pumpWidget(_atom(BookEntryCard(
-        entry: withRec('短名字五'),
-        showRecommender: true,
-        onSourceTap: () {},
-
-      )));
+      await tester.pumpWidget(
+        _atom(
+          BookEntryCard(
+            entry: withRec('短名字五'),
+            showRecommender: true,
+            onSourceTap: () {},
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('短名字五'), findsOneWidget);
     });
 
     testWidgets('首行三段同一中线；日期钉在行尾（书名长短/有无都不挪位）', (WidgetTester tester) async {
-      await tester.pumpWidget(_atom(BookEntryCard(entry: entry(), hideBookName: true)));
+      await tester.pumpWidget(
+        _atom(BookEntryCard(entry: entry(), hideBookName: true)),
+      );
       await tester.pumpAndSettle();
 
       final Rect badgeRect = tester.getRect(find.text('扫书'));
       final Rect hiddenNameDate = tester.getRect(find.text('2025-04-28'));
       // 中线对齐：徽标 pill 与 caption 日期垂直中心差 ≤ 1px（原 start 对齐把日期顶到行首之上）。
-      expect((badgeRect.center.dy - hiddenNameDate.center.dy).abs(), lessThanOrEqualTo(1));
+      expect(
+        (badgeRect.center.dy - hiddenNameDate.center.dy).abs(),
+        lessThanOrEqualTo(1),
+      );
 
       // 书名换成超长名 → 书名单行省略，日期右边界不动（Expanded 书名槽吃掉全部余量）。
       final EntryRow longName = EntryRow(
@@ -303,15 +404,23 @@ void main() {
       expect(longNameDate.center.dy, closeTo(hiddenNameDate.center.dy, 0.5));
 
       // 日期取固有宽 → 未被挤成省略号（宽度 = 同字体松散约束下的自然宽）。
-      final TextStyle dateStyle = tester.widget<Text>(find.text('2025-04-28')).style!;
-      await tester.pumpWidget(_atom(Text('2025-04-28', maxLines: 1, style: dateStyle)));
+      final TextStyle dateStyle = tester
+          .widget<Text>(find.text('2025-04-28'))
+          .style!;
+      await tester.pumpWidget(
+        _atom(Text('2025-04-28', maxLines: 1, style: dateStyle)),
+      );
       await tester.pumpAndSettle();
-      expect(longNameDate.width, closeTo(tester.getSize(find.text('2025-04-28')).width, 0.5));
+      expect(
+        longNameDate.width,
+        closeTo(tester.getSize(find.text('2025-04-28')).width, 0.5),
+      );
     });
   });
 
   group('PostCard 底行日期', () {
-    PostCardData card({required String author, String date = '2025-04-28'}) => PostCardData(
+    PostCardData card({required String author, String date = '2025-04-28'}) =>
+        PostCardData(
           post: Post(
             id: 7,
             title: '【扫书】四月下旬合集',
@@ -332,20 +441,24 @@ void main() {
 
     /// compact 手机（390dp 视口 + 16dp 页边距）里的 PostCard：与首页时间线同宽口径。
     Widget phone(PostCardData data) => MaterialApp(
-          theme: BookTheme.light,
-          home: Scaffold(
-            body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: PostCard(data: data, onTap: () {}, onBookTap: (String _) {}),
-              ),
-            ),
+      theme: BookTheme.light,
+      home: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: PostCard(data: data, onTap: () {}, onBookTap: (String _) {}),
           ),
-        );
+        ),
+      ),
+    );
 
     /// 同字体在松散约束下的自然宽 = 未截断时应有的宽度。
-    Future<double> naturalWidthOf(WidgetTester tester, String text, TextStyle style) async {
+    Future<double> naturalWidthOf(
+      WidgetTester tester,
+      String text,
+      TextStyle style,
+    ) async {
       await tester.pumpWidget(_atom(Text(text, maxLines: 1, style: style)));
       await tester.pumpAndSettle();
       return tester.getSize(find.text(text)).width;
@@ -372,16 +485,24 @@ void main() {
       // 日期只剩 ~64dp 被砍成「2025-0…」，正是真机反馈的「日期显示不全」）。
       expect(
         dateRect.width,
-        greaterThanOrEqualTo(await naturalWidthOf(tester, date, dateStyle) - 0.5),
+        greaterThanOrEqualTo(
+          await naturalWidthOf(tester, date, dateStyle) - 0.5,
+        ),
         reason: '日期不得被截断',
       );
       // 作者名先让位：宽度 < 自然宽 → 省略号落在作者名上。
-      expect(authorWidth, lessThan(await naturalWidthOf(tester, longAuthor, authorStyle)));
+      expect(
+        authorWidth,
+        lessThan(await naturalWidthOf(tester, longAuthor, authorStyle)),
+      );
 
       // 日期右边界与作者名长短无关（Expanded 紧约束 + textAlign.end 贴死行尾）。
       await tester.pumpWidget(phone(card(author: '甲')));
       await tester.pumpAndSettle();
-      expect(tester.getRect(find.text(date)).right, closeTo(dateRect.right, 0.5));
+      expect(
+        tester.getRect(find.text(date)).right,
+        closeTo(dateRect.right, 0.5),
+      );
     });
 
     testWidgets('日期为空时不占位、不抛异常', (WidgetTester tester) async {
@@ -393,8 +514,12 @@ void main() {
   });
 
   group('AppEmptyState（§4 空态线稿）', () {
-    testWidgets('svgIcon 单一口径 → 设计 SVG 线稿 accent，零 Material Icon', (WidgetTester tester) async {
-      await tester.pumpWidget(_atom(const AppEmptyState(title: '空', svgIcon: 'flame')));
+    testWidgets('svgIcon 单一口径 → 设计 SVG 线稿 accent，零 Material Icon', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _atom(const AppEmptyState(title: '空', svgIcon: 'flame')),
+      );
       await tester.pumpAndSettle();
 
       final AppIcon icon = tester.widget<AppIcon>(find.byType(AppIcon));
@@ -406,4 +531,3 @@ void main() {
     });
   });
 }
-

@@ -26,12 +26,11 @@ bool isNewerThanWatermark(ThreadSummary t, Watermark w) =>
     (t.createTime == w.lastThreadTime && t.tid > w.lastTid);
 
 /// 待采队列排序（§8.7 步骤 4：按 create_time 升序；同秒按 tid 升序稳定）。
-void sortQueueAscending(List<ThreadSummary> queue) => queue.sort(
-      (ThreadSummary a, ThreadSummary b) {
-        final int c = a.createTime.compareTo(b.createTime);
-        return c != 0 ? c : a.tid.compareTo(b.tid);
-      },
-    );
+void sortQueueAscending(List<ThreadSummary> queue) =>
+    queue.sort((ThreadSummary a, ThreadSummary b) {
+      final int c = a.createTime.compareTo(b.createTime);
+      return c != 0 ? c : a.tid.compareTo(b.tid);
+    });
 
 /// partial 水位推进（关键决策，任务书要求写入注释与报告）：
 ///

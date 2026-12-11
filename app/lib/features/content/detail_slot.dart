@@ -76,8 +76,9 @@ final StateProvider<PostSelection?> detailSelectionProvider =
 
 /// expanded 右槽当前选中的贴吧在线帖（tid；null = 未选）。
 /// 与 [detailSelectionProvider] 互斥：打开一类详情会清空另一类。
-final StateProvider<int?> onlinePostDetailProvider =
-    StateProvider<int?>((Ref ref) => null);
+final StateProvider<int?> onlinePostDetailProvider = StateProvider<int?>(
+  (Ref ref) => null,
+);
 
 /// 打开帖子详情：expanded（三栏）→ 右槽原位切换；否则 push（§9.7）。
 ///
@@ -99,7 +100,10 @@ void openPostDetail(
 /// 打开贴吧在线帖：expanded（三栏）→ 最右侧详情槽原位显示；否则 push /online/:tid。
 void openOnlinePostDetail(BuildContext context, int tid) {
   if (centerSlotMounted()) {
-    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     container.read(detailSelectionProvider.notifier).state = null;
     container.read(onlinePostDetailProvider.notifier).state = tid;
     return;

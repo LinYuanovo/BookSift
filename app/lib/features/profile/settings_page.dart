@@ -741,7 +741,9 @@ class _BdussTileState extends ConsumerState<_BdussTile> {
     }
     try {
       await ref.read(bdussControllerProvider).save(bduss);
-      if (mounted) showAppToast(context, '已导入 BDUSS · 每天最多请求 $kDailyBudgetBduss 次');
+      if (mounted) {
+        showAppToast(context, '已导入 BDUSS · 每天最多请求 $kDailyBudgetBduss 次');
+      }
     } catch (_) {
       if (mounted) showAppToast(context, '保存失败');
     }

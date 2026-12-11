@@ -37,8 +37,10 @@ void main() {
         if (actual == expected) {
           ok++;
         } else if (mismatches.length < 30) {
-          mismatches.add('#$i input=${_dump(input)}\n'
-              '  dart=${_dump(actual)}\n  py  =${_dump(expected)}');
+          mismatches.add(
+            '#$i input=${_dump(input)}\n'
+            '  dart=${_dump(actual)}\n  py  =${_dump(expected)}',
+          );
         }
       }
       if (mismatches.isNotEmpty) {
@@ -48,7 +50,11 @@ void main() {
         }
       }
       stderr.writeln('[norm] 一致率 $ok/${pairs.length}');
-      expect(ok, pairs.length, reason: 'v3NormText 必须与 Python v3_norm_text 逐字符一致');
+      expect(
+        ok,
+        pairs.length,
+        reason: 'v3NormText 必须与 Python v3_norm_text 逐字符一致',
+      );
     });
 
     test('空串与纯符号边界', () {

@@ -63,7 +63,10 @@ void main() {
   testWidgets('3 楼层帖：楼层间恰 2 条发丝线（n-1，首前/末后不加）', (WidgetTester tester) async {
     useSurface(tester);
     await tester.pumpWidget(
-      testApp(FakeBookRepository(library: _postWithFloors(3)), initial: '/post/900'),
+      testApp(
+        FakeBookRepository(library: _postWithFloors(3)),
+        initial: '/post/900',
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -74,7 +77,10 @@ void main() {
   testWidgets('单楼层帖：零条楼层分割线（头部分隔线不受影响）', (WidgetTester tester) async {
     useSurface(tester);
     await tester.pumpWidget(
-      testApp(FakeBookRepository(library: _postWithFloors(1)), initial: '/post/900'),
+      testApp(
+        FakeBookRepository(library: _postWithFloors(1)),
+        initial: '/post/900',
+      ),
     );
     await tester.pumpAndSettle();
 

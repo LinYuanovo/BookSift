@@ -101,10 +101,7 @@ class ProfilePage extends ConsumerWidget {
                 color: AppColors.of(context).textSecondary,
               ),
               title: Text('文字转图', style: t(context).bodyStrong),
-              subtitle: Text(
-                '把书名、推荐语或排雷内容做成分享图片',
-                style: t(context).caption,
-              ),
+              subtitle: Text('把书名、推荐语或排雷内容做成分享图片', style: t(context).caption),
               trailing: RotatedBox(
                 quarterTurns: 3,
                 child: AppIcon('chev', size: 16),

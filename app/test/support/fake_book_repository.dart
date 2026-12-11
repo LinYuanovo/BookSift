@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:booksift/classify/src/engine.dart' show entryKindLabel, kRecommendKind;
+import 'package:booksift/classify/src/engine.dart'
+    show entryKindLabel, kRecommendKind;
 import 'package:booksift/data/db/app_database.dart';
 import 'package:booksift/data/repo/queries.dart';
 
@@ -123,29 +124,29 @@ class FakeBookRepository implements BookRepository {
   }
 
   EntryRow _withPostTitle(EntryRow entry) => EntryRow(
-        id: entry.id,
-        name: entry.name,
-        nameNorm: entry.nameNorm,
-        author: entry.author,
-        recommender: entry.recommender,
-        comment: entry.comment,
-        date: entry.date,
-        channel: entry.channel,
-        subChannel: entry.subChannel,
-        category: entry.category,
-        bookGrade: entry.bookGrade,
-        origin: entry.origin,
-        quality: entry.quality,
-        wordCount: entry.wordCount,
-        postRef: entry.postRef,
-        floorRef: entry.floorRef,
-        floorSeq: entry.floorSeq,
-        floorText: entry.floorText,
-        bookGroupId: entry.bookGroupId,
-        srcUrl: entry.srcUrl,
-        postTitle: _postTitle(entry),
-        snippet: entry.snippet,
-      );
+    id: entry.id,
+    name: entry.name,
+    nameNorm: entry.nameNorm,
+    author: entry.author,
+    recommender: entry.recommender,
+    comment: entry.comment,
+    date: entry.date,
+    channel: entry.channel,
+    subChannel: entry.subChannel,
+    category: entry.category,
+    bookGrade: entry.bookGrade,
+    origin: entry.origin,
+    quality: entry.quality,
+    wordCount: entry.wordCount,
+    postRef: entry.postRef,
+    floorRef: entry.floorRef,
+    floorSeq: entry.floorSeq,
+    floorText: entry.floorText,
+    bookGroupId: entry.bookGroupId,
+    srcUrl: entry.srcUrl,
+    postTitle: _postTitle(entry),
+    snippet: entry.snippet,
+  );
 
   // ───────────────────────── 首页 ─────────────────────────
 
@@ -159,9 +160,10 @@ class FakeBookRepository implements BookRepository {
         lib.posts
             .where(
               (Post p) =>
-                  p.origin == 'imported' || p.date != null &&
-                  (p.postKind == CategoryKind.scan ||
-                      p.postKind == CategoryKind.avoid),
+                  p.origin == 'imported' ||
+                  p.date != null &&
+                      (p.postKind == CategoryKind.scan ||
+                          p.postKind == CategoryKind.avoid),
             )
             .toList()
           ..sort((Post a, Post b) {
@@ -449,7 +451,9 @@ class FakeBookRepository implements BookRepository {
           continue;
         }
         final int y = int.tryParse(d.substring(0, 4)) ?? 0;
-        final String yKey = y <= YearFilter.earlyMaxYear ? YearFilter.early : '$y';
+        final String yKey = y <= YearFilter.earlyMaxYear
+            ? YearFilter.early
+            : '$y';
         years[yKey] = (years[yKey] ?? 0) + 1;
         months[d.substring(5, 7)] = (months[d.substring(5, 7)] ?? 0) + 1;
         tenDays[_tenDayOf(d)] = (tenDays[_tenDayOf(d)] ?? 0) + 1;
@@ -468,17 +472,37 @@ class FakeBookRepository implements BookRepository {
         ],
         months: <DimCount>[
           for (int m = 1; m <= 12; m++)
-            DimCount(value: '$m', label: '$m月', count: months[m.toString().padLeft(2, '0')] ?? 0),
+            DimCount(
+              value: '$m',
+              label: '$m月',
+              count: months[m.toString().padLeft(2, '0')] ?? 0,
+            ),
         ],
         tenDays: <DimCount>[
-          DimCount(value: TenDayFilter.upper, label: '上旬', count: tenDays[TenDayFilter.upper] ?? 0),
-          DimCount(value: TenDayFilter.middle, label: '中旬', count: tenDays[TenDayFilter.middle] ?? 0),
-          DimCount(value: TenDayFilter.lower, label: '下旬', count: tenDays[TenDayFilter.lower] ?? 0),
+          DimCount(
+            value: TenDayFilter.upper,
+            label: '上旬',
+            count: tenDays[TenDayFilter.upper] ?? 0,
+          ),
+          DimCount(
+            value: TenDayFilter.middle,
+            label: '中旬',
+            count: tenDays[TenDayFilter.middle] ?? 0,
+          ),
+          DimCount(
+            value: TenDayFilter.lower,
+            label: '下旬',
+            count: tenDays[TenDayFilter.lower] ?? 0,
+          ),
         ],
         channels: <DimCount>[
           for (final String ch in ChannelFilter.categoryNamed)
             DimCount(value: ch, label: ch, count: channels[ch] ?? 0),
-          DimCount(value: ChannelFilter.otherBig, label: '其他', count: channels[ChannelFilter.otherBig] ?? 0),
+          DimCount(
+            value: ChannelFilter.otherBig,
+            label: '其他',
+            count: channels[ChannelFilter.otherBig] ?? 0,
+          ),
         ],
         categories: <DimCount>[
           for (final String k in CategoryKind.all)
@@ -486,6 +510,7 @@ class FakeBookRepository implements BookRepository {
         ],
       );
     }
+
     // 每个维度单独算一次（撇开该维自身），再组装。
     final CategoryCounts yearC = countsExcluding(CategoryDim.year);
     final CategoryCounts monthC = countsExcluding(CategoryDim.month);
@@ -656,10 +681,22 @@ class FakeBookRepository implements BookRepository {
     }
     final List<GroupHit> page = items.skip(f.offset).take(f.limit).toList();
     final List<Post> postHits = lib.posts.where((Post post) {
-      if (post.origin != 'imported' || lib.entries.any((EntryRow entry) => entry.postRef == post.id)) return false;
-      if (f.channel != null && post.channel != f.channel || f.category != null && post.postKind != f.category) return false;
-      if (f.year != null && !(post.date ?? '').startsWith(f.year!)) return false;
-      final String body = <String>[post.title ?? '', post.author ?? '', ...?lib.floors[post.id]?.map((FloorData floor) => floor.floor.content)].join('\n');
+      if (post.origin != 'imported' ||
+          lib.entries.any((EntryRow entry) => entry.postRef == post.id)) {
+        return false;
+      }
+      if (f.channel != null && post.channel != f.channel ||
+          f.category != null && post.postKind != f.category) {
+        return false;
+      }
+      if (f.year != null && !(post.date ?? '').startsWith(f.year!)) {
+        return false;
+      }
+      final String body = <String>[
+        post.title ?? '',
+        post.author ?? '',
+        ...?lib.floors[post.id]?.map((FloorData floor) => floor.floor.content),
+      ].join('\n');
       return _allWordsHit(words, body.toLowerCase());
     }).toList();
     return SearchOutcome(
@@ -672,7 +709,15 @@ class FakeBookRepository implements BookRepository {
       usedFts: fts,
       words: words,
       postTotal: postHits.length,
-      posts: <PostCardData>[for (final Post post in postHits.skip(f.offset).take(f.limit)) PostCardData(post: post, books: const <BookChip>[], entryCount: 0, summary: _summaryOf(post.id))],
+      posts: <PostCardData>[
+        for (final Post post in postHits.skip(f.offset).take(f.limit))
+          PostCardData(
+            post: post,
+            books: const <BookChip>[],
+            entryCount: 0,
+            summary: _summaryOf(post.id),
+          ),
+      ],
     );
   }
 
@@ -681,18 +726,20 @@ class FakeBookRepository implements BookRepository {
 
   /// 第一级匹配域：书名/作者（drift 侧为 name/name_norm/author/author_norm 四列；
   /// EntryRow 未投影 author_norm，作者归一化命中在此从简）。
-  static String _titleHay(EntryRow e) =>
-      <String?>[e.name, e.nameNorm, e.author]
-          .whereType<String>()
-          .join('\u0000')
-          .toLowerCase();
+  static String _titleHay(EntryRow e) => <String?>[
+    e.name,
+    e.nameNorm,
+    e.author,
+  ].whereType<String>().join('\u0000').toLowerCase();
 
   /// 第二级匹配域：第一级各列 + recommender/comment（现状全列口径）。
-  static String _fullHay(EntryRow e) =>
-      <String?>[e.name, e.nameNorm, e.author, e.recommender, e.comment]
-          .whereType<String>()
-          .join('\u0000')
-          .toLowerCase();
+  static String _fullHay(EntryRow e) => <String?>[
+    e.name,
+    e.nameNorm,
+    e.author,
+    e.recommender,
+    e.comment,
+  ].whereType<String>().join('\u0000').toLowerCase();
 
   /// 书名锚点候选（与 queries.dart 私有 _nameAnchors 同口径）：带/不带书名号两种写法。
   static List<String> _nameAnchors(Iterable<String?> names) {
@@ -845,12 +892,18 @@ class FakeBookRepository implements BookRepository {
             groupId: lib.groupOfName(e.nameNorm)?.id,
             name: lib.groupOfName(e.nameNorm)?.nameDisplay ?? e.name,
             recommend: lib.entries
-                .where((EntryRow x) =>
-                    x.nameNorm == e.nameNorm && _kindLabel(x) == kRecommendKind)
+                .where(
+                  (EntryRow x) =>
+                      x.nameNorm == e.nameNorm &&
+                      _kindLabel(x) == kRecommendKind,
+                )
                 .length,
             avoid: lib.entries
-                .where((EntryRow x) =>
-                    x.nameNorm == e.nameNorm && _kindLabel(x) == CategoryKind.avoid)
+                .where(
+                  (EntryRow x) =>
+                      x.nameNorm == e.nameNorm &&
+                      _kindLabel(x) == CategoryKind.avoid,
+                )
                 .length,
           ),
     ];
@@ -909,11 +962,19 @@ class FakeBookRepository implements BookRepository {
     final List<EntryRow> out = switch (filter) {
       // 口径同 Queries.bookEntries：非推荐且非排雷（含求书桶）= 页头计数的 default 分支。
       SemanticFilter.scan =>
-        rows.where((EntryRow e) => _kindLabel(e) != kRecommendKind && _kindLabel(e) != CategoryKind.avoid).toList(),
+        rows
+            .where(
+              (EntryRow e) =>
+                  _kindLabel(e) != kRecommendKind &&
+                  _kindLabel(e) != CategoryKind.avoid,
+            )
+            .toList(),
       SemanticFilter.recommend =>
         rows.where((EntryRow e) => _kindLabel(e) == kRecommendKind).toList(),
       SemanticFilter.avoid =>
-        rows.where((EntryRow e) => _kindLabel(e) == CategoryKind.avoid).toList(),
+        rows
+            .where((EntryRow e) => _kindLabel(e) == CategoryKind.avoid)
+            .toList(),
       SemanticFilter.all => rows,
     };
     out.sort(switch (sort) {

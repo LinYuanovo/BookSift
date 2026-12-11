@@ -141,7 +141,10 @@ void main() {
           false,
         ),
         ('<a href="member.php?action=logout">退出</a>', true),
-      ('<a href="member.php?action=logout">退出</a><input name="oldpassword" type="password">', true),
+        (
+          '<a href="member.php?action=logout">退出</a><input name="oldpassword" type="password">',
+          true,
+        ),
         ('<p>Service unavailable</p>', null),
       ]) {
         final client = ForumSourceClient(

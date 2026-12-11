@@ -23,46 +23,57 @@ abstract final class BookTheme {
     FontFamilySet families = FontFamilySet.standard,
     AppAccentTheme? accent,
     bool reduceMotion = false,
-  ]) =>
-      _build(brightness, families, accent ?? AppAccentTheme.defaults, reduceMotion);
+  ]) => _build(
+    brightness,
+    families,
+    accent ?? AppAccentTheme.defaults,
+    reduceMotion,
+  );
 
-  static ThemeData _build(Brightness brightness, FontFamilySet families, AppAccentTheme accent, bool reduceMotion) {
+  static ThemeData _build(
+    Brightness brightness,
+    FontFamilySet families,
+    AppAccentTheme accent,
+    bool reduceMotion,
+  ) {
     final bool isLight = brightness == Brightness.light;
     final AccentPalette palette = isLight ? accent.light : accent.dark;
-    final AppColors colors = (isLight ? AppColors.light : AppColors.dark).withAccentColors(
-      accent: palette.accent,
-      accentStrong: palette.accentStrong,
-      accentSoft: palette.accentSoft,
-      onAccent: palette.onAccent,
-    );
+    final AppColors colors = (isLight ? AppColors.light : AppColors.dark)
+        .withAccentColors(
+          accent: palette.accent,
+          accentStrong: palette.accentStrong,
+          accentSoft: palette.accentSoft,
+          onAccent: palette.onAccent,
+        );
     final AppTypography typography = AppTypography.resolve(families);
 
-    final ColorScheme scheme = ColorScheme.fromSeed(
-      // M3 seed = 当前主题色档的本模式 accent（默认档即原 _seedLight/_seedDark）。
-      seedColor: palette.accent,
-      brightness: brightness,
-    ).copyWith(
-      // §5.1 语义槽覆盖（M3 自动色不满足纸感要求）
-      surface: colors.surface,
-      surfaceContainerLowest: colors.surfaceRaised,
-      surfaceContainerHighest: colors.surfaceSunken,
-      onSurface: colors.text,
-      onSurfaceVariant: colors.textSecondary,
-      outline: colors.border,
-      outlineVariant: colors.borderStrong,
-      primary: colors.accent,
-      onPrimary: colors.onAccent,
-      primaryContainer: colors.accentSoft,
-      onPrimaryContainer: colors.accentStrong,
-      secondary: colors.accent,
-      onSecondary: colors.onAccent,
-      secondaryContainer: colors.accentSoft,
-      onSecondaryContainer: colors.accentStrong,
-      error: colors.danger,
-      errorContainer: colors.dangerSoft,
-      onError: colors.onInk,
-      onErrorContainer: colors.danger,
-    );
+    final ColorScheme scheme =
+        ColorScheme.fromSeed(
+          // M3 seed = 当前主题色档的本模式 accent（默认档即原 _seedLight/_seedDark）。
+          seedColor: palette.accent,
+          brightness: brightness,
+        ).copyWith(
+          // §5.1 语义槽覆盖（M3 自动色不满足纸感要求）
+          surface: colors.surface,
+          surfaceContainerLowest: colors.surfaceRaised,
+          surfaceContainerHighest: colors.surfaceSunken,
+          onSurface: colors.text,
+          onSurfaceVariant: colors.textSecondary,
+          outline: colors.border,
+          outlineVariant: colors.borderStrong,
+          primary: colors.accent,
+          onPrimary: colors.onAccent,
+          primaryContainer: colors.accentSoft,
+          onPrimaryContainer: colors.accentStrong,
+          secondary: colors.accent,
+          onSecondary: colors.onAccent,
+          secondaryContainer: colors.accentSoft,
+          onSecondaryContainer: colors.accentStrong,
+          error: colors.danger,
+          errorContainer: colors.dangerSoft,
+          onError: colors.onInk,
+          onErrorContainer: colors.danger,
+        );
 
     // 字阶 → Material TextTheme 角色映射（按字号/用途对齐）：
     // displaySmall=display30 · headlineSmall=headline18 · titleLarge=title22 · titleMedium=cardTitle16
@@ -88,7 +99,9 @@ abstract final class BookTheme {
       padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
         EdgeInsets.symmetric(horizontal: AppMetrics.buttonPaddingH),
       ),
-      minimumSize: const WidgetStatePropertyAll<Size>(Size(64, AppMetrics.buttonHeight)),
+      minimumSize: const WidgetStatePropertyAll<Size>(
+        Size(64, AppMetrics.buttonHeight),
+      ),
       shape: const WidgetStatePropertyAll<OutlinedBorder>(
         RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
       ),
@@ -106,7 +119,9 @@ abstract final class BookTheme {
         colors,
         typography,
         AppSpacing.standard,
-        reduceMotion ? AppMotionTheme.reducedTokens : AppMotionTheme.standardTokens,
+        reduceMotion
+            ? AppMotionTheme.reducedTokens
+            : AppMotionTheme.standardTokens,
       ],
       dividerColor: colors.border,
       dividerTheme: DividerThemeData(
@@ -129,7 +144,9 @@ abstract final class BookTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: inked(typography.headline), // AppBar 标题 = headline（§2.2）
+        titleTextStyle: inked(
+          typography.headline,
+        ), // AppBar 标题 = headline（§2.2）
         toolbarHeight: AppMetrics.appBarHeight,
       ),
       textButtonTheme: TextButtonThemeData(style: buttonStyle),
@@ -143,13 +160,17 @@ abstract final class BookTheme {
         indicatorColor: colors.accentSoft, // 指示胶囊 accent-soft（§4 底部导航）
         labelTextStyle: WidgetStateProperty.resolveWith(
           (Set<WidgetState> states) => inked(typography.label).copyWith(
-            color: states.contains(WidgetState.selected) ? colors.accentStrong : colors.textSecondary,
+            color: states.contains(WidgetState.selected)
+                ? colors.accentStrong
+                : colors.textSecondary,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (Set<WidgetState> states) => IconThemeData(
             size: 24, // §4：导航图标 24
-            color: states.contains(WidgetState.selected) ? colors.accentStrong : colors.textSecondary,
+            color: states.contains(WidgetState.selected)
+                ? colors.accentStrong
+                : colors.textSecondary,
           ),
         ),
       ),
@@ -157,9 +178,16 @@ abstract final class BookTheme {
         backgroundColor: colors.surface,
         indicatorColor: colors.accentSoft,
         selectedIconTheme: IconThemeData(color: colors.accentStrong, size: 24),
-        unselectedIconTheme: IconThemeData(color: colors.textSecondary, size: 24),
-        selectedLabelTextStyle: inked(typography.label).copyWith(color: colors.accentStrong),
-        unselectedLabelTextStyle: inked(typography.label).copyWith(color: colors.textSecondary),
+        unselectedIconTheme: IconThemeData(
+          color: colors.textSecondary,
+          size: 24,
+        ),
+        selectedLabelTextStyle: inked(
+          typography.label,
+        ).copyWith(color: colors.accentStrong),
+        unselectedLabelTextStyle: inked(
+          typography.label,
+        ).copyWith(color: colors.textSecondary),
       ),
       cardTheme: CardThemeData(
         color: colors.surfaceRaised,
@@ -177,7 +205,9 @@ abstract final class BookTheme {
         actionTextColor: colors.accent, // 右侧动作字 = accent（§4）
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.mdBorder), // r14（§4）
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdBorder,
+        ), // r14（§4）
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceRaised, // 弹层内容 = raised（§2.1）
@@ -205,7 +235,9 @@ abstract final class BookTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
       ),
     );

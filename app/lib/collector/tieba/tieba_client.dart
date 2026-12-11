@@ -85,16 +85,16 @@ class RiskMonitor {
   }
 
   Map<String, dynamic> toJson() => {
-        'requests': requests,
-        'errorno_count': errornoCount,
-        'captcha_count': captchaCount,
-        'http_error_count': httpErrorCount,
-        'network_error_count': networkErrorCount,
-        'consecutive_failures': consecutiveFailures,
-        'breaker_trips': breakerTrips,
-        'total_anomalies': totalAnomalies,
-        'signals': signals,
-      };
+    'requests': requests,
+    'errorno_count': errornoCount,
+    'captcha_count': captchaCount,
+    'http_error_count': httpErrorCount,
+    'network_error_count': networkErrorCount,
+    'consecutive_failures': consecutiveFailures,
+    'breaker_trips': breakerTrips,
+    'total_anomalies': totalAnomalies,
+    'signals': signals,
+  };
 }
 
 class TiebaClient {
@@ -104,14 +104,17 @@ class TiebaClient {
     this.maxIntervalMs = 3000,
     this.bduss,
     Dio? dio,
-  })  : _rng = random ?? Random(),
-        _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
-              sendTimeout: const Duration(seconds: 15),
-              followRedirects: false, // 302 视为风控信号，不跟随
-            ));
+  }) : _rng = random ?? Random(),
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               connectTimeout: const Duration(seconds: 15),
+               receiveTimeout: const Duration(seconds: 30),
+               sendTimeout: const Duration(seconds: 15),
+               followRedirects: false, // 302 视为风控信号，不跟随
+             ),
+           );
 
   final Dio _dio;
   final Random _rng;
@@ -154,13 +157,15 @@ class TiebaClient {
 
     // 手写 multipart body：单 part、无 part 级 Content-Type（core/http.py:134-142）
     final head = utf8.encode(
-        '--$kBoundary\r\nContent-Disposition: form-data; name="data"; filename="file"\r\n\r\n');
+      '--$kBoundary\r\nContent-Disposition: form-data; name="data"; filename="file"\r\n\r\n',
+    );
     final tail = utf8.encode('\r\n--$kBoundary--\r\n');
-    final body = (BytesBuilder()
-          ..add(head)
-          ..add(protoBytes)
-          ..add(tail))
-        .toBytes();
+    final body =
+        (BytesBuilder()
+              ..add(head)
+              ..add(protoBytes)
+              ..add(tail))
+            .toBytes();
 
     try {
       final resp = await _dio.post<Uint8List>(
@@ -195,9 +200,10 @@ class TiebaClient {
     if (ct.contains('text/html')) {
       evidence = 'content-type=$ct';
     } else if (bytes.isNotEmpty) {
-      final probe =
-          utf8.decode(bytes.sublist(0, min(bytes.length, 1024)),
-              allowMalformed: true);
+      final probe = utf8.decode(
+        bytes.sublist(0, min(bytes.length, 1024)),
+        allowMalformed: true,
+      );
       for (final marker in ['wappass', '<!DOCTYPE', '<html', '安全验证', '验证码']) {
         if (probe.contains(marker)) {
           evidence = 'body contains "$marker"';
@@ -219,7 +225,8 @@ class TiebaClient {
     if (status != null) {
       risk.httpErrorCount++;
       risk.signal(
-          'http_$status@$url${status == 429 || status == 403 ? ' (风控特征)' : ''}');
+        'http_$status@$url${status == 429 || status == 403 ? ' (风控特征)' : ''}',
+      );
     } else {
       risk.networkErrorCount++;
       risk.signal('net_${e.type.name}@$url: ${e.message}');
@@ -245,7 +252,9 @@ class TiebaClient {
     final req = FrsPageReqIdl()..data = data;
 
     final bytes = await _postProto(
-        'http://$kAppHost/c/f/frs/page?cmd=$kFrsPageCmd', req.writeToBuffer());
+      'http://$kAppHost/c/f/frs/page?cmd=$kFrsPageCmd',
+      req.writeToBuffer(),
+    );
     final res = FrsPageResIdl.fromBuffer(bytes);
     _checkErrorno(res.error.errorno, res.error.errmsg, 'frs/page pn=$pn');
     risk.consecutiveFailures = 0;
@@ -272,9 +281,15 @@ class TiebaClient {
     final req = PbPageReqIdl()..data = data;
 
     final bytes = await _postProto(
-        'https://$kAppHost/c/f/pb/page?cmd=$kPbPageCmd', req.writeToBuffer());
+      'https://$kAppHost/c/f/pb/page?cmd=$kPbPageCmd',
+      req.writeToBuffer(),
+    );
     final res = PbPageResIdl.fromBuffer(bytes);
-    _checkErrorno(res.error.errorno, res.error.errmsg, 'pb/page tid=$tid pn=$pn');
+    _checkErrorno(
+      res.error.errorno,
+      res.error.errmsg,
+      'pb/page tid=$tid pn=$pn',
+    );
     risk.consecutiveFailures = 0;
     return res;
   }

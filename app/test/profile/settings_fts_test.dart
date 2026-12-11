@@ -14,14 +14,20 @@ import '../support/harness.dart';
 
 void main() {
   testWidgets('数据与存储：渲染三档 / 重建索引 / 删除索引', (WidgetTester tester) async {
-    await tester.pumpWidget(testApp(
-      FakeBookRepository(library: demoLibrary()),
-      home: const SettingsPage(),
-    ));
+    await tester.pumpWidget(
+      testApp(
+        FakeBookRepository(library: demoLibrary()),
+        home: const SettingsPage(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final Finder scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('全文索引'), 400, scrollable: scrollable);
+    await tester.scrollUntilVisible(
+      find.text('全文索引'),
+      400,
+      scrollable: scrollable,
+    );
     expect(find.text('数据与存储'), findsOneWidget);
     expect(find.text('全文索引'), findsOneWidget);
     expect(find.text('重建索引'), findsOneWidget);

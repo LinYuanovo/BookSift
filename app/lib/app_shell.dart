@@ -65,7 +65,9 @@ class ShellLayoutStore {
   /// 读三条键：缺失/非法（非数字、NaN、∞）回落缺省，越界夹逼到值域。
   Future<ShellLayout> read() async {
     final String? rail = await _kv.readSetting(SettingsKeys.railWidth);
-    final String? railExpanded = await _kv.readSetting(SettingsKeys.railWidthExpanded);
+    final String? railExpanded = await _kv.readSetting(
+      SettingsKeys.railWidthExpanded,
+    );
     final String? fraction = await _kv.readSetting(SettingsKeys.detailFraction);
     return ShellLayout(
       railWidth: parseWidth(rail, defaultRailWidth),
@@ -77,12 +79,19 @@ class ShellLayoutStore {
   /// 写三条键（UPSERT；调用方保证值已夹逼）。
   Future<void> save(ShellLayout layout) async {
     await _kv.writeSetting(SettingsKeys.railWidth, layout.railWidth.toString());
-    await _kv.writeSetting(SettingsKeys.railWidthExpanded, layout.railWidthExpanded.toString());
-    await _kv.writeSetting(SettingsKeys.detailFraction, layout.detailFraction.toString());
+    await _kv.writeSetting(
+      SettingsKeys.railWidthExpanded,
+      layout.railWidthExpanded.toString(),
+    );
+    await _kv.writeSetting(
+      SettingsKeys.detailFraction,
+      layout.detailFraction.toString(),
+    );
   }
 
   /// 解析持久化宽度：缺失/非法回落 [fallback]，越界夹逼到 [railMinWidth, railMaxWidth]。
-  static double parseWidth(String? raw, double fallback) => _parse(raw, fallback, railMinWidth, railMaxWidth);
+  static double parseWidth(String? raw, double fallback) =>
+      _parse(raw, fallback, railMinWidth, railMaxWidth);
 
   /// 解析持久化占比：缺失/非法回落 [fallback]，越界夹逼到详情栏值域。
   static double parseFraction(String? raw, double fallback) =>
@@ -99,10 +108,11 @@ class ShellLayoutStore {
 
 /// 注入点：queriesProvider 的实现带 settings KV（生产 = Queries）才有；widget 测试的
 /// 内存仓不带 → null，占比记忆自动停用（同 searchPositionStoreProvider 口径）。
-final Provider<ShellLayoutStore?> shellLayoutStoreProvider = Provider<ShellLayoutStore?>((Ref ref) {
-  final Object repo = ref.watch(queriesProvider);
-  return repo is SearchSettingsKv ? ShellLayoutStore(repo) : null;
-});
+final Provider<ShellLayoutStore?> shellLayoutStoreProvider =
+    Provider<ShellLayoutStore?>((Ref ref) {
+      final Object repo = ref.watch(queriesProvider);
+      return repo is SearchSettingsKv ? ShellLayoutStore(repo) : null;
+    });
 
 /// 自适应应用骨架（M1-②）：
 /// compact(<600dp) → 底部 NavigationBar 4 Tab；
@@ -110,7 +120,11 @@ final Provider<ShellLayoutStore?> shellLayoutStoreProvider = Provider<ShellLayou
 /// expanded(>1024dp) → 三栏「功能区」：左侧导航栏（可收起 / 可拖宽）+ 中间功能区
 /// （当前 Tab **叠加**中间页面栈）+ 右侧详情槽；两条分隔条支持**长按拖动**改占比。
 class AppShell extends ConsumerStatefulWidget {
-  const AppShell({super.key, required this.navigationShell, this.location = ''});
+  const AppShell({
+    super.key,
+    required this.navigationShell,
+    this.location = '',
+  });
 
   final StatefulNavigationShell navigationShell;
 
@@ -171,8 +185,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (origin == null) {
       return;
     }
-    setState(() => _railWidth =
-        (_dragOriginRail + (globalX - origin)).clamp(_railMinWidth, _railMaxWidth));
+    setState(
+      () => _railWidth = (_dragOriginRail + (globalX - origin)).clamp(
+        _railMinWidth,
+        _railMaxWidth,
+      ),
+    );
   }
 
   void _detailDragStart(double globalX) {
@@ -189,8 +207,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     // 取号与左侧导航栏那条相反：详情栏占「中间 + 右侧」的**右半**，
     // 分隔条左移（Δ<0）＝ 详情栏变宽 → fraction 增；旧写法 +Δ/rest 会让分隔条与
     // 指针反向（用户反馈：往左拖最右侧区域却缩小了）。
-    setState(() => _detailFraction = (_dragOriginFraction - (globalX - origin) / _lastRest)
-        .clamp(ShellLayoutStore.detailMinFraction, ShellLayoutStore.detailMaxFraction));
+    setState(
+      () => _detailFraction =
+          (_dragOriginFraction - (globalX - origin) / _lastRest).clamp(
+            ShellLayoutStore.detailMinFraction,
+            ShellLayoutStore.detailMaxFraction,
+          ),
+    );
   }
 
   /// 拖动结束：清拖动基准并落盘拖定后的占比（拖动过程中不写）。
@@ -252,11 +275,13 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _saveLayout(ShellLayoutStore store) async {
     try {
-      await store.save(ShellLayout(
-        railWidth: _railWidth,
-        railWidthExpanded: _railWidthExpanded,
-        detailFraction: _detailFraction,
-      ));
+      await store.save(
+        ShellLayout(
+          railWidth: _railWidth,
+          railWidthExpanded: _railWidthExpanded,
+          detailFraction: _detailFraction,
+        ),
+      );
     } catch (_) {
       // 写失败静默：布局记忆是增强项，不打断拖动与交互。
     }
@@ -284,23 +309,37 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// 选中态 = accent-strong、未选中 = text-muted（index.html:266–272 `.nav-item`/`.nav-item.active`，
   /// Rail 同语义 index.html:866–873；extended Rail 未选中 = text-secondary，index.html:882）。
   /// 同图不同色，icon/selectedIcon 均传 AppIcon。
-  Widget _navIcon(BuildContext context, String name, {required bool selected, bool extended = false}) {
+  Widget _navIcon(
+    BuildContext context,
+    String name, {
+    required bool selected,
+    bool extended = false,
+  }) {
     final AppColors c = AppColors.of(context);
-    final Color color = selected ? c.accentStrong : (extended ? c.textSecondary : c.textMuted);
+    final Color color = selected
+        ? c.accentStrong
+        : (extended ? c.textSecondary : c.textMuted);
     return AppIcon(name, size: 24, color: color);
   }
 
   /// 导航标签：选中 = accent-strong + 600（`.nav-item.active{font-weight:600}` index.html:272），
   /// 未选中 = text-muted（`.nav-item` index.html:266–270 / `.rail-item` index.html:866）。
   /// extended Rail 行内标签按 `.rail-ext-item`（index.html:882）：body-strong 字阶 + text-secondary。
-  Widget _navLabel(BuildContext context, String label, {required bool selected, bool extended = false}) {
+  Widget _navLabel(
+    BuildContext context,
+    String label, {
+    required bool selected,
+    bool extended = false,
+  }) {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     final TextStyle base = extended ? t.bodyStrong : t.label;
     return Text(
       label,
       style: base.copyWith(
-        color: selected ? c.accentStrong : (extended ? c.textSecondary : c.textMuted),
+        color: selected
+            ? c.accentStrong
+            : (extended ? c.textSecondary : c.textMuted),
         fontWeight: selected ? FontWeight.w600 : base.fontWeight,
       ),
     );
@@ -310,7 +349,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     // 中间功能区还压着页面（如书聚合页）时，切 Tab = 离开该页 → 先退栈再切分支。
     popCenterToRoot();
     // 重复点击当前 Tab 回到该分支根位置（go_router 惯例）。
-    widget.navigationShell.goBranch(index, initialLocation: index == widget.navigationShell.currentIndex);
+    widget.navigationShell.goBranch(
+      index,
+      initialLocation: index == widget.navigationShell.currentIndex,
+    );
   }
 
   /// 收起 / 展开左侧功能栏（底部按钮；收起 = 图标档宽，展开回到上次拖定的宽度）。
@@ -356,8 +398,12 @@ class _AppShellState extends ConsumerState<AppShell> {
           indicatorColor: c.accentSoft,
           labelTextStyle: WidgetStateProperty.resolveWith(
             (Set<WidgetState> states) => t.label.copyWith(
-              color: states.contains(WidgetState.selected) ? c.accentStrong : c.textMuted,
-              fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+              color: states.contains(WidgetState.selected)
+                  ? c.accentStrong
+                  : c.textMuted,
+              fontWeight: states.contains(WidgetState.selected)
+                  ? FontWeight.w600
+                  : FontWeight.w500,
             ),
           ),
         ),
@@ -395,14 +441,23 @@ class _AppShellState extends ConsumerState<AppShell> {
     // 长按拖动改导航栏宽度时，中间栏会被压到 0 以下：按「中间栏 ≥ 最小宽」反推上限。
     final double railCeiling = math.max(
       _railMinWidth,
-      totalWidth - _centerMinWidth - _detailMinWidth - _AppShellMetrics.splitterWidth * 2,
+      totalWidth -
+          _centerMinWidth -
+          _detailMinWidth -
+          _AppShellMetrics.splitterWidth * 2,
     );
     final double rail = railWidth.clamp(_railMinWidth, railCeiling);
-    final double rest = math.max(0, totalWidth - rail - _AppShellMetrics.splitterWidth * 2);
+    final double rest = math.max(
+      0,
+      totalWidth - rail - _AppShellMetrics.splitterWidth * 2,
+    );
     // 详情槽 = 剩余宽的 [_detailFraction]（夹逼到两个最小宽之间）。
     final double detailMin = math.min(_detailMinWidth, rest / 2);
     final double detailMax = math.max(rest - _centerMinWidth, rest / 2);
-    final double detailWidth = (rest * _detailFraction).clamp(detailMin, math.max(detailMin, detailMax));
+    final double detailWidth = (rest * _detailFraction).clamp(
+      detailMin,
+      math.max(detailMin, detailMax),
+    );
     final double centerWidth = rest - detailWidth;
     _lastRest = rest; // 供拖动换算（build 内普通赋值，不触发重建）。
     return Scaffold(
@@ -418,7 +473,11 @@ class _AppShellState extends ConsumerState<AppShell> {
           children: <Widget>[
             SizedBox(
               width: rail,
-              child: _rail(context, extended: rail >= _railExpandedWidth, showToggle: true),
+              child: _rail(
+                context,
+                extended: rail >= _railExpandedWidth,
+                showToggle: true,
+              ),
             ),
             _Splitter(
               tooltip: '拖动调整导航栏宽度',
@@ -457,11 +516,14 @@ class _AppShellState extends ConsumerState<AppShell> {
       observers: <NavigatorObserver>[_CenterDepthObserver(_onCenterDepth)],
       onGenerateRoute: (RouteSettings settings) => PageRouteBuilder<void>(
         settings: settings,
-        pageBuilder: (BuildContext context, Animation<double> a, Animation<double> b) =>
-            ValueListenableBuilder<Widget>(
-          valueListenable: _centerRoot,
-          builder: (BuildContext context, Widget value, Widget? child) => value,
-        ),
+        pageBuilder:
+            (BuildContext context, Animation<double> a, Animation<double> b) =>
+                ValueListenableBuilder<Widget>(
+                  valueListenable: _centerRoot,
+                  builder:
+                      (BuildContext context, Widget value, Widget? child) =>
+                          value,
+                ),
       ),
     );
   }
@@ -472,7 +534,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
-  Widget _rail(BuildContext context, {required bool extended, bool showToggle = false}) {
+  Widget _rail(
+    BuildContext context, {
+    required bool extended,
+    bool showToggle = false,
+  }) {
     final int selected = widget.navigationShell.currentIndex;
     final NavigationRail rail = NavigationRail(
       extended: extended,
@@ -481,15 +547,32 @@ class _AppShellState extends ConsumerState<AppShell> {
       leading: extended ? const _RailBrand() : null,
       selectedIndex: selected,
       onDestinationSelected: _onDestinationSelected,
-      labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+      labelType: extended
+          ? NavigationRailLabelType.none
+          : NavigationRailLabelType.all,
       minWidth: _railMinWidth,
       minExtendedWidth: _railExpandedWidth,
       destinations: <NavigationRailDestination>[
         for (int i = 0; i < _tabs.length; i++)
           NavigationRailDestination(
-            icon: _navIcon(context, _tabs[i].icon, selected: false, extended: extended),
-            selectedIcon: _navIcon(context, _tabs[i].icon, selected: true, extended: extended),
-            label: _navLabel(context, _tabs[i].label, selected: i == selected, extended: extended),
+            icon: _navIcon(
+              context,
+              _tabs[i].icon,
+              selected: false,
+              extended: extended,
+            ),
+            selectedIcon: _navIcon(
+              context,
+              _tabs[i].icon,
+              selected: true,
+              extended: extended,
+            ),
+            label: _navLabel(
+              context,
+              _tabs[i].label,
+              selected: i == selected,
+              extended: extended,
+            ),
           ),
       ],
     );
@@ -500,7 +583,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Column(
       children: <Widget>[
         Expanded(child: rail),
-        _RailToggleButton(collapsed: _railWidth <= _railCollapsedWidth, onTap: _toggleRail),
+        _RailToggleButton(
+          collapsed: _railWidth <= _railCollapsedWidth,
+          onTap: _toggleRail,
+        ),
       ],
     );
   }
@@ -596,7 +682,9 @@ class _SplitterState extends State<_Splitter> {
   @override
   Widget build(BuildContext context) {
     final AppColors c = AppColors.of(context);
-    final Color line = _dragging ? c.accent : (_hover ? c.borderStrong : c.border);
+    final Color line = _dragging
+        ? c.accent
+        : (_hover ? c.borderStrong : c.border);
     return MouseRegion(
       cursor: SystemMouseCursors.resizeLeftRight,
       onEnter: (_) => setState(() => _hover = true),
@@ -648,10 +736,12 @@ class _CenterDepthObserver extends NavigatorObserver {
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _sync();
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _sync();
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _sync();
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _sync();
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _sync();
 }
 
 /// 骨架构型常量（分隔条宽 = 布局计算与 _Splitter 同源，禁止两处各写一份）。
@@ -661,7 +751,10 @@ abstract final class _AppShellMetrics {
 
 /// 库容量（品牌头 caption 用，§9.5）：五维计数聚合的 total 即全库条目数。
 final FutureProvider<int> librarySizeProvider = FutureProvider<int>(
-  (Ref ref) => ref.watch(queriesProvider).dimensionCounts().then((CategoryCounts c) => c.total),
+  (Ref ref) => ref
+      .watch(queriesProvider)
+      .dimensionCounts()
+      .then((CategoryCounts c) => c.total),
 );
 
 /// extended Rail 品牌头（§9.5：rail-mark 40 圆 accent-soft 底 + serif 品牌名 + caption 库容量）。
@@ -696,7 +789,10 @@ class _RailBrand extends ConsumerWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: c.accentSoft, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: c.accentSoft,
+                shape: BoxShape.circle,
+              ),
               child: Text('书', style: t.title.copyWith(color: c.accentStrong)),
             ),
             SizedBox(width: s.space3),
@@ -705,10 +801,20 @@ class _RailBrand extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(AppConstants.appName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: t.headline.copyWith(color: c.text)),
-                  Text(capacity, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: AppTypography.tabular(t.caption.copyWith(color: c.textMuted))),
+                  Text(
+                    AppConstants.appName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.headline.copyWith(color: c.text),
+                  ),
+                  Text(
+                    capacity,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.tabular(
+                      t.caption.copyWith(color: c.textMuted),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -725,7 +831,10 @@ class _HairlineV extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const VerticalDivider(width: AppMetrics.hairline, thickness: AppMetrics.hairline);
+    return const VerticalDivider(
+      width: AppMetrics.hairline,
+      thickness: AppMetrics.hairline,
+    );
   }
 }
 
@@ -761,9 +870,16 @@ class _DetailSlot extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            AppIcon('book', size: AppMetrics.emptyStateIconSize, color: colors.accent),
+            AppIcon(
+              'book',
+              size: AppMetrics.emptyStateIconSize,
+              color: colors.accent,
+            ),
             SizedBox(height: AppSpacing.of(context).space4),
-            Text('在左侧点选内容即可查看详情', style: typography.secondary.copyWith(color: colors.textMuted)),
+            Text(
+              '在左侧点选内容即可查看详情',
+              style: typography.secondary.copyWith(color: colors.textMuted),
+            ),
           ],
         ),
       );
@@ -817,22 +933,24 @@ class _DetailSlotSwitcherState extends State<DetailSlotSwitcher> {
   }
 }
 
-Widget buildDetailSlotLayout(Widget? currentChild, List<Widget> previousChildren) =>
-    Stack(
-      fit: StackFit.expand,
-      alignment: Alignment.center,
-      children: <Widget>[
-        for (final Widget child in previousChildren)
-          IgnorePointer(
-            key: const ValueKey<String>('detail-slot-outgoing'),
-            child: ExcludeFocus(
-              key: const ValueKey<String>('detail-slot-outgoing-focus'),
-              child: ExcludeSemantics(
-                key: const ValueKey<String>('detail-slot-outgoing-semantics'),
-                child: child,
-              ),
-            ),
+Widget buildDetailSlotLayout(
+  Widget? currentChild,
+  List<Widget> previousChildren,
+) => Stack(
+  fit: StackFit.expand,
+  alignment: Alignment.center,
+  children: <Widget>[
+    for (final Widget child in previousChildren)
+      IgnorePointer(
+        key: const ValueKey<String>('detail-slot-outgoing'),
+        child: ExcludeFocus(
+          key: const ValueKey<String>('detail-slot-outgoing-focus'),
+          child: ExcludeSemantics(
+            key: const ValueKey<String>('detail-slot-outgoing-semantics'),
+            child: child,
           ),
-        ?currentChild,
-      ],
-    );
+        ),
+      ),
+    ?currentChild,
+  ],
+);

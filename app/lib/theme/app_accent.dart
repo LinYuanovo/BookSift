@@ -25,8 +25,11 @@ import '../data/repo/database_provider.dart';
 
 /// WCAG 2.1 相对亮度（sRGB 通道线性化）。
 double relativeLuminance(Color color) {
-  double channel(double s) => s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+  double channel(double s) =>
+      s <= 0.03928 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * channel(color.r) +
+      0.7152 * channel(color.g) +
+      0.0722 * channel(color.b);
 }
 
 /// WCAG 2.1 对比度 (L1+0.05)/(L2+0.05)。
@@ -48,12 +51,15 @@ const Color _candidateBlack = Color(0xFF1F1E1B);
 
 /// onAccent 自动选色：白/近黑取对比度更高者。
 Color pickOnAccentColor(Color background) =>
-    contrastRatio(_candidateWhite, background) >= contrastRatio(_candidateBlack, background)
-        ? _candidateWhite
-        : _candidateBlack;
+    contrastRatio(_candidateWhite, background) >=
+        contrastRatio(_candidateBlack, background)
+    ? _candidateWhite
+    : _candidateBlack;
 
-double _maxOnContrast(Color background) =>
-    math.max(contrastRatio(_candidateWhite, background), contrastRatio(_candidateBlack, background));
+double _maxOnContrast(Color background) => math.max(
+  contrastRatio(_candidateWhite, background),
+  contrastRatio(_candidateBlack, background),
+);
 
 /// 一个亮度模式下的 accent 四槽。
 @immutable
@@ -91,7 +97,9 @@ AccentPalette deriveLightPalette(Color seed) {
   HSLColor strongHsl = HSLColor.fromColor(accent);
   Color accentStrong = accent;
   for (int i = 0; i < 80; i++) {
-    strongHsl = strongHsl.withLightness(math.max(0.0, strongHsl.lightness - 0.01));
+    strongHsl = strongHsl.withLightness(
+      math.max(0.0, strongHsl.lightness - 0.01),
+    );
     accentStrong = strongHsl.toColor();
     if (accentL - strongHsl.lightness >= 0.05 &&
         contrastRatio(accentStrong, _lightSurface) >= 4.6 &&
@@ -112,7 +120,8 @@ AccentPalette deriveDarkPalette(Color seed) {
   Color accent = seed;
   HSLColor hsl = HSLColor.fromColor(seed);
   for (int i = 0; i < 80; i++) {
-    if (contrastRatio(accent, _darkSurface) >= 3.0 && _maxOnContrast(accent) >= 4.6) {
+    if (contrastRatio(accent, _darkSurface) >= 3.0 &&
+        _maxOnContrast(accent) >= 4.6) {
       break;
     }
     hsl = hsl.withLightness(math.min(0.95, hsl.lightness + 0.01));
@@ -122,10 +131,13 @@ AccentPalette deriveDarkPalette(Color seed) {
   HSLColor strongHsl = HSLColor.fromColor(accent);
   Color accentStrong = accent;
   for (int i = 0; i < 80; i++) {
-    if (contrastRatio(accentStrong, _darkSurface) >= 4.6 && contrastRatio(accentStrong, accentSoft) >= 4.6) {
+    if (contrastRatio(accentStrong, _darkSurface) >= 4.6 &&
+        contrastRatio(accentStrong, accentSoft) >= 4.6) {
       break;
     }
-    strongHsl = strongHsl.withLightness(math.min(0.97, strongHsl.lightness + 0.01));
+    strongHsl = strongHsl.withLightness(
+      math.min(0.97, strongHsl.lightness + 0.01),
+    );
     accentStrong = strongHsl.toColor();
   }
   return AccentPalette(
@@ -150,14 +162,17 @@ class AppAccentTheme {
     required this.dark,
   });
 
-  factory AppAccentTheme.derived({required String id, required String label, required Color seed}) =>
-      AppAccentTheme._(
-        id: id,
-        label: label,
-        seed: seed,
-        light: deriveLightPalette(seed),
-        dark: deriveDarkPalette(seed),
-      );
+  factory AppAccentTheme.derived({
+    required String id,
+    required String label,
+    required Color seed,
+  }) => AppAccentTheme._(
+    id: id,
+    label: label,
+    seed: seed,
+    light: deriveLightPalette(seed),
+    dark: deriveDarkPalette(seed),
+  );
 
   /// settings 持久化取值（未知 id 回落 [defaults]）。
   final String id;
@@ -195,21 +210,70 @@ class AppAccentTheme {
   static const Color swatchCheckColor = Color(0xFFFFFDF8);
 
   /// 全 13 档（顺序 = 设置页 swatch 行顺序：默认档在首，12 色按宝典 index.iyu:1990-2001 原序）。
-  static final List<AppAccentTheme> all = List<AppAccentTheme>.unmodifiable(<AppAccentTheme>[
-    defaults,
-    AppAccentTheme.derived(id: 'wai_ba_huang', label: '歪吧黄', seed: const Color(0xFFF4C300)),
-    AppAccentTheme.derived(id: 'mao_zi_lv', label: '帽子绿', seed: const Color(0xFF00EB10)),
-    AppAccentTheme.derived(id: 'shao_nv_fen', label: '少女粉', seed: const Color(0xFFFB7299)),
-    AppAccentTheme.derived(id: 'ji_lao_zi', label: '基佬紫', seed: const Color(0xFF9C27B0)),
-    AppAccentTheme.derived(id: 'pang_ci_lan', label: '胖次蓝', seed: const Color(0xFF2196F3)),
-    AppAccentTheme.derived(id: 'yi_ma_hong', label: '姨妈红', seed: const Color(0xFFE5353E)),
-    AppAccentTheme.derived(id: 'fei_lu_lv', label: '飞卢绿', seed: const Color(0xFF11850A)),
-    AppAccentTheme.derived(id: 'xi_rang_lan', label: '息壤蓝', seed: const Color(0xFF2964AF)),
-    AppAccentTheme.derived(id: 'duo_kan_cheng', label: '多看橙', seed: const Color(0xFFED902F)),
-    AppAccentTheme.derived(id: 'chen_sha_se', label: '辰沙色', seed: const Color(0xFFAE5E53)),
-    AppAccentTheme.derived(id: 'cheng_de_hui', label: '承德灰', seed: const Color(0xFF747570)),
-    AppAccentTheme.derived(id: 'bai_cao_shuang', label: '百草霜', seed: const Color(0xFF505050)),
-  ]);
+  static final List<AppAccentTheme> all =
+      List<AppAccentTheme>.unmodifiable(<AppAccentTheme>[
+        defaults,
+        AppAccentTheme.derived(
+          id: 'wai_ba_huang',
+          label: '歪吧黄',
+          seed: const Color(0xFFF4C300),
+        ),
+        AppAccentTheme.derived(
+          id: 'mao_zi_lv',
+          label: '帽子绿',
+          seed: const Color(0xFF00EB10),
+        ),
+        AppAccentTheme.derived(
+          id: 'shao_nv_fen',
+          label: '少女粉',
+          seed: const Color(0xFFFB7299),
+        ),
+        AppAccentTheme.derived(
+          id: 'ji_lao_zi',
+          label: '基佬紫',
+          seed: const Color(0xFF9C27B0),
+        ),
+        AppAccentTheme.derived(
+          id: 'pang_ci_lan',
+          label: '胖次蓝',
+          seed: const Color(0xFF2196F3),
+        ),
+        AppAccentTheme.derived(
+          id: 'yi_ma_hong',
+          label: '姨妈红',
+          seed: const Color(0xFFE5353E),
+        ),
+        AppAccentTheme.derived(
+          id: 'fei_lu_lv',
+          label: '飞卢绿',
+          seed: const Color(0xFF11850A),
+        ),
+        AppAccentTheme.derived(
+          id: 'xi_rang_lan',
+          label: '息壤蓝',
+          seed: const Color(0xFF2964AF),
+        ),
+        AppAccentTheme.derived(
+          id: 'duo_kan_cheng',
+          label: '多看橙',
+          seed: const Color(0xFFED902F),
+        ),
+        AppAccentTheme.derived(
+          id: 'chen_sha_se',
+          label: '辰沙色',
+          seed: const Color(0xFFAE5E53),
+        ),
+        AppAccentTheme.derived(
+          id: 'cheng_de_hui',
+          label: '承德灰',
+          seed: const Color(0xFF747570),
+        ),
+        AppAccentTheme.derived(
+          id: 'bai_cao_shuang',
+          label: '百草霜',
+          seed: const Color(0xFF505050),
+        ),
+      ]);
 
   /// id → 档位；null/未知一律回落 [defaults]。
   static AppAccentTheme of(String? id) {
@@ -243,30 +307,34 @@ final class DriftAccentStore implements AccentStore {
 
   @override
   Future<String?> read(String key) async {
-    final Setting? row =
-        await (_db.select(_db.settings)..where((Settings t) => t.key.equals(key))).getSingleOrNull();
+    final Setting? row = await (_db.select(
+      _db.settings,
+    )..where((Settings t) => t.key.equals(key))).getSingleOrNull();
     return row?.value;
   }
 
   @override
-  Future<void> write(String key, String value) =>
-      _db.into(_db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+  Future<void> write(String key, String value) => _db
+      .into(_db.settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 }
 
-final Provider<AccentStore> accentStoreProvider =
-    Provider<AccentStore>((Ref ref) => DriftAccentStore(ref.watch(appDatabaseProvider)));
+final Provider<AccentStore> accentStoreProvider = Provider<AccentStore>(
+  (Ref ref) => DriftAccentStore(ref.watch(appDatabaseProvider)),
+);
 
 /// 当前主题色档。读取失败（widget 测试哨兵 / 首启竞态 / path_provider 缺失）一律回落
 /// [AppAccentTheme.defaults]，不阻断 UI —— 与 collectSettingsProvider 同策略。
-final FutureProvider<AppAccentTheme> accentThemeProvider = FutureProvider<AppAccentTheme>((Ref ref) async {
-  try {
-    final AccentStore store = ref.watch(accentStoreProvider);
-    final String? id = await store.read(AccentSettingsKeys.themeAccent);
-    return AppAccentTheme.of(id);
-  } catch (_) {
-    return AppAccentTheme.defaults;
-  }
-});
+final FutureProvider<AppAccentTheme> accentThemeProvider =
+    FutureProvider<AppAccentTheme>((Ref ref) async {
+      try {
+        final AccentStore store = ref.watch(accentStoreProvider);
+        final String? id = await store.read(AccentSettingsKeys.themeAccent);
+        return AppAccentTheme.of(id);
+      } catch (_) {
+        return AppAccentTheme.defaults;
+      }
+    });
 
 /// 切换写入：写 settings → invalidate 读取侧 → 全 App 实时换色（app.dart 顶层 watch）。
 final class AccentController {
@@ -281,4 +349,5 @@ final class AccentController {
   }
 }
 
-final Provider<AccentController> accentControllerProvider = Provider<AccentController>(AccentController.new);
+final Provider<AccentController> accentControllerProvider =
+    Provider<AccentController>(AccentController.new);

@@ -38,12 +38,17 @@ abstract final class WindowSize {
   }
 
   /// 便捷读取（整窗宽度）；shell 内改用 LayoutBuilder 约束宽度判断，以兼容分屏/嵌入场景。
-  static WindowSizeClass of(BuildContext context) => fromWidth(MediaQuery.sizeOf(context).width);
+  static WindowSizeClass of(BuildContext context) =>
+      fromWidth(MediaQuery.sizeOf(context).width);
 }
 
 /// 阅读列约束容器：宽屏下内容按 [maxWidth]（默认 [WindowSize.maxContentWidth]）居中，窄于上限时占满。
 class ConstrainedContent extends StatelessWidget {
-  const ConstrainedContent({super.key, this.maxWidth = WindowSize.maxContentWidth, required this.child});
+  const ConstrainedContent({
+    super.key,
+    this.maxWidth = WindowSize.maxContentWidth,
+    required this.child,
+  });
 
   final double maxWidth;
   final Widget child;
@@ -51,7 +56,10 @@ class ConstrainedContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
     );
   }
 }

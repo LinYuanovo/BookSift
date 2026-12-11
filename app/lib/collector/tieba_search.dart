@@ -147,14 +147,17 @@ class TiebaSearchClient {
     this.minIntervalMs = 1500,
     this.maxIntervalMs = 3000,
     this.bduss,
-  })  : _rng = random ?? Random(),
-        _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 15),
-              receiveTimeout: const Duration(seconds: 30),
-              sendTimeout: const Duration(seconds: 15),
-              followRedirects: false, // 302 视为风控信号，不跟随（TiebaClient 同款）
-            ));
+  }) : _rng = random ?? Random(),
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               connectTimeout: const Duration(seconds: 15),
+               receiveTimeout: const Duration(seconds: 30),
+               sendTimeout: const Duration(seconds: 15),
+               followRedirects: false, // 302 视为风控信号，不跟随（TiebaClient 同款）
+             ),
+           );
 
   final Dio _dio;
   final Random _rng;
@@ -210,8 +213,10 @@ class TiebaSearchClient {
     // urlencode body（core/http.py:105-108：quote_plus 口径 = Uri.encodeQueryComponent，
     // 空格 → '+'；签名按原始值计算，编码只作用于传输层）。
     final String body = params.entries
-        .map((MapEntry<String, String> e) =>
-            '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+        .map(
+          (MapEntry<String, String> e) =>
+              '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}',
+        )
         .join('&');
 
     if (risk.tripped) {
@@ -261,7 +266,13 @@ class TiebaSearchClient {
       evidence = 'content-type=$ct';
     } else if (text.isNotEmpty) {
       final String probe = text.length > 1024 ? text.substring(0, 1024) : text;
-      for (final String marker in const <String>['wappass', '<!DOCTYPE', '<html', '安全验证', '验证码']) {
+      for (final String marker in const <String>[
+        'wappass',
+        '<!DOCTYPE',
+        '<html',
+        '安全验证',
+        '验证码',
+      ]) {
         if (probe.contains(marker)) {
           evidence = 'body contains "$marker"';
           break;
@@ -281,7 +292,9 @@ class TiebaSearchClient {
     final int? status = e.response?.statusCode;
     if (status != null) {
       risk.httpErrorCount++;
-      risk.signal('http_$status@searchpost${status == 429 || status == 403 ? ' (风控特征)' : ''}');
+      risk.signal(
+        'http_$status@searchpost${status == 429 || status == 403 ? ' (风控特征)' : ''}',
+      );
     } else {
       risk.networkErrorCount++;
       risk.signal('net_${e.type.name}@searchpost: ${e.message}');
@@ -332,15 +345,17 @@ class TiebaSearchClient {
       if (tid == 0) continue; // 删帖/异常条目跳过
       final dynamic author = item['author'];
       final Map? authorMap = author is Map ? author : null;
-      threads.add(OnlineThread(
-        tid: tid,
-        title: _stripTags('${item['title'] ?? ''}'),
-        forumName: '${item['fname'] ?? ''}',
-        author: '${authorMap?['name_show'] ?? authorMap?['name'] ?? ''}',
-        replyNum: _intOf(item['reply_num']),
-        createTime: _intOf(item['time']),
-        excerpt: _excerptOf(item),
-      ));
+      threads.add(
+        OnlineThread(
+          tid: tid,
+          title: _stripTags('${item['title'] ?? ''}'),
+          forumName: '${item['fname'] ?? ''}',
+          author: '${authorMap?['name_show'] ?? authorMap?['name'] ?? ''}',
+          replyNum: _intOf(item['reply_num']),
+          createTime: _intOf(item['time']),
+          excerpt: _excerptOf(item),
+        ),
+      );
     }
     // Page_fsch（_classdef.py）；缺失宽松处理为无后继页。
     bool hasMore = false;
@@ -373,7 +388,11 @@ class TiebaSearchClient {
   /// 帖内摘要：接口字段名不稳定（content / abstract / content_abstract），取第一个非空，
   /// 与本地卡预览同口径（100 字截断 + 「…」，[AppConstants.previewMaxChars]）。
   static String _excerptOf(Map<dynamic, dynamic> item) {
-    for (final String key in const <String>['content', 'abstract', 'content_abstract']) {
+    for (final String key in const <String>[
+      'content',
+      'abstract',
+      'content_abstract',
+    ]) {
       final String raw = _stripTags('${item[key] ?? ''}');
       if (raw.isNotEmpty) {
         final List<int> runes = raw.runes.toList();

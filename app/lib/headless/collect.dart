@@ -61,22 +61,22 @@ class CollectPlan {
   int get maxIntervalMs => intervalMsFor(bdussImported: bdussImported).maxMs;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'forums': forums.map((ForumWatermark f) => f.toJson()).toList(),
-        'enabledForums': enabledForums,
-        'coolingForums': coolingForums,
-        'budget': <String, Object?>{
-          'date': budgetDate,
-          'used': budgetUsed,
-          'limit': budgetLimit,
-          'remaining': budgetRemaining,
-        },
-        'concurrentForums': concurrentForums,
-        'wifiOnly': wifiOnly,
-        'accountTier': bdussImported ? 'bduss' : 'anonymous',
-        'minIntervalMs': minIntervalMs,
-        'maxIntervalMs': maxIntervalMs,
-        if (forumFilter != null) 'forumFilter': forumFilter,
-      };
+    'forums': forums.map((ForumWatermark f) => f.toJson()).toList(),
+    'enabledForums': enabledForums,
+    'coolingForums': coolingForums,
+    'budget': <String, Object?>{
+      'date': budgetDate,
+      'used': budgetUsed,
+      'limit': budgetLimit,
+      'remaining': budgetRemaining,
+    },
+    'concurrentForums': concurrentForums,
+    'wifiOnly': wifiOnly,
+    'accountTier': bdussImported ? 'bduss' : 'anonymous',
+    'minIntervalMs': minIntervalMs,
+    'maxIntervalMs': maxIntervalMs,
+    if (forumFilter != null) 'forumFilter': forumFilter,
+  };
 }
 
 /// 一轮采集的结果摘要（[CollectRunState] 的机读投影）。
@@ -98,45 +98,44 @@ class CollectRunSummary {
     required int logCount,
     bool networkGateBlocked = false,
     bool failed = false,
-  }) =>
-      CollectRunSummary(
-        phase: s.phase.name,
-        startedAt: s.startedAt,
-        finishedAt: s.finishedAt,
-        banner: s.banner,
-        totals: <String, int>{
-          'threadsAdded': s.totals.threadsAdded,
-          'floorsAdded': s.totals.floorsAdded,
-          'entriesAdded': s.totals.entriesAdded,
-          'skippedDup': s.totals.skippedDup,
-          'discardedChat': s.totals.discardedChat,
-          'mineThreads': s.totals.mineThreads,
+  }) => CollectRunSummary(
+    phase: s.phase.name,
+    startedAt: s.startedAt,
+    finishedAt: s.finishedAt,
+    banner: s.banner,
+    totals: <String, int>{
+      'threadsAdded': s.totals.threadsAdded,
+      'floorsAdded': s.totals.floorsAdded,
+      'entriesAdded': s.totals.entriesAdded,
+      'skippedDup': s.totals.skippedDup,
+      'discardedChat': s.totals.discardedChat,
+      'mineThreads': s.totals.mineThreads,
+    },
+    forums: <Map<String, Object?>>[
+      for (final ForumRunState f in s.forums)
+        <String, Object?>{
+          'fname': f.fname,
+          'status': f.status.name,
+          'step': f.step.name,
+          'overallProgress': f.overallProgress,
+          'watermarkFrom': f.watermarkFrom,
+          'watermarkTarget': f.watermarkTarget,
+          'error': f.error,
+          'cooldownUntil': f.cooldownUntil?.toIso8601String(),
+          'stats': <String, int>{
+            'threadsAdded': f.stats.threadsAdded,
+            'floorsAdded': f.stats.floorsAdded,
+            'entriesAdded': f.stats.entriesAdded,
+            'skippedDup': f.stats.skippedDup,
+            'discardedChat': f.stats.discardedChat,
+            'mineThreads': f.stats.mineThreads,
+          },
         },
-        forums: <Map<String, Object?>>[
-          for (final ForumRunState f in s.forums)
-            <String, Object?>{
-              'fname': f.fname,
-              'status': f.status.name,
-              'step': f.step.name,
-              'overallProgress': f.overallProgress,
-              'watermarkFrom': f.watermarkFrom,
-              'watermarkTarget': f.watermarkTarget,
-              'error': f.error,
-              'cooldownUntil': f.cooldownUntil?.toIso8601String(),
-              'stats': <String, int>{
-                'threadsAdded': f.stats.threadsAdded,
-                'floorsAdded': f.stats.floorsAdded,
-                'entriesAdded': f.stats.entriesAdded,
-                'skippedDup': f.stats.skippedDup,
-                'discardedChat': f.stats.discardedChat,
-                'mineThreads': f.stats.mineThreads,
-              },
-            },
-        ],
-        logCount: logCount,
-        networkGateBlocked: networkGateBlocked,
-        failed: failed,
-      );
+    ],
+    logCount: logCount,
+    networkGateBlocked: networkGateBlocked,
+    failed: failed,
+  );
 
   final String phase;
   final DateTime? startedAt;
@@ -157,16 +156,16 @@ class CollectRunSummary {
   final bool failed;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'phase': phase,
-        'startedAt': startedAt?.toIso8601String(),
-        'finishedAt': finishedAt?.toIso8601String(),
-        'banner': banner,
-        'totals': totals,
-        'forums': forums,
-        'logCount': logCount,
-        'networkGateBlocked': networkGateBlocked,
-        'failed': failed,
-      };
+    'phase': phase,
+    'startedAt': startedAt?.toIso8601String(),
+    'finishedAt': finishedAt?.toIso8601String(),
+    'banner': banner,
+    'totals': totals,
+    'forums': forums,
+    'logCount': logCount,
+    'networkGateBlocked': networkGateBlocked,
+    'failed': failed,
+  };
 }
 
 /// 一轮采集的结果（状态快照 + 机读摘要 + 逐条日志真实计数）。
@@ -214,9 +213,14 @@ abstract final class HeadlessCollect {
         enabled.add(e.fname);
       }
     }
-    final String? budgetDate = await repo.getSetting(CollectSettingsKeys.budgetDate);
+    final String? budgetDate = await repo.getSetting(
+      CollectSettingsKeys.budgetDate,
+    );
     final int budgetUsed =
-        int.tryParse(await repo.getSetting(CollectSettingsKeys.budgetCount) ?? '') ?? 0;
+        int.tryParse(
+          await repo.getSetting(CollectSettingsKeys.budgetCount) ?? '',
+        ) ??
+        0;
     final bool bdussImported = (bduss ?? '').isNotEmpty;
     final int concurrent = effectiveConcurrency(
       await repo.getSetting(SettingsKeys.concurrentForums),
@@ -227,7 +231,10 @@ abstract final class HeadlessCollect {
     );
     return CollectPlan(
       forums: rows
-          .where((CollectionStateEntry e) => selected == null || selected.contains(e.fname))
+          .where(
+            (CollectionStateEntry e) =>
+                selected == null || selected.contains(e.fname),
+          )
           .map(ForumWatermark.of)
           .toList(growable: false),
       enabledForums: enabled,
@@ -263,7 +270,9 @@ abstract final class HeadlessCollect {
     Iterable<String>? forumFilter,
   }) async {
     final bool bdussImported = (bduss ?? '').isNotEmpty;
-    final ProtoTiebaApi? owned = api == null ? ProtoTiebaApi(bduss: bduss) : null;
+    final ProtoTiebaApi? owned = api == null
+        ? ProtoTiebaApi(bduss: bduss)
+        : null;
     final TiebaApi effective = api ?? owned!;
     final CollectRepository repo = CollectRepository(db);
     CollectRunState latest = const CollectRunState.idle();
@@ -277,14 +286,13 @@ abstract final class HeadlessCollect {
       required String firstFloor,
       required String fullText,
       required List<String> booknames,
-    }) =>
-        classifyV3(
-          title: title,
-          firstFloor: firstFloor,
-          fullText: fullText,
-          booknames: booknames,
-          dict: dict,
-        );
+    }) => classifyV3(
+      title: title,
+      firstFloor: firstFloor,
+      fullText: fullText,
+      booknames: booknames,
+      dict: dict,
+    );
 
     final CollectService service = CollectService(
       db: db,
@@ -300,14 +308,16 @@ abstract final class HeadlessCollect {
           s.phase.name,
           s.globalStep?.name ?? '-',
           s.overallProgress.toStringAsFixed(2),
-          for (final ForumRunState f in s.forums) '${f.fname}:${f.status.name}:${f.step.name}',
+          for (final ForumRunState f in s.forums)
+            '${f.fname}:${f.status.name}:${f.step.name}',
         ].join('|');
         if (sig != lastSig) {
           lastSig = sig;
           log.emit(
             'global',
             '进度',
-            detail: '相位=${s.phase.name} 总进度=${(s.overallProgress * 100).toStringAsFixed(0)}%',
+            detail:
+                '相位=${s.phase.name} 总进度=${(s.overallProgress * 100).toStringAsFixed(0)}%',
             data: <String, Object?>{
               'phase': s.phase.name,
               'overallProgress': s.overallProgress,
@@ -352,7 +362,8 @@ abstract final class HeadlessCollect {
       latest,
       logCount: logCount,
       networkGateBlocked: service.networkGateBlocked,
-      failed: service.runFailed ||
+      failed:
+          service.runFailed ||
           latest.forums.any(
             (ForumRunState forum) =>
                 forum.status == ForumStatus.failed ||
@@ -363,11 +374,16 @@ abstract final class HeadlessCollect {
     log.emit(
       'global',
       '汇总',
-      detail: '相位=${latest.phase.name} 日志 $logCount 条'
+      detail:
+          '相位=${latest.phase.name} 日志 $logCount 条'
           '${latest.banner == null ? '' : ' 横幅=${latest.banner}'}',
       level: latest.banner == null ? RunLevel.ok : RunLevel.warn,
       data: summary.toJson(),
     );
-    return CollectRunResult(state: latest, summary: summary, logCount: logCount);
+    return CollectRunResult(
+      state: latest,
+      summary: summary,
+      logCount: logCount,
+    );
   }
 }

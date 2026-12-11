@@ -13,7 +13,8 @@ import 'page_transition.dart';
 /// 中间功能区嵌套 Navigator 的键；`currentState != null` 即「中间栏在场」。
 ///
 /// 只由 app_shell.dart 挂载，其余代码只读（判在场 / 压栈 / 回根）。
-final GlobalKey<NavigatorState> centerSlotNavigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> centerSlotNavigatorKey =
+    GlobalKey<NavigatorState>();
 
 /// 中间功能区是否在场（expanded 三栏骨架已挂载）。
 bool centerSlotMounted() => centerSlotNavigatorKey.currentState != null;
@@ -46,7 +47,9 @@ void openCenterPage(
 
 /// 中间栈回到根（离开当前页）：切 Tab / 换搜索条件等「换页」时机由 AppShell 调。
 void popCenterToRoot() {
-  centerSlotNavigatorKey.currentState?.popUntil((Route<dynamic> r) => r.isFirst);
+  centerSlotNavigatorKey.currentState?.popUntil(
+    (Route<dynamic> r) => r.isFirst,
+  );
 }
 
 /// 页面工厂：与 app_router.dart `_sharedAxisPage` 同族转场，独立成路由后

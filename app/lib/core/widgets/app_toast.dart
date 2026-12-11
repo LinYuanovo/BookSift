@@ -51,7 +51,9 @@ double _toastWidth(double screenWidth, AppSpacing s) {
 /// 距屏底基线：系统安全区 + space5；compact（< 600dp，AppShell 走底部 NavigationBar 档）
 /// 再抬一个底栏高度，避免压住底部导航（口径同 Scaffold 对 floating SnackBar 的让位）。
 double _bottomInset(MediaQueryData mq, AppSpacing s) {
-  final double navAllowance = mq.size.width < _wideMinWidth ? AppMetrics.bottomNavHeight : 0;
+  final double navAllowance = mq.size.width < _wideMinWidth
+      ? AppMetrics.bottomNavHeight
+      : 0;
   return mq.padding.bottom + navAllowance + s.space5;
 }
 
@@ -97,7 +99,11 @@ class _ToastHandle {
 
 /// Toast 本体：淡入 → 停留 → 淡出 → 交回 [onDismissed] 摘除。
 class _AppToastView extends StatefulWidget {
-  const _AppToastView({required this.message, required this.hold, required this.onDismissed});
+  const _AppToastView({
+    required this.message,
+    required this.hold,
+    required this.onDismissed,
+  });
 
   final String message;
   final Duration hold;
@@ -107,7 +113,8 @@ class _AppToastView extends StatefulWidget {
   State<_AppToastView> createState() => _AppToastViewState();
 }
 
-class _AppToastViewState extends State<_AppToastView> with SingleTickerProviderStateMixin {
+class _AppToastViewState extends State<_AppToastView>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _fade;
   late final CurvedAnimation _opacity;
   late final VoidCallback _onDismissed;
@@ -131,7 +138,10 @@ class _AppToastViewState extends State<_AppToastView> with SingleTickerProviderS
     // + enter 方向曲线；淡出 = exit 语义键（fast + accelerate，exit-faster-than-enter）。
     // 减弱动效（设置项 reduceMotion / 系统 disableAnimations）由 AppMotionTheme.of 统一
     // 退化为 ≤100ms —— 本组件无需另设开关。
-    final MotionSpec inSpec = (duration: motion.fast, curve: motion.enter.curve);
+    final MotionSpec inSpec = (
+      duration: motion.fast,
+      curve: motion.enter.curve,
+    );
     final MotionSpec outSpec = motion.exit;
     if (_started) {
       _fade
@@ -145,7 +155,11 @@ class _AppToastViewState extends State<_AppToastView> with SingleTickerProviderS
     }
     _started = true;
     _reduceMotion = motion.reduceMotion;
-    _opacity = CurvedAnimation(parent: _fade, curve: inSpec.curve, reverseCurve: outSpec.curve);
+    _opacity = CurvedAnimation(
+      parent: _fade,
+      curve: inSpec.curve,
+      reverseCurve: outSpec.curve,
+    );
     _fade
       ..duration = inSpec.duration
       ..reverseDuration = outSpec.duration
@@ -204,34 +218,37 @@ class _AppToastViewState extends State<_AppToastView> with SingleTickerProviderS
             // + --shadow-overlay 唯一阴影 token，圆角走设计系统 §2.4 的 Toast 档 pill。
             // 旧版 ink 深底是 SnackBar 语义，和纸感 UI 明显两套语言（用户反馈）。
             child: Container(
-                width: _toastWidth(mq.size.width, s),
-                padding: EdgeInsets.symmetric(horizontal: s.space4, vertical: s.space3),
-                decoration: BoxDecoration(
-                  color: c.surfaceRaised,
-                  borderRadius: AppRadius.pillBorder,
-                  border: Border.all(color: c.border, width: AppMetrics.hairline),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: c.shadowOverlay,
-                      offset: const Offset(0, AppMetrics.shadowOverlayOffsetY),
-                      blurRadius: AppMetrics.shadowOverlayBlur,
-                    ),
-                  ],
-                ),
-                // 必须自带 DefaultTextStyle：本 toast 挂在**根 Overlay**（无 Material 祖先），
-                // 会继承 MaterialApp 那句「提醒你补 DefaultTextStyle」的兜底样式
-                // （flutter/lib/src/material/app.dart:_errorTextStyle：monospace / w900 /
-                // 黄色双下划线）——只写 Text 的 style 无法覆盖它未指定的字段
-                // （decoration/decorationColor/decorationStyle/fontWeight 都会漏进去，
-                // 用户反馈的「toast 底部莫名黄线」即此）。
-                child: DefaultTextStyle(
-                  style: t.body.copyWith(color: c.text),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(widget.message, textAlign: TextAlign.center),
+              width: _toastWidth(mq.size.width, s),
+              padding: EdgeInsets.symmetric(
+                horizontal: s.space4,
+                vertical: s.space3,
+              ),
+              decoration: BoxDecoration(
+                color: c.surfaceRaised,
+                borderRadius: AppRadius.pillBorder,
+                border: Border.all(color: c.border, width: AppMetrics.hairline),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: c.shadowOverlay,
+                    offset: const Offset(0, AppMetrics.shadowOverlayOffsetY),
+                    blurRadius: AppMetrics.shadowOverlayBlur,
                   ),
+                ],
+              ),
+              // 必须自带 DefaultTextStyle：本 toast 挂在**根 Overlay**（无 Material 祖先），
+              // 会继承 MaterialApp 那句「提醒你补 DefaultTextStyle」的兜底样式
+              // （flutter/lib/src/material/app.dart:_errorTextStyle：monospace / w900 /
+              // 黄色双下划线）——只写 Text 的 style 无法覆盖它未指定的字段
+              // （decoration/decorationColor/decorationStyle/fontWeight 都会漏进去，
+              // 用户反馈的「toast 底部莫名黄线」即此）。
+              child: DefaultTextStyle(
+                style: t.body.copyWith(color: c.text),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(widget.message, textAlign: TextAlign.center),
                 ),
               ),
+            ),
           ),
         ),
       ),

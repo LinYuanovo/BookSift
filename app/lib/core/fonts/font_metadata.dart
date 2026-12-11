@@ -102,7 +102,8 @@ final class _Parser {
     } else if (signature != 0x00010000 &&
         signature != 0x4F54544F && // OTTO
         signature != 0x74727565 && // true
-        signature != 0x74797031) { // typ1
+        signature != 0x74797031) {
+      // typ1
       return null;
     }
 
@@ -111,14 +112,18 @@ final class _Parser {
     final int tableCount = _u16(face, 4);
     if (tableCount <= 0 || tableCount > 512) return null;
 
-    final Uint8List records = await source.read(faceOffset + 12, tableCount * 16);
+    final Uint8List records = await source.read(
+      faceOffset + 12,
+      tableCount * 16,
+    );
     if (records.length < tableCount * 16) return null;
 
     int? nameOffset;
     int? nameLength;
     for (int i = 0; i < tableCount; i++) {
       final int base = i * 16;
-      if (_u32(records, base) == 0x6E616D65) { // 'name'
+      if (_u32(records, base) == 0x6E616D65) {
+        // 'name'
         nameOffset = _u32(records, base + 8);
         nameLength = _u32(records, base + 12);
         break;
@@ -129,7 +134,10 @@ final class _Parser {
     }
 
     // 名称表通常几 KB；设上限防止损坏文件带入超大读取。
-    final Uint8List table = await source.read(nameOffset, math.min(nameLength, 1 << 20));
+    final Uint8List table = await source.read(
+      nameOffset,
+      math.min(nameLength, 1 << 20),
+    );
     return _parseNameTable(table);
   }
 
@@ -218,4 +226,7 @@ final class _Parser {
 int _u16(Uint8List data, int offset) => (data[offset] << 8) | data[offset + 1];
 
 int _u32(Uint8List data, int offset) =>
-    (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3];
+    (data[offset] << 24) |
+    (data[offset + 1] << 16) |
+    (data[offset + 2] << 8) |
+    data[offset + 3];

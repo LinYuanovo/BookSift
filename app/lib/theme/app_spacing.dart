@@ -83,7 +83,8 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   /// 空态容器水平 padding 24。
   double get emptyStatePaddingH => space6;
 
-  static AppSpacing of(BuildContext context) => Theme.of(context).extension<AppSpacing>()!;
+  static AppSpacing of(BuildContext context) =>
+      Theme.of(context).extension<AppSpacing>()!;
 
   @override
   AppSpacing copyWith({

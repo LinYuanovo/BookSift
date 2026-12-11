@@ -22,17 +22,26 @@ void main() {
     root = await Directory.systemTemp.createTemp('fts_mode_test_');
     dbPath = p.join(root.path, 'app.sqlite');
     final AppDatabase db = AppDatabase(NativeDatabase(File(dbPath)));
-    final int postId = await db.into(db.posts).insert(
-          PostsCompanion.insert(channel: '测试吧', title: const Value<String?>('索引测试帖')),
+    final int postId = await db
+        .into(db.posts)
+        .insert(
+          PostsCompanion.insert(
+            channel: '测试吧',
+            title: const Value<String?>('索引测试帖'),
+          ),
         );
-    await db.into(db.floors).insert(
+    await db
+        .into(db.floors)
+        .insert(
           FloorsCompanion.insert(
             postId: postId,
             seq: 1,
             content: const Value<String>('紫气东来测试楼层的完整正文，用于 floor_fts 命中。'),
           ),
         );
-    await db.into(db.bookEntries).insert(
+    await db
+        .into(db.bookEntries)
+        .insert(
           BookEntriesCompanion.insert(
             name: '独特书名剑来',
             nameNorm: '独特书名剑来',
@@ -55,11 +64,16 @@ void main() {
   Future<FtsCapability> detect() => DefaultFtsIndexService(dbPath).detect();
 
   Future<FtsProgress> apply(FtsMode mode, {bool rebuild = false}) async {
-    final List<FtsProgress> events =
-        await DefaultFtsIndexService(dbPath).apply(mode, rebuild: rebuild).toList();
+    final List<FtsProgress> events = await DefaultFtsIndexService(
+      dbPath,
+    ).apply(mode, rebuild: rebuild).toList();
     expect(events, isNotEmpty);
     expect(events.last.done, isTrue, reason: events.last.message);
-    expect(events.last.message, isNot(contains('Exception')), reason: events.last.message);
+    expect(
+      events.last.message,
+      isNot(contains('Exception')),
+      reason: events.last.message,
+    );
     return events.last;
   }
 
@@ -98,12 +112,14 @@ void main() {
 
     final AppDatabase db = AppDatabase(NativeDatabase(File(dbPath)));
     addTearDown(db.close);
-    final Setting? mode = await (db.select(db.settings)
-          ..where((Settings t) => t.key.equals(SettingsKeys.ftsMode)))
-        .getSingleOrNull();
-    final Setting? built = await (db.select(db.settings)
-          ..where((Settings t) => t.key.equals(SettingsKeys.ftsBuiltMode)))
-        .getSingleOrNull();
+    final Setting? mode =
+        await (db.select(db.settings)
+              ..where((Settings t) => t.key.equals(SettingsKeys.ftsMode)))
+            .getSingleOrNull();
+    final Setting? built =
+        await (db.select(db.settings)
+              ..where((Settings t) => t.key.equals(SettingsKeys.ftsBuiltMode)))
+            .getSingleOrNull();
     expect(mode?.value, 'off');
     expect(built?.value, 'off');
   });

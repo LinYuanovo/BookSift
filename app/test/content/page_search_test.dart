@@ -17,23 +17,30 @@ import '../support/harness.dart';
 // 故 plain test 直接断言口径函数；widget 测试断言搜索条交互与 span 染色。
 // 全部 testWidgets 零真实 IO（语料无图，TESTING.md §3.1）。
 
-Post _post({required int id, required int floors, String title = '页内搜索帖'}) => Post(
-  id: id,
-  tid: 900900,
-  title: title,
-  portrait: '',
-  date: '2025-04-28',
-  channel: 'yy小说吧',
-  postType: CategoryKind.scan,
-  postKind: CategoryKind.scan,
-  recommendFlag: 1,
-  floorCount: floors,
-  imageCount: 0,
-  origin: Origin.builtin,
-);
+Post _post({required int id, required int floors, String title = '页内搜索帖'}) =>
+    Post(
+      id: id,
+      tid: 900900,
+      title: title,
+      portrait: '',
+      date: '2025-04-28',
+      channel: 'yy小说吧',
+      postType: CategoryKind.scan,
+      postKind: CategoryKind.scan,
+      recommendFlag: 1,
+      floorCount: floors,
+      imageCount: 0,
+      origin: Origin.builtin,
+    );
 
 FloorData _floor(int id, int seq, String text) => FloorData(
-  floor: Floor(id: id, postId: 900, seq: seq, content: text, charCount: text.length),
+  floor: Floor(
+    id: id,
+    postId: 900,
+    seq: seq,
+    content: text,
+    charCount: text.length,
+  ),
   images: const <FloorImage>[],
 );
 
@@ -89,9 +96,8 @@ List<TextSpan> hitSpans(WidgetTester tester, String floorMarker) {
   return out;
 }
 
-Finder floorHeader(int seq) => find.byWidgetPredicate(
-  (Widget w) => w is FloorHeader && w.seq == seq,
-);
+Finder floorHeader(int seq) =>
+    find.byWidgetPredicate((Widget w) => w is FloorHeader && w.seq == seq);
 
 /// 搜索条按钮（find.byTooltip 命中的是 RawTooltip 节点，IconButton 是其祖先）。
 IconButton barButton(WidgetTester tester, String tooltip) =>
@@ -160,9 +166,15 @@ void main() {
       // 甲楼两处命中：第 1 处 = 当前（accent 底 + onAccent 字色），第 2 处普通琥珀。
       final List<TextSpan> f1 = hitSpans(tester, '甲楼');
       expect(f1, hasLength(2));
-      expect(argb(f1[0].style!.background!.color), argb(AppColors.light.accent));
+      expect(
+        argb(f1[0].style!.background!.color),
+        argb(AppColors.light.accent),
+      );
       expect(f1[0].style!.color, AppColors.light.onAccent);
-      expect(argb(f1[1].style!.background!.color), argb(AppColors.light.highlight));
+      expect(
+        argb(f1[1].style!.background!.color),
+        argb(AppColors.light.highlight),
+      );
       // 非焦点楼层的命中一律普通琥珀。
       expect(
         argb(hitSpans(tester, '乙楼').single.style!.background!.color),
@@ -183,8 +195,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2/4'), findsOneWidget);
       final List<TextSpan> f1 = hitSpans(tester, '甲楼');
-      expect(argb(f1[0].style!.background!.color), argb(AppColors.light.highlight));
-      expect(argb(f1[1].style!.background!.color), argb(AppColors.light.accent));
+      expect(
+        argb(f1[0].style!.background!.color),
+        argb(AppColors.light.highlight),
+      );
+      expect(
+        argb(f1[1].style!.background!.color),
+        argb(AppColors.light.accent),
+      );
 
       // 3/4 → 乙楼当前；4/4 → 丙楼当前。
       await tester.tap(find.byTooltip('下一个命中'));
@@ -234,7 +252,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TextField), findsOneWidget, reason: '搜索条保留');
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
       expect(find.text('0/0'), findsOneWidget);
       expect(hitSpans(tester, '甲楼'), isEmpty);
     });
@@ -260,10 +281,15 @@ void main() {
       }
     });
 
-    testWidgets('命中在懒构建窗外的远端楼层：输入即定位（复用 _scrollToFloor）', (WidgetTester tester) async {
+    testWidgets('命中在懒构建窗外的远端楼层：输入即定位（复用 _scrollToFloor）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       await tester.pumpWidget(
-        testApp(FakeBookRepository(library: _longLibrary()), initial: '/post/900'),
+        testApp(
+          FakeBookRepository(library: _longLibrary()),
+          initial: '/post/900',
+        ),
       );
       await tester.pumpAndSettle();
       expect(floorHeader(30), findsNothing, reason: '30 楼初始未构建');

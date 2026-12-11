@@ -577,7 +577,9 @@ class DefaultSeedImporter implements SeedImporter {
     var waiting = false;
 
     void log(String event, [Object? error]) {
-      final String errorType = error == null ? '' : ' error_type=${error.runtimeType}';
+      final String errorType = error == null
+          ? ''
+          : ' error_type=${error.runtimeType}';
       debugPrint(
         'seed_import kind=$kind pack=${manifest.version} event=$event step=$step '
         'elapsed_ms=${elapsed.elapsedMilliseconds}$errorType',
@@ -588,11 +590,13 @@ class DefaultSeedImporter implements SeedImporter {
       final String notice = waiting
           ? '\n已用时 ${elapsed.elapsed.inSeconds} 秒，书库较大时会久一些。如果很久都没有变化，可以截图反馈。'
           : '';
-      updates.add(SeedImportState(
-        phase: SeedImportPhase.importing,
-        progress: 0.40,
-        message: '$message$notice',
-      ));
+      updates.add(
+        SeedImportState(
+          phase: SeedImportPhase.importing,
+          progress: 0.40,
+          message: '$message$notice',
+        ),
+      );
     }
 
     void advance(String nextStep, String nextMessage) {
@@ -612,7 +616,10 @@ class DefaultSeedImporter implements SeedImporter {
         log('stage');
         emitProgress();
         final _ImportOutcome outcome = await _importAttached(
-          seedDbPath, manifest, full: full, onStep: advance,
+          seedDbPath,
+          manifest,
+          full: full,
+          onStep: advance,
         );
         advance('read_index_mode', '正在读取搜索设置…');
         final FtsMode desired = await readFtsMode() ?? FtsMode.full;
@@ -620,16 +627,18 @@ class DefaultSeedImporter implements SeedImporter {
         final String counts = _countsSummary(outcome.counts);
         final String summary = full
             ? '完整书库 v${manifest.version} 导入完成 $counts；'
-                '${searchReady ? '可以直接搜索了' : '搜索索引会在后台继续建立'
-                    '${outcome.ftsError == null ? '' : '（索引复制失败：${outcome.ftsError}）'}'}'
+                  '${searchReady ? '可以直接搜索了' : '搜索索引会在后台继续建立'
+                            '${outcome.ftsError == null ? '' : '（索引复制失败：${outcome.ftsError}）'}'}'
             : '基础书库 v${manifest.version} 已导入 $counts'
-                '${searchReady ? '' : '（搜索索引会在后台继续建立）'}';
+                  '${searchReady ? '' : '（搜索索引会在后台继续建立）'}';
         log('done');
-        updates.add(SeedImportState(
-          phase: SeedImportPhase.done,
-          progress: 1,
-          message: summary,
-        ));
+        updates.add(
+          SeedImportState(
+            phase: SeedImportPhase.done,
+            progress: 1,
+            message: summary,
+          ),
+        );
       } catch (error, stackTrace) {
         log('error', error);
         updates.addError(error, stackTrace);
@@ -697,7 +706,10 @@ class DefaultSeedImporter implements SeedImporter {
         try {
           onStep('copy_prebuilt_fts', '正在复制搜索索引…');
           await _db.transaction(() async {
-            await _copyFtsShadowTables(book: true, floor: desired == FtsMode.full);
+            await _copyFtsShadowTables(
+              book: true,
+              floor: desired == FtsMode.full,
+            );
             // 按档保留：book 档复制完只留 book 影子表。
             if (desired == FtsMode.book) {
               await _dropFloorFts();
@@ -737,7 +749,9 @@ class DefaultSeedImporter implements SeedImporter {
   ) async {
     onStep('snapshot_references', '正在记下书签和收藏的位置…');
     // 0) 清理上次异常中断可能残留的 temp 表。
-    await _db.customStatement("DELETE FROM settings WHERE key = 'novel_word_count_version'");
+    await _db.customStatement(
+      "DELETE FROM settings WHERE key = 'novel_word_count_version'",
+    );
     for (final String table in <String>[
       '_ug',
       '_edited_groups',
@@ -1283,9 +1297,10 @@ class DefaultSeedImporter implements SeedImporter {
 
   @override
   Future<FtsMode?> readFtsBuiltMode() async {
-    final row = await (_db.select(
-      _db.settings,
-    )..where((tbl) => tbl.key.equals(SettingsKeys.ftsBuiltMode))).getSingleOrNull();
+    final row =
+        await (_db.select(_db.settings)
+              ..where((tbl) => tbl.key.equals(SettingsKeys.ftsBuiltMode)))
+            .getSingleOrNull();
     return ftsModeFromWire(row?.value);
   }
 
@@ -1328,9 +1343,7 @@ class DefaultSeedImporter implements SeedImporter {
   }
 
   Future<void> _createFtsTriggers() async {
-    await createBookFtsTriggers(
-      (String sql) async => _db.customStatement(sql),
-    );
+    await createBookFtsTriggers((String sql) async => _db.customStatement(sql));
     final FtsMode desired = await readFtsMode() ?? FtsMode.full;
     if (desired == FtsMode.full) {
       await createFloorFtsTriggers(

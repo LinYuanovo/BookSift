@@ -215,7 +215,8 @@ void main() {
     });
 
     test('doctor 对同版本但缺应用表的库报告 schema 不完整', () async {
-      final String path = '${tmp.path}${Platform.pathSeparator}empty-schema.sqlite';
+      final String path =
+          '${tmp.path}${Platform.pathSeparator}empty-schema.sqlite';
       final Database empty = sqlite3.open(path);
       empty.execute('PRAGMA user_version = 7');
       empty.close();
@@ -235,7 +236,8 @@ void main() {
     });
 
     test('doctor 对同版本但缺 FTS 同步触发器的库报告 schema 不完整', () async {
-      final String path = '${tmp.path}${Platform.pathSeparator}missing-trigger.sqlite';
+      final String path =
+          '${tmp.path}${Platform.pathSeparator}missing-trigger.sqlite';
       final AppDatabase current = HeadlessEnv.openDb(path);
       await HeadlessEnv.tableRowCounts(current);
       await current.close();

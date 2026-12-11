@@ -140,7 +140,9 @@ class CollectService {
        _sleeper = sleeper ?? ((Duration d) => Future<void>.delayed(d)),
        _rng = rng ?? Random(),
        _gate = networkGate,
-       _forumFilter = forumFilter == null ? null : Set<String>.unmodifiable(forumFilter),
+       _forumFilter = forumFilter == null
+           ? null
+           : Set<String>.unmodifiable(forumFilter),
        _ingest = IngestPipeline(db);
 
   final CollectRepository _repo;

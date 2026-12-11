@@ -8,15 +8,10 @@ import '../support/harness.dart';
 
 // 帖头书目 chips（PostBookChip）：计数 = 全站按帖推荐/排雷次数，点击进书聚合页。
 void main() {
-  testWidgets('帖头书目 chip：按帖计数展示 + 点击进书聚合页', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('帖头书目 chip：按帖计数展示 + 点击进书聚合页', (WidgetTester tester) async {
     useSurface(tester);
     await tester.pumpWidget(
-      testApp(
-        FakeBookRepository(library: demoLibrary()),
-        initial: '/post/7',
-      ),
+      testApp(FakeBookRepository(library: demoLibrary()), initial: '/post/7'),
     );
     await tester.pumpAndSettle();
 

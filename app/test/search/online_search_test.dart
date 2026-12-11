@@ -14,7 +14,8 @@ library;
 
 import 'dart:convert';
 
-import 'package:booksift/collector/scheduler.dart' show CollectFailureKind, CollectRequestException;
+import 'package:booksift/collector/scheduler.dart'
+    show CollectFailureKind, CollectRequestException;
 import 'package:booksift/collector/post_refresh.dart' show OnlinePostData;
 import 'package:booksift/collector/tieba_search.dart';
 import 'package:booksift/core/icons.dart';
@@ -51,8 +52,9 @@ class ScriptedAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     // 消费请求流拿到真实 wire body（纯内存流，微任务完成，FakeAsync 区安全）。
-    final List<int> bytes =
-        requestStream == null ? <int>[] : await requestStream.expand((List<int> x) => x).toList();
+    final List<int> bytes = requestStream == null
+        ? <int>[]
+        : await requestStream.expand((List<int> x) => x).toList();
     requests.add(options);
     bodies.add(utf8.decode(bytes));
     if (_next >= script.length) {
@@ -84,7 +86,8 @@ class _TimeoutAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ResponseBody jsonBody(String text, {int status = 200}) => ResponseBody.fromString(
+ResponseBody jsonBody(String text, {int status = 200}) =>
+    ResponseBody.fromString(
       text,
       status,
       headers: <String, List<String>>{
@@ -92,7 +95,8 @@ ResponseBody jsonBody(String text, {int status = 200}) => ResponseBody.fromStrin
       },
     );
 
-ResponseBody htmlBody(String text, {int status = 200}) => ResponseBody.fromString(
+ResponseBody htmlBody(String text, {int status = 200}) =>
+    ResponseBody.fromString(
       text,
       status,
       headers: <String, List<String>>{
@@ -100,7 +104,8 @@ ResponseBody htmlBody(String text, {int status = 200}) => ResponseBody.fromStrin
       },
     );
 
-TiebaSearchClient scriptedClient(HttpClientAdapter adapter) => TiebaSearchClient(
+TiebaSearchClient scriptedClient(HttpClientAdapter adapter) =>
+    TiebaSearchClient(
       dio: Dio()..httpClientAdapter = adapter,
       minIntervalMs: 0, // 免真等；生产默认 1500~3000（下方口径测试单独断言）
       maxIntervalMs: 0,
@@ -116,23 +121,22 @@ Map<String, dynamic> postItem({
   String author = '扫书人甲',
   int time = 1760000000,
   int replyNum = 12,
-}) =>
-    <String, dynamic>{
-      'tid': tid,
-      'title': title,
-      'content': '正文片段：《十日终焉》强烈推荐',
-      'fname': fname,
-      'forum_name': fname,
-      'is_floor': 0,
-      'pid': 9001,
-      'cid': 0,
-      'time': time,
-      'create_time': time,
-      'reply_num': replyNum,
-      'post_num': '$replyNum',
-      'author': <String, dynamic>{'name_show': author, 'name': 'u_$author'},
-      'user': <String, dynamic>{'show_nickname': author, 'user_name': 'u_$author'},
-    };
+}) => <String, dynamic>{
+  'tid': tid,
+  'title': title,
+  'content': '正文片段：《十日终焉》强烈推荐',
+  'fname': fname,
+  'forum_name': fname,
+  'is_floor': 0,
+  'pid': 9001,
+  'cid': 0,
+  'time': time,
+  'create_time': time,
+  'reply_num': replyNum,
+  'post_num': '$replyNum',
+  'author': <String, dynamic>{'name_show': author, 'name': 'u_$author'},
+  'user': <String, dynamic>{'show_nickname': author, 'user_name': 'u_$author'},
+};
 
 /// Page_fsch（_classdef.py：has_more 等为 int 0/1）。
 Map<String, dynamic> pageInfo({
@@ -140,28 +144,26 @@ Map<String, dynamic> pageInfo({
   int currentPage = 1,
   int totalPage = 1,
   int totalCount = 0,
-}) =>
-    <String, dynamic>{
-      'page_size': 30,
-      'current_page': currentPage,
-      'total_page': totalPage,
-      'total_count': totalCount,
-      'has_more': hasMore,
-      'has_prev': 0,
-    };
+}) => <String, dynamic>{
+  'page_size': 30,
+  'current_page': currentPage,
+  'total_page': totalPage,
+  'total_count': totalCount,
+  'has_more': hasMore,
+  'has_prev': 0,
+};
 
 String searchJson({
   List<Map<String, dynamic>> posts = const <Map<String, dynamic>>[],
   Map<String, dynamic>? page,
   String errorCode = '0',
   String errorMsg = '',
-}) =>
-    jsonEncode(<String, dynamic>{
-      'error_code': errorCode,
-      'error_msg': errorMsg,
-      'post_list': posts,
-      'page': ?page,
-    });
+}) => jsonEncode(<String, dynamic>{
+  'error_code': errorCode,
+  'error_msg': errorMsg,
+  'post_list': posts,
+  'page': ?page,
+});
 
 // ─────────────────────── UI 挂具 ───────────────────────
 
@@ -181,8 +183,12 @@ List<String> mockClipboard(WidgetTester tester) {
       return null;
     },
   );
-  addTearDown(() => tester.binding.defaultBinaryMessenger
-      .setMockMethodCallHandler(SystemChannels.platform, null));
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
   return copied;
 }
 
@@ -193,23 +199,32 @@ List<String> mockClipboard(WidgetTester tester) {
 List<String> mockExternalLaunch(WidgetTester tester, {bool ok = true}) {
   final List<String> opened = <String>[];
   const MethodChannel channel = MethodChannel('booksift/external_launch');
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-    channel,
-    (MethodCall call) async {
-      opened.add((call.arguments as Map<dynamic, dynamic>)['url'] as String);
-      return ok;
-    },
-  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+    MethodCall call,
+  ) async {
+    opened.add((call.arguments as Map<dynamic, dynamic>)['url'] as String);
+    return ok;
+  });
   addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      channel,
+      null,
+    ),
   );
   return opened;
 }
 
-Widget onlineApp(FakeBookRepository repo, ScriptedAdapter adapter, {required String initial}) =>
-    testApp(repo, initial: initial, extraOverrides: <Override>[
-      tiebaSearchClientProvider.overrideWithValue(scriptedClient(adapter)),
-    ]);
+Widget onlineApp(
+  FakeBookRepository repo,
+  ScriptedAdapter adapter, {
+  required String initial,
+}) => testApp(
+  repo,
+  initial: initial,
+  extraOverrides: <Override>[
+    tiebaSearchClientProvider.overrideWithValue(scriptedClient(adapter)),
+  ],
+);
 
 /// 切到在线 Tab 并手动触发一次搜索（返回时首个脚本响应已消费）。
 Future<void> gotoOnlineAndSearch(WidgetTester tester) async {
@@ -220,7 +235,9 @@ Future<void> gotoOnlineAndSearch(WidgetTester tester) async {
 }
 
 Future<void> selectSearchSource(WidgetTester tester, String label) async {
-  final Finder collapsed = find.byKey(const ValueKey<String>('search-sources-collapsed'));
+  final Finder collapsed = find.byKey(
+    const ValueKey<String>('search-sources-collapsed'),
+  );
   if (collapsed.evaluate().isNotEmpty) {
     await tester.tap(collapsed);
     await tester.pumpAndSettle();
@@ -275,42 +292,68 @@ void main() {
       });
       expect(a, b);
     });
-
   });
 
   // ── 请求装配（aiotieba search_in_forum/_api.py + pack_form_request 口径） ──
 
   group('请求装配', () {
-    test('POST urlencoded → c/s/searchpost：8 固定参数 + sign 自洽，版本 22.12.1.0', () async {
-      final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[jsonBody(searchJson())]);
-      final TiebaSearchClient client = scriptedClient(adapter);
-      addTearDown(client.close);
-      await client.search('yy小说吧', '十日终焉', pn: 2);
+    test(
+      'POST urlencoded → c/s/searchpost：8 固定参数 + sign 自洽，版本 22.12.1.0',
+      () async {
+        final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
+          jsonBody(searchJson()),
+        ]);
+        final TiebaSearchClient client = scriptedClient(adapter);
+        addTearDown(client.close);
+        await client.search('yy小说吧', '十日终焉', pn: 2);
 
-      final RequestOptions req = adapter.requests.single;
-      expect(req.uri.toString(), 'http://tiebac.baidu.com/c/s/searchpost');
-      expect(req.method, 'POST');
-      expect(req.headers['Content-Type'], contains('application/x-www-form-urlencoded'));
-      expect(req.headers['User-Agent'], 'aiotieba/22.12.1.0');
+        final RequestOptions req = adapter.requests.single;
+        expect(req.uri.toString(), 'http://tiebac.baidu.com/c/s/searchpost');
+        expect(req.method, 'POST');
+        expect(
+          req.headers['Content-Type'],
+          contains('application/x-www-form-urlencoded'),
+        );
+        expect(req.headers['User-Agent'], 'aiotieba/22.12.1.0');
 
-      final Map<String, String> form = Uri.splitQueryString(adapter.bodies.single);
-      expect(form.keys.toSet(), <String>{
-        '_client_type', '_client_version', 'kw', 'only_thread', 'pn', 'rn', 'sm', 'word', 'sign',
-      });
-      expect(form['_client_type'], '2');
-      expect(form['_client_version'], '22.12.1.0', reason: 'searchpost 用 LATEST（§8.2 行 1950）');
-      expect(form['kw'], 'yy小说吧');
-      expect(form['word'], '十日终焉');
-      expect(form['pn'], '2');
-      expect(form['rn'], '30');
-      expect(form['sm'], '0');
-      expect(form['only_thread'], '0', reason: '客户端默认 false（aiotieba search_in_forum 口径）');
-      // sign 与其余参数重算一致（装配自洽；绝对向量已在上一组写死）。
-      final Map<String, String> unsigned = Map<String, String>.from(form)..remove('sign');
-      expect(form['sign'], computeFormSign(unsigned));
-      expect(client.risk.requests, 1);
-      expect(client.risk.totalAnomalies, 0);
-    });
+        final Map<String, String> form = Uri.splitQueryString(
+          adapter.bodies.single,
+        );
+        expect(form.keys.toSet(), <String>{
+          '_client_type',
+          '_client_version',
+          'kw',
+          'only_thread',
+          'pn',
+          'rn',
+          'sm',
+          'word',
+          'sign',
+        });
+        expect(form['_client_type'], '2');
+        expect(
+          form['_client_version'],
+          '22.12.1.0',
+          reason: 'searchpost 用 LATEST（§8.2 行 1950）',
+        );
+        expect(form['kw'], 'yy小说吧');
+        expect(form['word'], '十日终焉');
+        expect(form['pn'], '2');
+        expect(form['rn'], '30');
+        expect(form['sm'], '0');
+        expect(
+          form['only_thread'],
+          '0',
+          reason: '客户端默认 false（aiotieba search_in_forum 口径）',
+        );
+        // sign 与其余参数重算一致（装配自洽；绝对向量已在上一组写死）。
+        final Map<String, String> unsigned = Map<String, String>.from(form)
+          ..remove('sign');
+        expect(form['sign'], computeFormSign(unsigned));
+        expect(client.risk.requests, 1);
+        expect(client.risk.totalAnomalies, 0);
+      },
+    );
 
     test('默认节流口径 ≥1.5s（1500~3000ms 均匀抖动，§8.11 匿名档）', () {
       final TiebaSearchClient client = TiebaSearchClient();
@@ -318,54 +361,77 @@ void main() {
       expect(client.minIntervalMs, 1500);
       expect(client.maxIntervalMs, 3000);
     });
-
   });
 
   // ── 响应解析 / 错误 / 风控（RiskMonitor 口径） ─────────────────────────
 
   group('响应解析与风控', () {
-    test('post_list/page → OnlineThread + hasMore（string 数值宽松、<em> 剥离、tid=0 跳过）', () async {
-      final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[
-            postItem(tid: 101, title: '<em>十日终焉</em>扫书帖', replyNum: 12, time: 1760000000),
-            postItem(tid: '202', title: '求书帖', author: '书荒人乙', fname: '哀伤雪刃', replyNum: 0, time: 0),
-            postItem(tid: 0, title: '已删帖'),
-          ],
-          page: pageInfo(hasMore: 1, currentPage: 1, totalPage: 3, totalCount: 80),
-        )),
-      ]);
-      final TiebaSearchClient client = scriptedClient(adapter);
-      addTearDown(client.close);
-      final OnlineSearchPage page = await client.search('yy小说吧', '十日终焉');
+    test(
+      'post_list/page → OnlineThread + hasMore（string 数值宽松、<em> 剥离、tid=0 跳过）',
+      () async {
+        final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
+          jsonBody(
+            searchJson(
+              posts: <Map<String, dynamic>>[
+                postItem(
+                  tid: 101,
+                  title: '<em>十日终焉</em>扫书帖',
+                  replyNum: 12,
+                  time: 1760000000,
+                ),
+                postItem(
+                  tid: '202',
+                  title: '求书帖',
+                  author: '书荒人乙',
+                  fname: '哀伤雪刃',
+                  replyNum: 0,
+                  time: 0,
+                ),
+                postItem(tid: 0, title: '已删帖'),
+              ],
+              page: pageInfo(
+                hasMore: 1,
+                currentPage: 1,
+                totalPage: 3,
+                totalCount: 80,
+              ),
+            ),
+          ),
+        ]);
+        final TiebaSearchClient client = scriptedClient(adapter);
+        addTearDown(client.close);
+        final OnlineSearchPage page = await client.search('yy小说吧', '十日终焉');
 
-      expect(page.threads, hasLength(2), reason: 'tid=0 跳过');
-      final OnlineThread t0 = page.threads[0];
-      expect(t0.tid, 101);
-      expect(t0.title, '十日终焉扫书帖', reason: '<em> 高亮标签剥离');
-      expect(t0.forumName, 'yy小说吧');
-      expect(t0.author, '扫书人甲');
-      expect(t0.replyNum, 12);
-      expect(t0.createTime, 1760000000);
-      expect(t0.url, 'https://tieba.baidu.com/p/101');
-      expect(page.threads[1].tid, 202, reason: 'string tid 宽松解析');
-      expect(page.hasMore, isTrue);
-      expect(page.currentPage, 1);
-      expect(page.totalPage, 3);
-      expect(page.totalCount, 80);
-      expect(client.risk.totalAnomalies, 0);
-      expect(client.risk.consecutiveFailures, 0);
-    });
+        expect(page.threads, hasLength(2), reason: 'tid=0 跳过');
+        final OnlineThread t0 = page.threads[0];
+        expect(t0.tid, 101);
+        expect(t0.title, '十日终焉扫书帖', reason: '<em> 高亮标签剥离');
+        expect(t0.forumName, 'yy小说吧');
+        expect(t0.author, '扫书人甲');
+        expect(t0.replyNum, 12);
+        expect(t0.createTime, 1760000000);
+        expect(t0.url, 'https://tieba.baidu.com/p/101');
+        expect(page.threads[1].tid, 202, reason: 'string tid 宽松解析');
+        expect(page.hasMore, isTrue);
+        expect(page.currentPage, 1);
+        expect(page.totalPage, 3);
+        expect(page.totalCount, 80);
+        expect(client.risk.totalAnomalies, 0);
+        expect(client.risk.consecutiveFailures, 0);
+      },
+    );
 
     test('data 包裹口径兼容（§8.3④ 示例形态）+ page 缺失宽松（hasMore=false）', () async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(jsonEncode(<String, dynamic>{
-          'error_code': '0',
-          'error_msg': '',
-          'data': <String, dynamic>{
-            'post_list': <Map<String, dynamic>>[postItem(tid: 7)],
-          },
-        })),
+        jsonBody(
+          jsonEncode(<String, dynamic>{
+            'error_code': '0',
+            'error_msg': '',
+            'data': <String, dynamic>{
+              'post_list': <Map<String, dynamic>>[postItem(tid: 7)],
+            },
+          }),
+        ),
       ]);
       final TiebaSearchClient client = scriptedClient(adapter);
       addTearDown(client.close);
@@ -374,22 +440,31 @@ void main() {
       expect(page.hasMore, isFalse);
     });
 
-    test('error_code≠0 → CollectRequestException(serverError) + errorno 计数', () async {
-      final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(errorCode: '4', errorMsg: '参数错误')),
-      ]);
-      final TiebaSearchClient client = scriptedClient(adapter);
-      addTearDown(client.close);
-      await expectLater(
-        client.search('f', 'x'),
-        throwsA(isA<CollectRequestException>()
-            .having((CollectRequestException e) => e.kind, 'kind', CollectFailureKind.serverError)
-            .having((CollectRequestException e) => e.code, 'code', 4)),
-      );
-      expect(client.risk.errornoCount, 1);
-      expect(client.risk.consecutiveFailures, 1);
-      expect(client.risk.totalAnomalies, 1);
-    });
+    test(
+      'error_code≠0 → CollectRequestException(serverError) + errorno 计数',
+      () async {
+        final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
+          jsonBody(searchJson(errorCode: '4', errorMsg: '参数错误')),
+        ]);
+        final TiebaSearchClient client = scriptedClient(adapter);
+        addTearDown(client.close);
+        await expectLater(
+          client.search('f', 'x'),
+          throwsA(
+            isA<CollectRequestException>()
+                .having(
+                  (CollectRequestException e) => e.kind,
+                  'kind',
+                  CollectFailureKind.serverError,
+                )
+                .having((CollectRequestException e) => e.code, 'code', 4),
+          ),
+        );
+        expect(client.risk.errornoCount, 1);
+        expect(client.risk.consecutiveFailures, 1);
+        expect(client.risk.totalAnomalies, 1);
+      },
+    );
 
     test('errorno=110001 → rateLimited（§8.12 风控档 110xxx）', () async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
@@ -399,9 +474,15 @@ void main() {
       addTearDown(client.close);
       await expectLater(
         client.search('f', 'x'),
-        throwsA(isA<CollectRequestException>()
-            .having((CollectRequestException e) => e.kind, 'kind', CollectFailureKind.rateLimited)
-            .having((CollectRequestException e) => e.code, 'code', 110001)),
+        throwsA(
+          isA<CollectRequestException>()
+              .having(
+                (CollectRequestException e) => e.kind,
+                'kind',
+                CollectFailureKind.rateLimited,
+              )
+              .having((CollectRequestException e) => e.code, 'code', 110001),
+        ),
       );
       expect(client.risk.errornoCount, 1);
     });
@@ -414,8 +495,13 @@ void main() {
       addTearDown(client.close);
       await expectLater(
         client.search('f', 'x'),
-        throwsA(isA<CollectRequestException>()
-            .having((CollectRequestException e) => e.kind, 'kind', CollectFailureKind.rateLimited)),
+        throwsA(
+          isA<CollectRequestException>().having(
+            (CollectRequestException e) => e.kind,
+            'kind',
+            CollectFailureKind.rateLimited,
+          ),
+        ),
       );
       expect(client.risk.captchaCount, 1);
       expect(client.risk.consecutiveFailures, 1);
@@ -429,9 +515,15 @@ void main() {
       addTearDown(client.close);
       await expectLater(
         client.search('f', 'x'),
-        throwsA(isA<CollectRequestException>()
-            .having((CollectRequestException e) => e.kind, 'kind', CollectFailureKind.rateLimited)
-            .having((CollectRequestException e) => e.code, 'code', 429)),
+        throwsA(
+          isA<CollectRequestException>()
+              .having(
+                (CollectRequestException e) => e.kind,
+                'kind',
+                CollectFailureKind.rateLimited,
+              )
+              .having((CollectRequestException e) => e.code, 'code', 429),
+        ),
       );
       expect(client.risk.httpErrorCount, 1);
     });
@@ -445,8 +537,13 @@ void main() {
       addTearDown(client.close);
       await expectLater(
         client.search('f', 'x'),
-        throwsA(isA<CollectRequestException>()
-            .having((CollectRequestException e) => e.kind, 'kind', CollectFailureKind.network)),
+        throwsA(
+          isA<CollectRequestException>().having(
+            (CollectRequestException e) => e.kind,
+            'kind',
+            CollectFailureKind.network,
+          ),
+        ),
       );
       expect(client.risk.networkErrorCount, 1);
     });
@@ -457,8 +554,15 @@ void main() {
       ]);
       final TiebaSearchClient client = scriptedClient(adapter);
       addTearDown(client.close);
-      await expectLater(client.search('f', 'x'), throwsA(isA<TiebaSearchFormatException>()));
-      expect(client.risk.errornoCount, 1, reason: '协议级异常计入 errorno 档（totalAnomalies 口径完整）');
+      await expectLater(
+        client.search('f', 'x'),
+        throwsA(isA<TiebaSearchFormatException>()),
+      );
+      expect(
+        client.risk.errornoCount,
+        1,
+        reason: '协议级异常计入 errorno 档（totalAnomalies 口径完整）',
+      );
       expect(client.risk.consecutiveFailures, 1);
     });
 
@@ -470,8 +574,13 @@ void main() {
       addTearDown(client.close);
       await expectLater(
         client.search('f', 'x'),
-        throwsA(isA<TiebaSearchFormatException>()
-            .having((TiebaSearchFormatException e) => e.detail, 'detail', contains('post_list'))),
+        throwsA(
+          isA<TiebaSearchFormatException>().having(
+            (TiebaSearchFormatException e) => e.detail,
+            'detail',
+            contains('post_list'),
+          ),
+        ),
       );
     });
 
@@ -484,13 +593,26 @@ void main() {
       final TiebaSearchClient client = scriptedClient(adapter);
       addTearDown(client.close);
       for (int i = 0; i < 3; i++) {
-        await expectLater(client.search('f', 'x'), throwsA(isA<CollectRequestException>()));
+        await expectLater(
+          client.search('f', 'x'),
+          throwsA(isA<CollectRequestException>()),
+        );
       }
       await expectLater(
         client.search('f', 'x'),
-        throwsA(isA<CollectRequestException>()
-            .having((CollectRequestException e) => e.kind, 'kind', CollectFailureKind.serverError)
-            .having((CollectRequestException e) => e.message, 'message', contains('熔断'))),
+        throwsA(
+          isA<CollectRequestException>()
+              .having(
+                (CollectRequestException e) => e.kind,
+                'kind',
+                CollectFailureKind.serverError,
+              )
+              .having(
+                (CollectRequestException e) => e.message,
+                'message',
+                contains('熔断'),
+              ),
+        ),
       );
       expect(client.risk.breakerTrips, 1);
       expect(client.risk.requests, 3, reason: '熔断在节流/请求之前触发');
@@ -504,10 +626,14 @@ void main() {
     late FakeBookRepository repo;
     setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
-    testWidgets('双 Tab 切换：本地结果 ↔ 在线手动触发入口（实时联网·匿名徽标）', (WidgetTester tester) async {
+    testWidgets('双 Tab 切换：本地结果 ↔ 在线手动触发入口（实时联网·匿名徽标）', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[]);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
 
       // 本地 Tab 默认：结果在场，在线徽标不在场。
@@ -516,7 +642,11 @@ void main() {
       expect(find.text('1 条结果'), findsOneWidget);
       expect(find.text('在线 · 未登录'), findsNothing);
       expect(find.text('年·全部'), findsOneWidget, reason: '六维筛选面板属本地库');
-      expect(find.byTooltip('确认筛选'), findsOneWidget, reason: '确认钮在场（本地库 Tab 行，设计令牌图标）');
+      expect(
+        find.byTooltip('确认筛选'),
+        findsOneWidget,
+        reason: '确认钮在场（本地库 Tab 行，设计令牌图标）',
+      );
 
       await selectSearchSource(tester, '贴吧在线');
       await tester.pumpAndSettle();
@@ -532,28 +662,51 @@ void main() {
       expect(adapter.requests, isEmpty);
     });
 
-    testWidgets('手动触发 → 结果行（标题/吧名/作者/回复数/时间）+ 外链钮打开原帖', (WidgetTester tester) async {
+    testWidgets('手动触发 → 结果行（标题/吧名/作者/回复数/时间）+ 外链钮打开原帖', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[
-            postItem(tid: 101, title: '【扫书】十日终焉 超好看', replyNum: 12, time: 1760000000),
-            postItem(tid: 202, title: '十日终焉 求书', author: '书荒人乙', fname: '哀伤雪刃', replyNum: 0, time: 1760086400),
-          ],
-          page: pageInfo(hasMore: 0, totalCount: 2),
-        )),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[
+              postItem(
+                tid: 101,
+                title: '【扫书】十日终焉 超好看',
+                replyNum: 12,
+                time: 1760000000,
+              ),
+              postItem(
+                tid: 202,
+                title: '十日终焉 求书',
+                author: '书荒人乙',
+                fname: '哀伤雪刃',
+                replyNum: 0,
+                time: 1760086400,
+              ),
+            ],
+            page: pageInfo(hasMore: 0, totalCount: 2),
+          ),
+        ),
       ]);
       final List<String> copied = mockClipboard(tester);
       final List<String> opened = mockExternalLaunch(tester);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
       expect(adapter.requests, hasLength(1));
       // UI 口径 = 吧内 searchpost：kw=默认第一个吧、only_thread=1、相关度 sm=2。
       expect(adapter.requests.single.method, 'POST');
-      expect(adapter.requests.single.uri.toString(), 'http://tiebac.baidu.com/c/s/searchpost');
-      final Map<String, String> form = Uri.splitQueryString(adapter.bodies.single);
+      expect(
+        adapter.requests.single.uri.toString(),
+        'http://tiebac.baidu.com/c/s/searchpost',
+      );
+      final Map<String, String> form = Uri.splitQueryString(
+        adapter.bodies.single,
+      );
       expect(form['kw'], 'yy小说吧');
       expect(form['only_thread'], '1');
       expect(form['sm'], '2', reason: '相关度档 sm=RELATION');
@@ -576,11 +729,22 @@ void main() {
       expect(find.text('加载更多'), findsNothing, reason: 'hasMore=0');
 
       // 零 Material Icon 守卫（在线子树）：结构图标全 AppIcon → SVG。
-      final Finder online = find.byKey(const ValueKey<String>('online-results-view'));
-      expect(find.descendant(of: online, matching: find.byType(Icon)), findsNothing,
-          reason: '在线子树结构图标单一出口 = assets/icons SVG');
-      expect(find.descendant(of: online, matching: find.byType(AppIcon)), findsWidgets);
-      expect(find.descendant(of: online, matching: find.byType(SvgPicture)), findsWidgets);
+      final Finder online = find.byKey(
+        const ValueKey<String>('online-results-view'),
+      );
+      expect(
+        find.descendant(of: online, matching: find.byType(Icon)),
+        findsNothing,
+        reason: '在线子树结构图标单一出口 = assets/icons SVG',
+      );
+      expect(
+        find.descendant(of: online, matching: find.byType(AppIcon)),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(of: online, matching: find.byType(SvgPicture)),
+        findsWidgets,
+      );
 
       // 右上角按钮 = 打开原帖外链（openThreadExternallyWithFeedback：Android 先定向贴吧
       // App，其余落系统浏览器）；整卡点击已改为 push 在线帖子页（/online/{tid}），由
@@ -594,22 +758,30 @@ void main() {
       expect(copied, isEmpty, reason: '不再走剪贴板');
     });
 
-    testWidgets('加载更多：hasMore=1 → 手动翻页（pn+1、按 tid 去重追加）', (WidgetTester tester) async {
+    testWidgets('加载更多：hasMore=1 → 手动翻页（pn+1、按 tid 去重追加）', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[postItem(tid: 1, title: '第一页帖')],
-          page: pageInfo(hasMore: 1, currentPage: 1, totalPage: 2),
-        )),
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[
-            postItem(tid: 1, title: '第一页帖'),
-            postItem(tid: 2, title: '第二页帖'),
-          ],
-          page: pageInfo(hasMore: 0, currentPage: 2, totalPage: 2),
-        )),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[postItem(tid: 1, title: '第一页帖')],
+            page: pageInfo(hasMore: 1, currentPage: 1, totalPage: 2),
+          ),
+        ),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[
+              postItem(tid: 1, title: '第一页帖'),
+              postItem(tid: 2, title: '第二页帖'),
+            ],
+            page: pageInfo(hasMore: 0, currentPage: 2, totalPage: 2),
+          ),
+        ),
       ]);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
@@ -628,35 +800,60 @@ void main() {
       expect(find.text('加载更多'), findsNothing, reason: 'hasMore=0 收口');
     });
 
-    testWidgets('空态：post_list 空 → 提示文案（零 Material Icon）', (WidgetTester tester) async {
+    testWidgets('空态：post_list 空 → 提示文案（零 Material Icon）', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
         jsonBody(searchJson(page: pageInfo())),
       ]);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
       expect(find.textContaining('贴吧里没有搜到与 "$kQuery" 相关的帖子'), findsOneWidget);
-      final Finder online = find.byKey(const ValueKey<String>('online-results-view'));
-      expect(find.descendant(of: online, matching: find.byType(Icon)), findsNothing);
-      expect(find.descendant(of: online, matching: find.byType(AppIcon)), findsWidgets);
+      final Finder online = find.byKey(
+        const ValueKey<String>('online-results-view'),
+      );
+      expect(
+        find.descendant(of: online, matching: find.byType(Icon)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: online, matching: find.byType(AppIcon)),
+        findsWidgets,
+      );
     });
 
-    testWidgets('错误态：非法 JSON → 「贴吧接口似乎已变更」降级文案（§8.12）+ 重试恢复', (WidgetTester tester) async {
+    testWidgets('错误态：非法 JSON → 「贴吧接口似乎已变更」降级文案（§8.12）+ 重试恢复', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
         jsonBody('接口返回了奇怪的东西<<>>'),
-        jsonBody(searchJson(posts: <Map<String, dynamic>>[postItem(tid: 5, title: '重试成功帖')])),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[postItem(tid: 5, title: '重试成功帖')],
+          ),
+        ),
       ]);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
       expect(find.text('贴吧页面或接口似乎有变化'), findsOneWidget);
       expect(find.textContaining('本地离线搜索还能正常用'), findsOneWidget);
-      final Finder online = find.byKey(const ValueKey<String>('online-results-view'));
-      expect(find.descendant(of: online, matching: find.byType(Icon)), findsNothing);
+      final Finder online = find.byKey(
+        const ValueKey<String>('online-results-view'),
+      );
+      expect(
+        find.descendant(of: online, matching: find.byType(Icon)),
+        findsNothing,
+      );
 
       await tester.tap(find.text('重试'));
       await tester.pumpAndSettle();
@@ -664,12 +861,16 @@ void main() {
       expect(adapter.requests, hasLength(2));
     });
 
-    testWidgets('错误态：风控（errorno=110001）→ 风控文案 + 计数徽标不在场', (WidgetTester tester) async {
+    testWidgets('错误态：风控（errorno=110001）→ 风控文案 + 计数徽标不在场', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
         jsonBody(searchJson(errorCode: '110001', errorMsg: '需登录')),
       ]);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
@@ -678,15 +879,21 @@ void main() {
       expect(find.text('重试'), findsOneWidget);
     });
 
-    testWidgets('本地空态 → 「贴吧在线搜索」入口 = 切 Tab 并触发一次（§5.3 行 393）', (WidgetTester tester) async {
+    testWidgets('本地空态 → 「贴吧在线搜索」入口 = 切 Tab 并触发一次（§5.3 行 393）', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[postItem(tid: 9, title: '在线命中帖')],
-          page: pageInfo(),
-        )),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[postItem(tid: 9, title: '在线命中帖')],
+            page: pageInfo(),
+          ),
+        ),
       ]);
       useSurface(tester, height: 1000);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute('不存在书名xyz')));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute('不存在书名xyz')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.textContaining('相关的书'), findsOneWidget, reason: '本地 0 结果空态');
@@ -703,7 +910,11 @@ void main() {
 
     testWidgets('在线 Tab 激活时键盘搜索 = 手动触发在线搜索（单请求）', (WidgetTester tester) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(posts: <Map<String, dynamic>>[postItem(tid: 3, title: '键盘触发帖')])),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[postItem(tid: 3, title: '键盘触发帖')],
+          ),
+        ),
       ]);
       useSurface(tester);
       await tester.pumpWidget(onlineApp(repo, adapter, initial: '/search'));
@@ -711,7 +922,9 @@ void main() {
 
       // 先进入在线 Tab（需 submitted 才有 Tab 行：先提交一次本地搜索）。
       await tester.enterText(find.byType(TextField).first, kQuery);
-      await tester.pump(const Duration(milliseconds: 250)); // 联想 debounce（TESTING.md §3.5）
+      await tester.pump(
+        const Duration(milliseconds: 250),
+      ); // 联想 debounce（TESTING.md §3.5）
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
       await selectSearchSource(tester, '贴吧在线');
@@ -730,17 +943,25 @@ void main() {
 
     testWidgets('吧切换：切「哀伤雪刃」→ 旧结果作废，再触发 kw 换吧', (WidgetTester tester) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[postItem(tid: 1, title: 'yy 结果帖')],
-          page: pageInfo(),
-        )),
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[postItem(tid: 2, title: '雪刃结果帖', fname: '哀伤雪刃')],
-          page: pageInfo(),
-        )),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[postItem(tid: 1, title: 'yy 结果帖')],
+            page: pageInfo(),
+          ),
+        ),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[
+              postItem(tid: 2, title: '雪刃结果帖', fname: '哀伤雪刃'),
+            ],
+            page: pageInfo(),
+          ),
+        ),
       ]);
       useSurface(tester);
-      await tester.pumpWidget(onlineApp(repo, adapter, initial: searchRoute(kQuery)));
+      await tester.pumpWidget(
+        onlineApp(repo, adapter, initial: searchRoute(kQuery)),
+      );
       await tester.pumpAndSettle();
       await gotoOnlineAndSearch(tester);
 
@@ -755,31 +976,42 @@ void main() {
       await tester.tap(find.text('搜索贴吧'));
       await tester.pumpAndSettle();
       expect(adapter.requests, hasLength(2));
-      final Map<String, String> second = Uri.splitQueryString(adapter.bodies[1]);
+      final Map<String, String> second = Uri.splitQueryString(
+        adapter.bodies[1],
+      );
       expect(second['kw'], '哀伤雪刃');
       expect(second['only_thread'], '1');
       expect(second['sm'], '2');
       expect(find.text('雪刃结果帖'), findsOneWidget);
     });
 
-    testWidgets('expanded：点击在线结果帖 → 最右详情槽原位显示，不压中间功能区', (WidgetTester tester) async {
+    testWidgets('expanded：点击在线结果帖 → 最右详情槽原位显示，不压中间功能区', (
+      WidgetTester tester,
+    ) async {
       final ScriptedAdapter adapter = ScriptedAdapter(<ResponseBody>[
-        jsonBody(searchJson(
-          posts: <Map<String, dynamic>>[postItem(tid: 101, title: '右槽在线帖')],
-          page: pageInfo(),
-        )),
+        jsonBody(
+          searchJson(
+            posts: <Map<String, dynamic>>[postItem(tid: 101, title: '右槽在线帖')],
+            page: pageInfo(),
+          ),
+        ),
       ]);
       useSurface(tester, width: 1440, height: 900);
-      await tester.pumpWidget(testApp(
-        repo,
-        initial: searchRoute(kQuery),
-        extraOverrides: <Override>[
-          tiebaSearchClientProvider.overrideWithValue(scriptedClient(adapter)),
-          onlinePostProvider.overrideWith(
-            (Ref ref, int tid) async => OnlinePostData(tid: tid, title: '在线帖正文', floors: const []),
-          ),
-        ],
-      ));
+      await tester.pumpWidget(
+        testApp(
+          repo,
+          initial: searchRoute(kQuery),
+          extraOverrides: <Override>[
+            tiebaSearchClientProvider.overrideWithValue(
+              scriptedClient(adapter),
+            ),
+            onlinePostProvider.overrideWith(
+              (Ref ref, int tid) async =>
+                  OnlinePostData(tid: tid, title: '在线帖正文', floors: const []),
+            ),
+          ],
+        ),
+      );
       await tester.pumpAndSettle();
       await selectSearchSource(tester, '贴吧在线');
       await tester.pumpAndSettle();
@@ -794,7 +1026,10 @@ void main() {
       expect(find.text('在线帖正文'), findsOneWidget);
       expect(find.text('在左侧点选内容即可查看详情'), findsNothing);
       // 右槽：页面中心应落在窗口右半区（1440 宽下 > 720）。
-      expect(tester.getCenter(find.byType(OnlinePostPage)).dx, greaterThan(720));
+      expect(
+        tester.getCenter(find.byType(OnlinePostPage)).dx,
+        greaterThan(720),
+      );
       expect(find.text('贴吧在线'), findsOneWidget, reason: '中间功能区仍在，未被全窗详情压掉');
     });
   });

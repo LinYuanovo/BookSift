@@ -20,7 +20,9 @@ import '../support/harness.dart';
 /// 注册两条通道 mock（返回体完成于微任务，FakeAsync 可冲刷），teardown 自动摘除。
 void _mockExternalLaunch(WidgetTester tester) {
   const MethodChannel external = MethodChannel('booksift/external_launch');
-  const MethodChannel launcher = MethodChannel('plugins.flutter.io/url_launcher');
+  const MethodChannel launcher = MethodChannel(
+    'plugins.flutter.io/url_launcher',
+  );
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
     external,
     (MethodCall call) async => false,
@@ -30,8 +32,14 @@ void _mockExternalLaunch(WidgetTester tester) {
     (MethodCall call) async => call.method == 'canLaunch' ? false : null,
   );
   addTearDown(() {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(external, null);
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(launcher, null);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      external,
+      null,
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      launcher,
+      null,
+    );
   });
 }
 
@@ -105,10 +113,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // 帖 7 作者 = 扫书人甲（demo_data）。
-    final Finder author = find.ancestor(
-      of: find.text('扫书人甲'),
-      matching: find.byType(GestureDetector),
-    ).first;
+    final Finder author = find
+        .ancestor(of: find.text('扫书人甲'), matching: find.byType(GestureDetector))
+        .first;
     expect(tester.widget<GestureDetector>(author).onTap, isNotNull);
 
     await tester.tap(find.text('扫书人甲'));

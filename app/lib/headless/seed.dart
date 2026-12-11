@@ -43,40 +43,41 @@ class SeedPackReport {
   bool get zipPresent => zipPath != null;
 
   bool get sizeMatches =>
-      zipBytes != null && expectedZipBytes != null && zipBytes == expectedZipBytes;
+      zipBytes != null &&
+      expectedZipBytes != null &&
+      zipBytes == expectedZipBytes;
 
   /// null = 未校验。
-  bool? get shaMatches =>
-      actualSha256 == null || expectedSha256 == null
-          ? null
-          : actualSha256!.toLowerCase() == expectedSha256!.toLowerCase();
+  bool? get shaMatches => actualSha256 == null || expectedSha256 == null
+      ? null
+      : actualSha256!.toLowerCase() == expectedSha256!.toLowerCase();
 
   bool get ok => zipPresent && sizeMatches && shaMatches != false;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'ok': ok,
-        'dir': dir,
-        'packName': manifest['pack_name'],
-        'packVersion': manifest['pack_version'],
-        'tier': manifest['tier'],
-        'builtAt': manifest['built_at'],
-        'zipFile': manifest['compression'] is Map
-            ? (manifest['compression'] as Map<String, Object?>)['zip_file']
-            : null,
-        'zipPath': zipPath,
-        'zipBytes': zipBytes,
-        'expectedZipBytes': expectedZipBytes,
-        'sizeMatches': sizeMatches,
-        'expectedSha256': expectedSha256,
-        'actualSha256': actualSha256,
-        'shaMatches': shaMatches,
-        'verifySeconds': elapsed.inMilliseconds / 1000.0,
-        'dbSizeBytes': manifest['db_size_bytes'],
-        'dbSha256': manifest['db_sha256'],
-        'rows': manifest['rows'],
-        'features': manifest['features'],
-        'dataWindow': manifest['data_window'],
-      };
+    'ok': ok,
+    'dir': dir,
+    'packName': manifest['pack_name'],
+    'packVersion': manifest['pack_version'],
+    'tier': manifest['tier'],
+    'builtAt': manifest['built_at'],
+    'zipFile': manifest['compression'] is Map
+        ? (manifest['compression'] as Map<String, Object?>)['zip_file']
+        : null,
+    'zipPath': zipPath,
+    'zipBytes': zipBytes,
+    'expectedZipBytes': expectedZipBytes,
+    'sizeMatches': sizeMatches,
+    'expectedSha256': expectedSha256,
+    'actualSha256': actualSha256,
+    'shaMatches': shaMatches,
+    'verifySeconds': elapsed.inMilliseconds / 1000.0,
+    'dbSizeBytes': manifest['db_size_bytes'],
+    'dbSha256': manifest['db_sha256'],
+    'rows': manifest['rows'],
+    'features': manifest['features'],
+    'dataWindow': manifest['data_window'],
+  };
 }
 
 /// 种子包体检入口（无状态）。
@@ -91,7 +92,9 @@ abstract final class SeedInspector {
     void Function(String stage)? onProgress,
   }) async {
     final Stopwatch sw = Stopwatch()..start();
-    final File manifestFile = File('$dir${Platform.pathSeparator}manifest.json');
+    final File manifestFile = File(
+      '$dir${Platform.pathSeparator}manifest.json',
+    );
     if (!await manifestFile.exists()) {
       throw SeedInspectException('manifest.json 不存在：$dir');
     }

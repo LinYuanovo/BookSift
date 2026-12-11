@@ -54,14 +54,21 @@ class ScriptedAdapter implements HttpClientAdapter {
   void close({bool force = false}) => closed = true;
 }
 
-ResponseBody protoBody(List<int> bytes,
-        {int status = 200, String contentType = 'application/octet-stream'}) =>
-    ResponseBody.fromBytes(bytes, status, headers: <String, List<String>>{
-      Headers.contentTypeHeader: <String>[contentType],
-    });
+ResponseBody protoBody(
+  List<int> bytes, {
+  int status = 200,
+  String contentType = 'application/octet-stream',
+}) => ResponseBody.fromBytes(
+  bytes,
+  status,
+  headers: <String, List<String>>{
+    Headers.contentTypeHeader: <String>[contentType],
+  },
+);
 
 ({ProtoTiebaApi api, ScriptedAdapter adapter}) scriptedApi(
-    List<ResponseBody> script) {
+  List<ResponseBody> script,
+) {
   final a = ScriptedAdapter(script);
   final client = TiebaClient(
     random: Random(11),
@@ -85,12 +92,13 @@ void main() {
   group('mapTiebaError 异常族映射（§8.12 口径）', () {
     test('CollectRequestException 原样透传（同一实例）', () {
       const e = CollectRequestException(
-          kind: CollectFailureKind.network, message: 'x');
+        kind: CollectFailureKind.network,
+        message: 'x',
+      );
       expect(identical(mapTiebaError(e), e), isTrue);
     });
 
-    test('TiebaServerException：110xxx→rateLimited，边界外→serverError，code 保留',
-        () {
+    test('TiebaServerException：110xxx→rateLimited，边界外→serverError，code 保留', () {
       CollectRequestException m(int code) =>
           mapTiebaError(TiebaServerException(code, 'msg$code'));
       expect(m(110000).kind, CollectFailureKind.rateLimited);
@@ -103,26 +111,38 @@ void main() {
     });
 
     test('CaptchaDetected→rateLimited（含证据）；CircuitBreaker→serverError', () {
-      final cap = mapTiebaError(CaptchaDetectedException('body contains "wappass"'));
+      final cap = mapTiebaError(
+        CaptchaDetectedException('body contains "wappass"'),
+      );
       expect(cap.kind, CollectFailureKind.rateLimited);
       expect(cap.message, contains('wappass'));
-      expect(mapTiebaError(CircuitBreakerException()).kind,
-          CollectFailureKind.serverError);
+      expect(
+        mapTiebaError(CircuitBreakerException()).kind,
+        CollectFailureKind.serverError,
+      );
     });
 
     test('DioException：429/403→rateLimited，其余状态→serverError，无响应→network', () {
-      expect(mapTiebaError(dioWithStatus(429)).kind,
-          CollectFailureKind.rateLimited);
-      expect(mapTiebaError(dioWithStatus(403)).kind,
-          CollectFailureKind.rateLimited);
+      expect(
+        mapTiebaError(dioWithStatus(429)).kind,
+        CollectFailureKind.rateLimited,
+      );
+      expect(
+        mapTiebaError(dioWithStatus(403)).kind,
+        CollectFailureKind.rateLimited,
+      );
       expect(mapTiebaError(dioWithStatus(429)).code, 429);
-      expect(mapTiebaError(dioWithStatus(500)).kind,
-          CollectFailureKind.serverError);
-      final net = mapTiebaError(DioException(
-        requestOptions: RequestOptions(path: '/x'),
-        type: DioExceptionType.connectionTimeout,
-        message: 'boom',
-      ));
+      expect(
+        mapTiebaError(dioWithStatus(500)).kind,
+        CollectFailureKind.serverError,
+      );
+      final net = mapTiebaError(
+        DioException(
+          requestOptions: RequestOptions(path: '/x'),
+          type: DioExceptionType.connectionTimeout,
+          message: 'boom',
+        ),
+      );
       expect(net.kind, CollectFailureKind.network);
       expect(net.message, contains('connectionTimeout'));
       expect(net.message, contains('boom'));
@@ -142,10 +162,12 @@ void main() {
         ..data = (FrsPageResIdl_DataRes()
           ..forum = (FrsPageResIdl_DataRes_ForumInfo()..id = Int64(77))
           ..page = (Page()..hasMore = 1)
-          ..userList.add(User()
-            ..id = Int64(5)
-            ..name = 'uname5'
-            ..nameShow = '显示名5')
+          ..userList.add(
+            User()
+              ..id = Int64(5)
+              ..name = 'uname5'
+              ..nameShow = '显示名5',
+          )
           ..threadList.addAll([
             ThreadInfo()
               ..id = Int64(101)
@@ -184,17 +206,22 @@ void main() {
       expect(t0.isTop, isTrue);
       expect(t0.isGood, isFalse);
       expect(t0.threadType, 4);
-      expect(page.threads[1].author, '内嵌作者',
-          reason: 'userList 未命中 → 回退 thread.author');
+      expect(
+        page.threads[1].author,
+        '内嵌作者',
+        reason: 'userList 未命中 → 回退 thread.author',
+      );
     });
 
     test('无 forum → fid=0；无 author 且 userList 未命中 → 空串', () async {
       final res = FrsPageResIdl()
         ..error = (pberr.Error()..errorno = 0)
         ..data = (FrsPageResIdl_DataRes()
-          ..threadList.add(ThreadInfo()
-            ..id = Int64(1)
-            ..authorId = Int64(404)));
+          ..threadList.add(
+            ThreadInfo()
+              ..id = Int64(1)
+              ..authorId = Int64(404),
+          ));
       final s = scriptedApi([protoBody(res.writeToBuffer())]);
       final page = await s.api.getThreads('扫书');
       expect(page.fid, 0);
@@ -202,27 +229,38 @@ void main() {
       expect(page.threads.single.author, '');
     });
 
-    test('errorno≠0 → 已包成 CollectRequestException（不泄漏 TiebaServerException）',
-        () async {
-      final res = FrsPageResIdl()
-        ..error = (pberr.Error()
-          ..errorno = 110001
-          ..errmsg = 'x');
-      final s = scriptedApi([protoBody(res.writeToBuffer())]);
-      await expectLater(
-        s.api.getThreads('扫书'),
-        throwsA(isA<CollectRequestException>()
-            .having((e) => e.kind, 'kind', CollectFailureKind.rateLimited)
-            .having((e) => e.code, 'code', 110001)),
-      );
-    });
+    test(
+      'errorno≠0 → 已包成 CollectRequestException（不泄漏 TiebaServerException）',
+      () async {
+        final res = FrsPageResIdl()
+          ..error = (pberr.Error()
+            ..errorno = 110001
+            ..errmsg = 'x');
+        final s = scriptedApi([protoBody(res.writeToBuffer())]);
+        await expectLater(
+          s.api.getThreads('扫书'),
+          throwsA(
+            isA<CollectRequestException>()
+                .having((e) => e.kind, 'kind', CollectFailureKind.rateLimited)
+                .having((e) => e.code, 'code', 110001),
+          ),
+        );
+      },
+    );
 
     test('垃圾字节（非 pb）→ 兜底 network，不裸抛 InvalidProtocolBuffer', () async {
-      final s = scriptedApi([protoBody([0xFF, 0xFF, 0xFF, 0xFF])]);
+      final s = scriptedApi([
+        protoBody([0xFF, 0xFF, 0xFF, 0xFF]),
+      ]);
       await expectLater(
         s.api.getThreads('扫书'),
-        throwsA(isA<CollectRequestException>()
-            .having((e) => e.kind, 'kind', CollectFailureKind.network)),
+        throwsA(
+          isA<CollectRequestException>().having(
+            (e) => e.kind,
+            'kind',
+            CollectFailureKind.network,
+          ),
+        ),
       );
     });
   });
@@ -306,28 +344,35 @@ void main() {
       final res = PbPageResIdl()
         ..error = (pberr.Error()..errorno = 0)
         ..data = (PbPageResIdl_DataRes()
-          ..postList.add(Post()
-            ..id = Int64(1)
-            ..floor = 1
-            ..authorId = Int64(0)));
+          ..postList.add(
+            Post()
+              ..id = Int64(1)
+              ..floor = 1
+              ..authorId = Int64(0),
+          ));
       final s = scriptedApi([protoBody(res.writeToBuffer())]);
       final page = await s.api.getPosts(999);
       expect(page.title, '');
       expect(page.authorId, 0);
       expect(page.createTime, 0);
-      expect(page.floors.single.isThreadAuthor, isFalse,
-          reason: 'threadAuthorId=0 时不得把 0 号作者判成楼主');
+      expect(
+        page.floors.single.isThreadAuthor,
+        isFalse,
+        reason: 'threadAuthorId=0 时不得把 0 号作者判成楼主',
+      );
     });
 
     test('楼层作者 userList 未命中 → 回退 post.author 内嵌对象', () async {
       final res = PbPageResIdl()
         ..error = (pberr.Error()..errorno = 0)
         ..data = (PbPageResIdl_DataRes()
-          ..postList.add(Post()
-            ..id = Int64(1)
-            ..floor = 1
-            ..authorId = Int64(42)
-            ..author = (User()..name = 'fallback42')));
+          ..postList.add(
+            Post()
+              ..id = Int64(1)
+              ..floor = 1
+              ..authorId = Int64(42)
+              ..author = (User()..name = 'fallback42'),
+          ));
       final s = scriptedApi([protoBody(res.writeToBuffer())]);
       final page = await s.api.getPosts(999);
       expect(page.floors.single.author, 'fallback42');
@@ -343,12 +388,15 @@ void main() {
 
     test('risk 观测口透传：api.risk 即 client.risk', () async {
       final s = scriptedApi([
-        protoBody((FrsPageResIdl()
-              ..error = (pberr.Error()..errorno = 1))
-            .writeToBuffer()),
+        protoBody(
+          (FrsPageResIdl()..error = (pberr.Error()..errorno = 1))
+              .writeToBuffer(),
+        ),
       ]);
-      await expectLater(s.api.getThreads('扫书'),
-          throwsA(isA<CollectRequestException>()));
+      await expectLater(
+        s.api.getThreads('扫书'),
+        throwsA(isA<CollectRequestException>()),
+      );
       expect(s.api.risk.errornoCount, 1);
     });
   });

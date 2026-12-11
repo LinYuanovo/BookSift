@@ -17,7 +17,12 @@ import 'package:booksift/theme/book_theme.dart';
 
 /// 承载一个可变 [CollectStats] 的 StatGrid（compact：ListView 无界高），暴露 bump 触发补间。
 class _Host extends StatefulWidget {
-  const _Host({required this.initial, this.columns = 3, this.stretch = false, this.boxHeight});
+  const _Host({
+    required this.initial,
+    this.columns = 3,
+    this.stretch = false,
+    this.boxHeight,
+  });
 
   final CollectStats initial;
   final int columns;
@@ -37,7 +42,11 @@ class _HostState extends State<_Host> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget grid = StatGrid(stats: stats, columns: widget.columns, stretch: widget.stretch);
+    final Widget grid = StatGrid(
+      stats: stats,
+      columns: widget.columns,
+      stretch: widget.stretch,
+    );
     return MaterialApp(
       theme: BookTheme.light,
       home: Scaffold(
@@ -45,11 +54,23 @@ class _HostState extends State<_Host> {
             ? ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 children: <Widget>[
-                  const SizedBox(height: 120, child: ColoredBox(color: Color(0x22000000))),
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: grid),
+                  const SizedBox(
+                    height: 120,
+                    child: ColoredBox(color: Color(0x22000000)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: grid,
+                  ),
                 ],
               )
-            : Center(child: SizedBox(width: 358, height: widget.boxHeight, child: grid)),
+            : Center(
+                child: SizedBox(
+                  width: 358,
+                  height: widget.boxHeight,
+                  child: grid,
+                ),
+              ),
       ),
     );
   }
@@ -70,34 +91,55 @@ void main() {
     return tester.getSize(find.byType(StatGrid)).height;
   }
 
-  testWidgets('compact 竖屏：数字变化补间窗口内 StatGrid 高度恒定，不撑成巨柱', (WidgetTester tester) async {
+  testWidgets('compact 竖屏：数字变化补间窗口内 StatGrid 高度恒定，不撑成巨柱', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
     // 静止基线（全 0：无补间，CountUpInt 直接落终值）。
-    final double rest = await pumpRest(tester, const _Host(initial: CollectStats.zero()));
+    final double rest = await pumpRest(
+      tester,
+      const _Host(initial: CollectStats.zero()),
+    );
     expect(rest, lessThan(200), reason: '静止高度本应自然（≈151），实测 $rest');
 
     // 触发补间：0 → +72/+1013（复现真机「两个有数字的格子」）。
-    tester.state<_HostState>(find.byType(_Host)).bump(
-      const CollectStats(threadsAdded: 72, floorsAdded: 1013, entriesAdded: 0),
-    );
+    tester
+        .state<_HostState>(find.byType(_Host))
+        .bump(
+          const CollectStats(
+            threadsAdded: 72,
+            floorsAdded: 1013,
+            entriesAdded: 0,
+          ),
+        );
 
     // 补间窗口内逐帧断言高度恒定；修复前此处会突增到 ~100000。
     for (int i = 0; i < 22; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       final double h = tester.getSize(find.byType(StatGrid)).height;
-      expect(h, rest, reason: '第 ${i + 1} 帧 StatGrid 高度突增：$h != $rest（补间未撑柱则应恒定）');
+      expect(
+        h,
+        rest,
+        reason: '第 ${i + 1} 帧 StatGrid 高度突增：$h != $rest（补间未撑柱则应恒定）',
+      );
     }
     await tester.pump(const Duration(milliseconds: 400)); // 收敛
     expect(tester.getSize(find.byType(StatGrid)).height, rest);
 
     // 补间期间不得抛「Cannot lerp」；takeException 清空并断言为空。
-    expect(tester.takeException(), isNull, reason: 'CountUpInt 补间抛异常（Tween<int> lerp 回归）');
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'CountUpInt 补间抛异常（Tween<int> lerp 回归）',
+    );
   });
 
-  testWidgets('宽屏 stretch 档：有界行高下补间窗口内 StatGrid 高度=给定行高，且不抛异常', (WidgetTester tester) async {
+  testWidgets('宽屏 stretch 档：有界行高下补间窗口内 StatGrid 高度=给定行高，且不抛异常', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1440 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -105,13 +147,25 @@ void main() {
     // stretch 档：有界高 200 的容器内铺满，补间不得改变这个高度。
     final double rest = await pumpRest(
       tester,
-      const _Host(initial: CollectStats.zero(), columns: 6, stretch: true, boxHeight: 200),
+      const _Host(
+        initial: CollectStats.zero(),
+        columns: 6,
+        stretch: true,
+        boxHeight: 200,
+      ),
     );
     expect(rest, closeTo(200, 2), reason: 'stretch 有界档应铺满给定行高，实测 $rest');
 
-    tester.state<_HostState>(find.byType(_Host)).bump(
-      const CollectStats(threadsAdded: 72, floorsAdded: 1013, entriesAdded: 58, skippedDup: 12),
-    );
+    tester
+        .state<_HostState>(find.byType(_Host))
+        .bump(
+          const CollectStats(
+            threadsAdded: 72,
+            floorsAdded: 1013,
+            entriesAdded: 58,
+            skippedDup: 12,
+          ),
+        );
     await stepThroughTween(tester);
     expect(tester.getSize(find.byType(StatGrid)).height, closeTo(200, 2));
     await tester.pump(const Duration(milliseconds: 400));

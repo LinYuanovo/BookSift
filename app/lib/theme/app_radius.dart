@@ -21,12 +21,15 @@ abstract final class AppRadius {
   static const BorderRadius mdBorder = BorderRadius.all(Radius.circular(md));
   static const BorderRadius lgBorder = BorderRadius.all(Radius.circular(lg));
   static const BorderRadius xlBorder = BorderRadius.all(Radius.circular(xl));
-  static const BorderRadius pillBorder = BorderRadius.all(Radius.circular(pill));
+  static const BorderRadius pillBorder = BorderRadius.all(
+    Radius.circular(pill),
+  );
 
   /// 同心圆角 helper（§2.4 同心圆角规则）：独立浮于容器内部的贴边元素，
   /// 内层圆角 = 外层圆角 − 贴边间距，下限 0；贴边满幅子元素优先靠外层
   /// `clipBehavior: Clip.antiAlias` 裁切自动同心（见 BookTheme.cardTheme），不另设圆角。
-  static double innerRadius(double outer, double padding) => math.max(outer - padding, 0);
+  static double innerRadius(double outer, double padding) =>
+      math.max(outer - padding, 0);
 
   /// [innerRadius] 的 BorderRadius 便捷构造。
   static BorderRadius innerBorderRadius(double outer, double padding) =>

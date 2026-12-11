@@ -29,8 +29,11 @@ import '../collector/support.dart';
 
 /// 直接写 collection_state.cooldown_until（仓库无该字段的 setter）。
 Future<void> setCooldown(AppDatabase db, String fname, DateTime until) =>
-    (db.update(db.collectionState)..where((CollectionState t) => t.fname.equals(fname)))
-        .write(CollectionStateCompanion(cooldownUntil: Value<DateTime?>(until)));
+    (db.update(
+      db.collectionState,
+    )..where((CollectionState t) => t.fname.equals(fname))).write(
+      CollectionStateCompanion(cooldownUntil: Value<DateTime?>(until)),
+    );
 
 Future<bool> _notWifi() async => false;
 
@@ -111,7 +114,10 @@ void main() {
       await repo.setSetting(SettingsKeys.concurrentForums, '3');
       await repo.setSetting(SettingsKeys.wifiOnly, 'true');
 
-      final CollectPlan plan = await HeadlessCollect.plan(db: db, budgetLimit: 300);
+      final CollectPlan plan = await HeadlessCollect.plan(
+        db: db,
+        budgetLimit: 300,
+      );
       expect(plan.budgetDate, '2026-10-13');
       expect(plan.budgetUsed, 120);
       expect(plan.budgetRemaining, 180);
@@ -132,22 +138,24 @@ void main() {
 
     test('budgetRemaining 不会为负（超支时夹到 0）', () async {
       await repo.setSetting(CollectSettingsKeys.budgetCount, '9999');
-      final CollectPlan plan = await HeadlessCollect.plan(db: db, budgetLimit: 300);
+      final CollectPlan plan = await HeadlessCollect.plan(
+        db: db,
+        budgetLimit: 300,
+      );
       expect(plan.budgetRemaining, 0);
     });
 
     test('plan.toJson 含限速区间，便于 agent 判断本轮耗时量级', () {
-      final Map<String, Object?> j =
-          CollectPlan(
-            forums: const <ForumWatermark>[],
-            enabledForums: const <String>[],
-            coolingForums: const <String>[],
-            budgetDate: null,
-            budgetUsed: 0,
-            budgetLimit: 8,
-            concurrentForums: 2,
-            wifiOnly: false,
-          ).toJson();
+      final Map<String, Object?> j = CollectPlan(
+        forums: const <ForumWatermark>[],
+        enabledForums: const <String>[],
+        coolingForums: const <String>[],
+        budgetDate: null,
+        budgetUsed: 0,
+        budgetLimit: 8,
+        concurrentForums: 2,
+        wifiOnly: false,
+      ).toJson();
       expect(j['minIntervalMs'], kMinIntervalMs);
       expect(j['maxIntervalMs'], kMaxIntervalMs);
       expect((j['budget'] as Map)['remaining'], 8);
@@ -200,7 +208,11 @@ void main() {
     test('已在冷却期的贴吧正常跳过，不将成功运行标为 failed', () async {
       await repo.addForum('冷却吧');
       await repo.addForum('正常吧');
-      await setCooldown(db, '冷却吧', DateTime.now().add(const Duration(hours: 1)));
+      await setCooldown(
+        db,
+        '冷却吧',
+        DateTime.now().add(const Duration(hours: 1)),
+      );
       final FakeClock clock = FakeClock();
       final FakeTiebaApi api = FakeTiebaApi(clock, holdTicks: 0);
 
@@ -215,10 +227,14 @@ void main() {
         networkGate: const AlwaysAllowNetworkGate(),
       );
 
-      expect(api.calls.map((ApiCall call) => call.forum).toSet(), <String>{'正常吧'});
+      expect(api.calls.map((ApiCall call) => call.forum).toSet(), <String>{
+        '正常吧',
+      });
       expect(result.summary.failed, isFalse);
       expect(
-        result.summary.forums.singleWhere((Map<String, Object?> forum) => forum['fname'] == '冷却吧')['error'],
+        result.summary.forums.singleWhere(
+          (Map<String, Object?> forum) => forum['fname'] == '冷却吧',
+        )['error'],
         isNull,
       );
     });
@@ -241,8 +257,13 @@ void main() {
         forumFilter: const <String>['目标吧'],
       );
 
-      expect(api.calls.map((ApiCall call) => call.forum).toSet(), <String>{'目标吧'});
-      expect(result.summary.forums.map((Map<String, Object?> f) => f['fname']), <Object?>['目标吧']);
+      expect(api.calls.map((ApiCall call) => call.forum).toSet(), <String>{
+        '目标吧',
+      });
+      expect(
+        result.summary.forums.map((Map<String, Object?> f) => f['fname']),
+        <Object?>['目标吧'],
+      );
     });
 
     test('空页跑通：日志逐条桥接到 RunLog，汇总事件带全量计数', () async {
@@ -269,14 +290,16 @@ void main() {
       expect(api.calls.length, lessThanOrEqualTo(8));
 
       // 逐条日志确实经 onLog 落到 RunLog（不是只躺在 200 条上限的快照里）。
-      final List<RunEvent> collectEvents =
-          mem.events.where((RunEvent e) => e.data['src'] == 'collect').toList();
+      final List<RunEvent> collectEvents = mem.events
+          .where((RunEvent e) => e.data['src'] == 'collect')
+          .toList();
       expect(collectEvents, isNotEmpty);
       expect(result.logCount, collectEvents.length);
 
       // 汇总事件存在且携带机读摘要。
-      final RunEvent summary =
-          mem.events.lastWhere((RunEvent e) => e.event == '汇总');
+      final RunEvent summary = mem.events.lastWhere(
+        (RunEvent e) => e.event == '汇总',
+      );
       expect(summary.data['phase'], isNotNull);
       expect(summary.data['totals'], isA<Map<String, int>>());
       expect(summary.data['logCount'], result.logCount);
@@ -305,12 +328,15 @@ void main() {
         networkGate: const AlwaysAllowNetworkGate(),
       );
 
-      final List<RunEvent> progress =
-          mem.events.where((RunEvent e) => e.event == '进度').toList();
+      final List<RunEvent> progress = mem.events
+          .where((RunEvent e) => e.event == '进度')
+          .toList();
       expect(progress, isNotEmpty);
       // 去重的判据是签名串，签名相同的相邻快照不应重复记录。
       final List<String> sigs = progress
-          .map((RunEvent e) => '${e.data['phase']}|${e.data['overallProgress']}')
+          .map(
+            (RunEvent e) => '${e.data['phase']}|${e.data['overallProgress']}',
+          )
           .toList();
       expect(sigs.length, greaterThanOrEqualTo(1));
       for (final RunEvent e in progress) {
@@ -333,7 +359,11 @@ void main() {
         sleeper: fakeSleeper(clock),
         networkGate: const AlwaysAllowNetworkGate(),
       );
-      expect(api.closed, isFalse, reason: '只有 run() 自己 new 的 ProtoTiebaApi 才由它关');
+      expect(
+        api.closed,
+        isFalse,
+        reason: '只有 run() 自己 new 的 ProtoTiebaApi 才由它关',
+      );
     });
   });
 
@@ -341,7 +371,10 @@ void main() {
     test('plan：间隔与并发按账号档取，toJson 带 accountTier', () async {
       await repo.setSetting(SettingsKeys.concurrentForums, '4');
 
-      final CollectPlan anon = await HeadlessCollect.plan(db: db, budgetLimit: 300);
+      final CollectPlan anon = await HeadlessCollect.plan(
+        db: db,
+        budgetLimit: 300,
+      );
       expect(anon.concurrentForums, 3, reason: '匿名档上限 3（同一存储值 4）');
       expect(anon.minIntervalMs, kMinIntervalMs);
       expect(anon.maxIntervalMs, kMaxIntervalMs);
@@ -349,7 +382,10 @@ void main() {
       expect(anon.toJson()['minIntervalMs'], kMinIntervalMs);
 
       final CollectPlan bd = await HeadlessCollect.plan(
-          db: db, budgetLimit: kDailyBudgetBduss, bduss: 'FAKE_Bduss_not_null');
+        db: db,
+        budgetLimit: kDailyBudgetBduss,
+        bduss: 'FAKE_Bduss_not_null',
+      );
       expect(bd.concurrentForums, 4, reason: 'BDUSS 档上限 4');
       expect(bd.minIntervalMs, kMinIntervalBdussMs);
       expect(bd.maxIntervalMs, kMaxIntervalBdussMs);
@@ -363,13 +399,14 @@ void main() {
       final FakeTiebaApi api = FakeTiebaApi(clock, holdTicks: 0);
       // 1 帖 → 2 个请求（列表 + 楼层），间隔可观测。
       api.scriptThreads(
-          'yy小说吧',
-          1,
-          ThreadsPage(
-            fid: 42,
-            threads: <ThreadSummary>[mkThread(tid: 999, createTime: 300)],
-            hasMore: false,
-          ));
+        'yy小说吧',
+        1,
+        ThreadsPage(
+          fid: 42,
+          threads: <ThreadSummary>[mkThread(tid: 999, createTime: 300)],
+          hasMore: false,
+        ),
+      );
       api.scriptPosts(999, 1, mkPostsPage(999), forum: 'yy小说吧');
 
       final CollectRunResult result = await HeadlessCollect.run(
@@ -387,7 +424,9 @@ void main() {
 
       expect(api.closed, isFalse, reason: '注入的 api 仍归调用方所有');
       expect(api.calls, hasLength(2));
-      final int gap = api.calls[1].startedAt.difference(api.calls[0].startedAt).inMilliseconds;
+      final int gap = api.calls[1].startedAt
+          .difference(api.calls[0].startedAt)
+          .inMilliseconds;
       expect(gap, greaterThanOrEqualTo(kMinIntervalBdussMs));
       expect(gap, lessThanOrEqualTo(kMaxIntervalBdussMs));
       expect(result.summary.phase, 'idle');
@@ -427,8 +466,11 @@ void main() {
           ),
         ],
       );
-      final CollectRunSummary summary =
-          CollectRunSummary.of(state, logCount: 1, failed: true);
+      final CollectRunSummary summary = CollectRunSummary.of(
+        state,
+        logCount: 1,
+        failed: true,
+      );
 
       expect(summary.failed, isTrue);
       expect(summary.networkGateBlocked, isFalse);

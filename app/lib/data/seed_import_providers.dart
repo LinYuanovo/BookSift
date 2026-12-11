@@ -16,18 +16,21 @@ import 'seed_import.dart';
 import 'word_count_maintenance.dart';
 
 /// 种子导入机制单例（原型 §9.2；机制在 seed_import.dart，本文件只做 riverpod 装配）。
-final Provider<SeedImporter> seedImporterProvider = Provider<SeedImporter>((Ref ref) {
+final Provider<SeedImporter> seedImporterProvider = Provider<SeedImporter>((
+  Ref ref,
+) {
   return DefaultSeedImporter(ref.watch(appDatabaseProvider));
 });
 
 /// FTS 索引档位服务单例（切档/删除/重建；路径与 DefaultSeedImporter._databasePath 同口径）。
-final FutureProvider<FtsIndexService> ftsIndexServiceProvider = FutureProvider<FtsIndexService>((Ref ref) async {
-  final String dbPath = p.join(
-    (await getApplicationDocumentsDirectory()).path,
-    '${AppConstants.databaseName}.sqlite',
-  );
-  return DefaultFtsIndexService(dbPath);
-});
+final FutureProvider<FtsIndexService> ftsIndexServiceProvider =
+    FutureProvider<FtsIndexService>((Ref ref) async {
+      final String dbPath = p.join(
+        (await getApplicationDocumentsDirectory()).path,
+        '${AppConstants.databaseName}.sqlite',
+      );
+      return DefaultFtsIndexService(dbPath);
+    });
 
 /// 后台数据维护总开关（book_entries 去重 + 存量帖 v3 分类回填，机制在 maintenance.dart）。
 ///
@@ -86,12 +89,18 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
           return; // 保留 error 态等待 UI 重试。
         }
       } else if (state.phase == SeedImportPhase.idle) {
-        state = const SeedImportState(phase: SeedImportPhase.done, message: '种子已导入');
+        state = const SeedImportState(
+          phase: SeedImportPhase.done,
+          message: '种子已导入',
+        );
       }
       await _ensureIndexForDesiredMode(importer, desired);
       await _runMaintenanceInBackground();
     } catch (e) {
-      state = SeedImportState(phase: SeedImportPhase.error, message: '种子导入失败: $e');
+      state = SeedImportState(
+        phase: SeedImportPhase.error,
+        message: '种子导入失败: $e',
+      );
     } finally {
       _running = false;
     }
@@ -107,7 +116,8 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
   // ───────────────────────────── FTS 档位 ─────────────────────────────
 
   /// 读期望档位（null = 老库尚未回填）。设置页首帧读取用。
-  Future<FtsMode?> readFtsMode() => ref.read(seedImporterProvider).readFtsMode();
+  Future<FtsMode?> readFtsMode() =>
+      ref.read(seedImporterProvider).readFtsMode();
 
   /// 老库（无 `fts_mode`）按实际能力回填；只写 settings，不触表。
   Future<FtsMode> _backfillFtsMode(SeedImporter importer) async {
@@ -116,7 +126,9 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
       await importer.writeFtsMode(FtsMode.full, built: FtsMode.full);
       return FtsMode.full;
     }
-    final FtsIndexService service = await ref.read(ftsIndexServiceProvider.future);
+    final FtsIndexService service = await ref.read(
+      ftsIndexServiceProvider.future,
+    );
     final FtsCapability cap = await service.detect();
     final FtsMode mode = cap.mode;
     await importer.writeFtsMode(mode, built: mode);
@@ -127,10 +139,14 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
   ///
   /// 走 [SeedImporter.rebuildFts]（模式感知、原生支持测试 fake）；
   /// 设置页的显式「切换 / 删除 / 重建」才用 [FtsIndexService]（带 VACUUM 与进度 UI）。
-  Future<void> _ensureIndexForDesiredMode(SeedImporter importer, FtsMode desired) async {
+  Future<void> _ensureIndexForDesiredMode(
+    SeedImporter importer,
+    FtsMode desired,
+  ) async {
     final FtsMode? built = await importer.readFtsBuiltMode();
     // off 只认 built：删除后不再自动建回；book/full 还需旧键确认完成（中断续跑）。
-    final bool ready = built == desired &&
+    final bool ready =
+        built == desired &&
         (desired == FtsMode.off || await importer.ftsRebuildDone());
     if (ready) {
       return;
@@ -154,10 +170,18 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
   /// 删除索引（设置页「删除索引」）。
   Future<FtsProgress> dropFtsIndex() => applyFtsMode(FtsMode.off);
 
-  Future<FtsProgress> _applyFtsMode(FtsMode target, {required bool rebuild}) async {
-    final FtsIndexService service = await ref.read(ftsIndexServiceProvider.future);
+  Future<FtsProgress> _applyFtsMode(
+    FtsMode target, {
+    required bool rebuild,
+  }) async {
+    final FtsIndexService service = await ref.read(
+      ftsIndexServiceProvider.future,
+    );
     FtsProgress last = FtsProgress(target: target, message: '准备索引…');
-    await for (final FtsProgress progress in service.apply(target, rebuild: rebuild)) {
+    await for (final FtsProgress progress in service.apply(
+      target,
+      rebuild: rebuild,
+    )) {
       last = progress;
     }
     ref.invalidate(ftsModeProvider);
@@ -172,21 +196,30 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
     try {
       // 库文件路径与 DefaultSeedImporter._databasePath 同口径（drift_flutter
       // 默认落盘 getApplicationDocumentsDirectory()/`<name>`.sqlite）。
-      final String dbPath =
-          p.join((await getApplicationDocumentsDirectory()).path, '${AppConstants.databaseName}.sqlite');
+      final String dbPath = p.join(
+        (await getApplicationDocumentsDirectory()).path,
+        '${AppConstants.databaseName}.sqlite',
+      );
       final database = ref.read(appDatabaseProvider);
       final List<bool> pending = await Future.wait(<Future<bool>>[
-        needsDedup(database), needsReclassify(database),
-        needsPostRefRepair(database), needsLegacyPostDedup(database),
+        needsDedup(database),
+        needsReclassify(database),
+        needsPostRefRepair(database),
+        needsLegacyPostDedup(database),
         needsNovelWordCountRepair(database),
       ]);
       if (!pending.any((needed) => needed)) return;
       // 词典行在主 isolate 经 rootBundle 读入再传入维护 isolate（一次构建复用，
       // 同 collect_providers.dart bookDictLinesProvider 的做法）；缺失 → 空表 →
       // BookDict.empty → v3 退化 v2。
-      final List<String> dictLines = await ref.read(bookDictLinesProvider.future);
+      final List<String> dictLines = await ref.read(
+        bookDictLinesProvider.future,
+      );
       var didWork = false;
-      await for (final MaintenanceEvent e in runMaintenance(dbPath: dbPath, dictLines: dictLines)) {
+      await for (final MaintenanceEvent e in runMaintenance(
+        dbPath: dbPath,
+        dictLines: dictLines,
+      )) {
         switch (e.kind) {
           case MaintenanceEventKind.done:
             didWork = e.didWork && !e.cancelled;
@@ -207,5 +240,8 @@ class SeedBootstrapController extends Notifier<SeedImportState> {
   }
 }
 
-final NotifierProvider<SeedBootstrapController, SeedImportState> seedBootstrapProvider =
-    NotifierProvider<SeedBootstrapController, SeedImportState>(SeedBootstrapController.new);
+final NotifierProvider<SeedBootstrapController, SeedImportState>
+seedBootstrapProvider =
+    NotifierProvider<SeedBootstrapController, SeedImportState>(
+      SeedBootstrapController.new,
+    );

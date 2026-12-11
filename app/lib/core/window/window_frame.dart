@@ -50,8 +50,9 @@ class WindowFrame {
     });
     // 初次回读：Dart 侧入口可能早于 runner 注册通道（首帧前）→ 超时即放弃，
     // 之后任何 WM_SIZE 都会把真实态推过来，不会卡住启动。
-    final dynamic value =
-        await _invoke('isMaximized').timeout(const Duration(seconds: 1), onTimeout: () => null);
+    final dynamic value = await _invoke(
+      'isMaximized',
+    ).timeout(const Duration(seconds: 1), onTimeout: () => null);
     if (value is bool) {
       maximized.value = value;
     }

@@ -56,11 +56,17 @@ class CollectRunningView extends StatelessWidget {
     final AppTypography t = AppTypography.of(context);
     final AppSpacing s = AppSpacing.of(context);
     final ForumRunState? main = _mainForum;
-    final CollectStep globalStep = state.globalStep ?? main?.step ?? CollectStep.list;
+    final CollectStep globalStep =
+        state.globalStep ?? main?.step ?? CollectStep.list;
 
     return ListView(
       // .pad：padding space3 space5 space5（index.html:248）
-      padding: EdgeInsets.fromLTRB(s.pagePadding, s.space3, s.pagePadding, s.space5),
+      padding: EdgeInsets.fromLTRB(
+        s.pagePadding,
+        s.space3,
+        s.pagePadding,
+        s.space5,
+      ),
       children: <Widget>[
         AnimatedCollectStatusBanner(
           text: state.banner,
@@ -76,7 +82,9 @@ class CollectRunningView extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              ProgressRing(progress: state.overallProgress), // 116 / stroke 9 / pct 26
+              ProgressRing(
+                progress: state.overallProgress,
+              ), // 116 / stroke 9 / pct 26
               SizedBox(width: s.space5), // index.html:1603 gap:var(--space-5)
               Expanded(
                 child: Column(
@@ -88,7 +96,9 @@ class CollectRunningView extends StatelessWidget {
                         main.fname,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.headline.copyWith(color: c.text), // index.html:1612 text-headline
+                        style: t.headline.copyWith(
+                          color: c.text,
+                        ), // index.html:1612 text-headline
                       ),
                       Padding(
                         // index.html:1613 margin:4px 0 var(--space-3)
@@ -108,7 +118,10 @@ class CollectRunningView extends StatelessWidget {
                       ),
                       Padding(
                         padding: EdgeInsets.only(top: s.space2),
-                        child: CollectProgressBar(value: f.overallProgress, danger: true),
+                        child: CollectProgressBar(
+                          value: f.overallProgress,
+                          danger: true,
+                        ),
                       ),
                     ],
                   ],
@@ -130,7 +143,10 @@ class CollectRunningView extends StatelessWidget {
         // ── steps 四步时间线（index.html:1634–1639，margin-top space5）──
         Padding(
           padding: EdgeInsets.only(top: s.space5),
-          child: StepsTimeline(globalStep: globalStep, activeDetail: main?.stepDetail ?? ''),
+          child: StepsTimeline(
+            globalStep: globalStep,
+            activeDetail: main?.stepDetail ?? '',
+          ),
         ),
         // ── 实时日志（index.html:1641–1648）──
         const SectionTitle(label: '实时日志'),
@@ -139,7 +155,9 @@ class CollectRunningView extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(top: s.space4),
           child: CollectButton(
-            label: state.phase == CollectPhase.stopping ? '正在停止…' : '取消采集（下次会补采）',
+            label: state.phase == CollectPhase.stopping
+                ? '正在停止…'
+                : '取消采集（下次会补采）',
             kind: CollectButtonKind.dangerSoft,
             block: true,
             onPressed: state.phase == CollectPhase.stopping ? null : onCancel,
@@ -162,13 +180,18 @@ class _CooldownLine extends StatelessWidget {
     final AppColors c = AppColors.of(context);
     final AppTypography t = AppTypography.of(context);
     final String reason = forum.error ?? '接口 429';
-    final String remain = forum.cooldownUntil == null ? '' : cooldownRemain(forum.cooldownUntil!);
+    final String remain = forum.cooldownUntil == null
+        ? ''
+        : cooldownRemain(forum.cooldownUntil!);
     // index.html:1615：'哀伤雪刃 · ' 为 secondary，'接口 429 · 冷却中 48m' 为 danger。
     return Text.rich(
       TextSpan(
         style: t.caption,
         children: <InlineSpan>[
-          TextSpan(text: '${forum.fname} · ', style: t.caption.copyWith(color: c.textSecondary)),
+          TextSpan(
+            text: '${forum.fname} · ',
+            style: t.caption.copyWith(color: c.textSecondary),
+          ),
           TextSpan(
             text: remain.isEmpty ? reason : '$reason · 冷却中 $remain',
             style: t.caption.copyWith(color: c.danger),

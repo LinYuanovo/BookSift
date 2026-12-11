@@ -57,7 +57,8 @@ void main() {
       'stats',
     ]);
     expect(code, cli.ExitCode.failure);
-    final Map<String, dynamic> json = jsonDecode(output.toString()) as Map<String, dynamic>;
+    final Map<String, dynamic> json =
+        jsonDecode(output.toString()) as Map<String, dynamic>;
     expect(json['error'], isA<Map<String, dynamic>>());
     expect((json['error'] as Map)['type'], 'runtime');
     expect(errors, isEmpty);
@@ -65,7 +66,9 @@ void main() {
 
   test('version 输出支持人读与 JSON 两种模式', () async {
     final StringBuffer human = StringBuffer();
-    final cli.BookSiftRunner humanRunner = cli.BookSiftRunner(resultSink: human);
+    final cli.BookSiftRunner humanRunner = cli.BookSiftRunner(
+      resultSink: human,
+    );
     expect(await humanRunner.runSafely(<String>['--version']), cli.ExitCode.ok);
     expect(human.toString(), contains('1.0.2'));
 
@@ -79,21 +82,34 @@ void main() {
       ]),
       cli.ExitCode.ok,
     );
-    expect((jsonDecode(json.toString()) as Map<String, dynamic>)['version'], '1.0.2');
+    expect(
+      (jsonDecode(json.toString()) as Map<String, dynamic>)['version'],
+      '1.0.2',
+    );
 
     final StringBuffer misplaced = StringBuffer();
-    final cli.BookSiftRunner misplacedRunner = cli.BookSiftRunner(resultSink: misplaced);
+    final cli.BookSiftRunner misplacedRunner = cli.BookSiftRunner(
+      resultSink: misplaced,
+    );
     expect(
       await misplacedRunner.runSafely(<String>[
-        '--json', '--no-log-file', 'stats', '--version',
+        '--json',
+        '--no-log-file',
+        'stats',
+        '--version',
       ]),
       cli.ExitCode.usage,
     );
-    expect((jsonDecode(misplaced.toString()) as Map<String, dynamic>)['error'], isNotNull);
+    expect(
+      (jsonDecode(misplaced.toString()) as Map<String, dynamic>)['error'],
+      isNotNull,
+    );
   });
 
   test('全局开关只识别 -- 之前的参数', () async {
-    final Directory tmp = await Directory.systemTemp.createTemp('booksift_cli_delimiter_test');
+    final Directory tmp = await Directory.systemTemp.createTemp(
+      'booksift_cli_delimiter_test',
+    );
     final String dbPath = '${tmp.path}${Platform.pathSeparator}app.sqlite';
     final AppDatabase db = HeadlessEnv.openDb(dbPath);
     await HeadlessEnv.tableRowCounts(db);
@@ -167,15 +183,16 @@ void main() {
     final Map<String, dynamic> result =
         jsonDecode(output.toString()) as Map<String, dynamic>;
     expect((result['error'] as Map<String, dynamic>)['type'], 'gated');
-    expect((result['error'] as Map<String, dynamic>)['code'], cli.ExitCode.gated);
+    expect(
+      (result['error'] as Map<String, dynamic>)['code'],
+      cli.ExitCode.gated,
+    );
     expect(errors, isEmpty);
   });
 
   group('数字与枚举参数', () {
     test('query 的 limit/offset、日期维度与排序拒绝无效值', () async {
-      await expectUsage(<String>[
-        '--json', '--no-log-file', 'query', '  ',
-      ]);
+      await expectUsage(<String>['--json', '--no-log-file', 'query', '  ']);
       for (final List<String> args in <List<String>>[
         <String>['--no-log-file', 'query', '书名', '--limit', 'many'],
         <String>['--no-log-file', 'query', '书名', '--limit', '-1'],
@@ -192,13 +209,25 @@ void main() {
 
     test('logs 与 collect 的数字参数拒绝格式错误及越界值', () async {
       await expectUsage(<String>[
-        '--json', '--no-log-file', 'logs', '--limit', '-1',
+        '--json',
+        '--no-log-file',
+        'logs',
+        '--limit',
+        '-1',
       ]);
       await expectUsage(<String>[
-        '--json', '--no-log-file', 'collect', '--budget', 'not-a-number',
+        '--json',
+        '--no-log-file',
+        'collect',
+        '--budget',
+        'not-a-number',
       ]);
       await expectUsage(<String>[
-        '--json', '--no-log-file', 'collect', '--budget', '301',
+        '--json',
+        '--no-log-file',
+        'collect',
+        '--budget',
+        '301',
       ]);
     });
 
@@ -213,7 +242,11 @@ void main() {
         '正文',
       ]);
       await expectUsage(<String>[
-        '--json', '--no-log-file', 'classify', '--title', '  ',
+        '--json',
+        '--no-log-file',
+        'classify',
+        '--title',
+        '  ',
       ]);
     });
 
@@ -240,7 +273,9 @@ void main() {
   });
 
   test('collect plan 日志文件不记录原始 BDUSS', () async {
-    final Directory tmp = await Directory.systemTemp.createTemp('booksift_cli_test');
+    final Directory tmp = await Directory.systemTemp.createTemp(
+      'booksift_cli_test',
+    );
     final String secret = 'A' * 40;
     final String dbPath = '${tmp.path}${Platform.pathSeparator}app.sqlite';
     final AppDatabase db = HeadlessEnv.openDb(dbPath);
@@ -282,8 +317,11 @@ void main() {
   });
 
   test('各库命令对缺失/损坏输入返回可预期失败且不创建数据库', () async {
-    final Directory tmp = await Directory.systemTemp.createTemp('booksift_cli_error_test');
-    final String missingDb = '${tmp.path}${Platform.pathSeparator}missing.sqlite';
+    final Directory tmp = await Directory.systemTemp.createTemp(
+      'booksift_cli_error_test',
+    );
+    final String missingDb =
+        '${tmp.path}${Platform.pathSeparator}missing.sqlite';
     try {
       for (final List<String> command in <List<String>>[
         <String>['stats'],
@@ -305,15 +343,26 @@ void main() {
       }
       expect(
         await runForCode(<String>[
-          '--json', '--no-log-file', '--db', missingDb,
-          'collect', '--forum', '不存在的吧',
+          '--json',
+          '--no-log-file',
+          '--db',
+          missingDb,
+          'collect',
+          '--forum',
+          '不存在的吧',
         ]),
         cli.ExitCode.usage,
       );
       expect(
         await runForCode(<String>[
-          '--json', '--no-log-file', '--db', missingDb,
-          'collect', '--seed-forums', '--forum', '不存在的吧',
+          '--json',
+          '--no-log-file',
+          '--db',
+          missingDb,
+          'collect',
+          '--seed-forums',
+          '--forum',
+          '不存在的吧',
         ]),
         cli.ExitCode.usage,
       );
@@ -347,11 +396,15 @@ void main() {
         ]),
         cli.ExitCode.failure,
       );
-      expect(File(missingDb).existsSync(), isTrue,
-          reason: 'doctor 只读检查不改写已存在的测试库');
+      expect(
+        File(missingDb).existsSync(),
+        isTrue,
+        reason: 'doctor 只读检查不改写已存在的测试库',
+      );
 
-      await File('${tmp.path}${Platform.pathSeparator}manifest.json')
-          .writeAsString('{broken');
+      await File(
+        '${tmp.path}${Platform.pathSeparator}manifest.json',
+      ).writeAsString('{broken');
       expect(
         await runForCode(<String>[
           '--json',
@@ -368,7 +421,9 @@ void main() {
   });
 
   test('只读 CLI 命令不会迁移旧 schema', () async {
-    final Directory tmp = await Directory.systemTemp.createTemp('booksift_cli_read_only_test');
+    final Directory tmp = await Directory.systemTemp.createTemp(
+      'booksift_cli_read_only_test',
+    );
     final String dbPath = '${tmp.path}${Platform.pathSeparator}app.sqlite';
     final AppDatabase db = HeadlessEnv.openDb(dbPath);
     await HeadlessEnv.tableRowCounts(db);
@@ -391,13 +446,20 @@ void main() {
       reopened.close();
       expect(
         await runForCode(<String>[
-          '--no-log-file', '--db', dbPath, 'collect', '--seed-forums',
+          '--no-log-file',
+          '--db',
+          dbPath,
+          'collect',
+          '--seed-forums',
         ]),
         cli.ExitCode.ok,
       );
       final Database seeded = sqlite3.open(dbPath, mode: OpenMode.readOnly);
       expect(seeded.select('PRAGMA user_version').first['user_version'], 7);
-      expect(seeded.select('SELECT COUNT(*) AS n FROM collection_state').single['n'], 2);
+      expect(
+        seeded.select('SELECT COUNT(*) AS n FROM collection_state').single['n'],
+        2,
+      );
       seeded.close();
     } finally {
       if (await tmp.exists()) await tmp.delete(recursive: true);
@@ -405,7 +467,9 @@ void main() {
   });
 
   test('logs 可不连数据库回放、过滤并保留末尾事件', () async {
-    final Directory tmp = await Directory.systemTemp.createTemp('booksift_cli_logs_test');
+    final Directory tmp = await Directory.systemTemp.createTemp(
+      'booksift_cli_logs_test',
+    );
     final String path = '${tmp.path}${Platform.pathSeparator}run.jsonl';
     final List<Map<String, Object?>> events = <Map<String, Object?>>[
       <String, Object?>{
@@ -439,7 +503,12 @@ void main() {
 
     Future<Map<String, dynamic>> replay(List<String> command) async {
       final List<String> args = <String>[
-        '--json', '--no-log-file', 'logs', '--file', path, ...command,
+        '--json',
+        '--no-log-file',
+        'logs',
+        '--file',
+        path,
+        ...command,
       ];
       final StringBuffer output = StringBuffer();
       final cli.BookSiftRunner runner = cli.BookSiftRunner(resultSink: output)
@@ -454,47 +523,67 @@ void main() {
 
     try {
       final Map<String, dynamic> filtered = await replay(<String>[
-        '--scope', 'yy小说吧', '--level', 'warn',
+        '--scope',
+        'yy小说吧',
+        '--level',
+        'warn',
       ]);
       expect(filtered['count'], 1);
       expect((filtered['items'] as List).single['event'], '频控');
 
       final Map<String, dynamic> tail = await replay(<String>['--limit', '2']);
-      expect((tail['items'] as List).map((dynamic row) => row['seq']), <int>[2, 3]);
+      expect((tail['items'] as List).map((dynamic row) => row['seq']), <int>[
+        2,
+        3,
+      ]);
 
       await File(path).writeAsString(
-        <Map<String, Object?>>[events.first, events.first].map(jsonEncode).join('\n'),
+        <Map<String, Object?>>[
+          events.first,
+          events.first,
+        ].map(jsonEncode).join('\n'),
       );
       await expectLater(
         replay(const <String>[]),
-        throwsA(isA<cli.CliError>().having(
-          (cli.CliError error) => error.message,
-          'message',
-          contains('seq 非单调递增/不连续'),
-        )),
-      );
-      await File(path).writeAsString(<Map<String, Object?>>[
-        events.first,
-        <String, Object?>{...events.last, 'seq': 1},
-      ].map(jsonEncode).join('\n'));
-      await expectLater(
-        replay(const <String>[]),
-        throwsA(isA<cli.CliError>().having(
-          (cli.CliError error) => error.message,
-          'message',
-          contains('seq 非单调递增/不连续'),
-        )),
+        throwsA(
+          isA<cli.CliError>().having(
+            (cli.CliError error) => error.message,
+            'message',
+            contains('seq 非单调递增/不连续'),
+          ),
+        ),
       );
       await File(path).writeAsString(
-        <Map<String, Object?>>[events.first, events.last].map(jsonEncode).join('\n'),
+        <Map<String, Object?>>[
+          events.first,
+          <String, Object?>{...events.last, 'seq': 1},
+        ].map(jsonEncode).join('\n'),
       );
       await expectLater(
         replay(const <String>[]),
-        throwsA(isA<cli.CliError>().having(
-          (cli.CliError error) => error.message,
-          'message',
-          contains('seq 非单调递增/不连续'),
-        )),
+        throwsA(
+          isA<cli.CliError>().having(
+            (cli.CliError error) => error.message,
+            'message',
+            contains('seq 非单调递增/不连续'),
+          ),
+        ),
+      );
+      await File(path).writeAsString(
+        <Map<String, Object?>>[
+          events.first,
+          events.last,
+        ].map(jsonEncode).join('\n'),
+      );
+      await expectLater(
+        replay(const <String>[]),
+        throwsA(
+          isA<cli.CliError>().having(
+            (cli.CliError error) => error.message,
+            'message',
+            contains('seq 非单调递增/不连续'),
+          ),
+        ),
       );
     } finally {
       if (await tmp.exists()) await tmp.delete(recursive: true);
@@ -502,43 +591,65 @@ void main() {
   });
 
   test('rank/show 成功结果保持稳定的 JSON 形状', () async {
-    final Directory tmp = await Directory.systemTemp.createTemp('booksift_cli_query_test');
+    final Directory tmp = await Directory.systemTemp.createTemp(
+      'booksift_cli_query_test',
+    );
     final String dbPath = '${tmp.path}${Platform.pathSeparator}app.sqlite';
     final AppDatabase db = HeadlessEnv.openDb(dbPath);
     try {
-      final int postId = await db.into(db.posts).insert(PostsCompanion.insert(
-            title: const Value<String?>('推荐：测试帖子'),
-            channel: '测试吧',
-            date: const Value<String?>('2026-10-18'),
-          ));
-      await db.into(db.floors).insert(FloorsCompanion.insert(
-            postId: postId,
-            seq: 1,
-            content: const Value<String>('测试楼层'),
-          ));
-      final int groupId = await db.into(db.bookGroups).insert(BookGroupsCompanion.insert(
-            nameNorm: '测试书',
-            nameDisplay: const Value<String?>('测试书'),
-            wordCountMax: const Value<int?>(42000),
-          ));
-      await db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-            name: '测试书',
-            nameNorm: '测试书',
-            channel: '测试吧',
-            contentHash: 'test-entry-hash',
-            category: const Value<String>('扫书'),
-            comment: const Value<String?>('这本书值得一看，推荐给喜欢奇幻题材的读者。'),
-            date: const Value<String?>('2026-10-01'),
-            wordCount: const Value<int?>(42000),
-            bookGroupId: Value<int?>(groupId),
-            postRef: Value<int?>(postId),
-          ));
+      final int postId = await db
+          .into(db.posts)
+          .insert(
+            PostsCompanion.insert(
+              title: const Value<String?>('推荐：测试帖子'),
+              channel: '测试吧',
+              date: const Value<String?>('2026-10-18'),
+            ),
+          );
+      await db
+          .into(db.floors)
+          .insert(
+            FloorsCompanion.insert(
+              postId: postId,
+              seq: 1,
+              content: const Value<String>('测试楼层'),
+            ),
+          );
+      final int groupId = await db
+          .into(db.bookGroups)
+          .insert(
+            BookGroupsCompanion.insert(
+              nameNorm: '测试书',
+              nameDisplay: const Value<String?>('测试书'),
+              wordCountMax: const Value<int?>(42000),
+            ),
+          );
+      await db
+          .into(db.bookEntries)
+          .insert(
+            BookEntriesCompanion.insert(
+              name: '测试书',
+              nameNorm: '测试书',
+              channel: '测试吧',
+              contentHash: 'test-entry-hash',
+              category: const Value<String>('扫书'),
+              comment: const Value<String?>('这本书值得一看，推荐给喜欢奇幻题材的读者。'),
+              date: const Value<String?>('2026-10-01'),
+              wordCount: const Value<int?>(42000),
+              bookGroupId: Value<int?>(groupId),
+              postRef: Value<int?>(postId),
+            ),
+          );
       await db.close();
 
       Future<Map<String, dynamic>> runJson(List<String> command) async {
         final StringBuffer output = StringBuffer();
         final List<String> args = <String>[
-          '--json', '--no-log-file', '--db', dbPath, ...command,
+          '--json',
+          '--no-log-file',
+          '--db',
+          dbPath,
+          ...command,
         ];
         final cli.BookSiftRunner runner = cli.BookSiftRunner(resultSink: output)
           ..argv = args;
@@ -551,40 +662,66 @@ void main() {
       }
 
       final Map<String, dynamic> rank = await runJson(<String>[
-        'rank', '--kind', 'word', '--window', 'year',
+        'rank',
+        '--kind',
+        'word',
+        '--window',
+        'year',
       ]);
       expect(rank['kind'], 'word');
       expect((rank['items'] as List).single['count'], 42000);
 
       final Map<String, dynamic> facets = await runJson(<String>[
-        'facets', '--year', '2026', '--month', '10',
+        'facets',
+        '--year',
+        '2026',
+        '--month',
+        '10',
       ]);
       final Map<String, dynamic> dimensions =
           facets['dimensions'] as Map<String, dynamic>;
       final Map<String, dynamic> scanCategory =
-          (dimensions['categories'] as List).cast<Map<String, dynamic>>().singleWhere(
+          (dimensions['categories'] as List)
+              .cast<Map<String, dynamic>>()
+              .singleWhere(
                 (Map<String, dynamic> item) => item['value'] == '扫书',
               );
       expect(scanCategory['count'], 1);
       expect((dimensions['years'] as List).single['value'], '2026');
 
-      final Map<String, dynamic> hot = await runJson(<String>['hot', '--limit', '1']);
+      final Map<String, dynamic> hot = await runJson(<String>[
+        'hot',
+        '--limit',
+        '1',
+      ]);
       expect((hot['items'] as List).single['name'], '测试书');
 
-      final Map<String, dynamic> timeline =
-          await runJson(<String>['timeline', '--limit', '1']);
+      final Map<String, dynamic> timeline = await runJson(<String>[
+        'timeline',
+        '--limit',
+        '1',
+      ]);
       expect((timeline['items'] as List).single['post']['title'], '推荐：测试帖子');
 
-      final Map<String, dynamic> random =
-          await runJson(<String>['random', '--count', '1']);
+      final Map<String, dynamic> random = await runJson(<String>[
+        'random',
+        '--count',
+        '1',
+      ]);
       expect((random['items'] as List).single['name'], '测试书');
 
       final Map<String, dynamic> book = await runJson(<String>[
-        'show', 'book', '$groupId',
+        'show',
+        'book',
+        '$groupId',
       ]);
       expect(book['type'], 'book');
       expect((book['book'] as Map)['nameDisplay'], '测试书');
-      expect(book['counts'], <String, int>{'scan': 0, 'recommend': 1, 'avoid': 0});
+      expect(book['counts'], <String, int>{
+        'scan': 0,
+        'recommend': 1,
+        'avoid': 0,
+      });
       expect(book['filter'], 'all');
       expect(book['sort'], 'quality_desc');
       expect(book['entryCount'], 1);
@@ -594,7 +731,13 @@ void main() {
       expect((book['entries'] as List).single['postTitle'], '推荐：测试帖子');
 
       final Map<String, dynamic> recommendations = await runJson(<String>[
-        'show', 'book', '$groupId', '--filter', 'recommend', '--sort', 'time_desc',
+        'show',
+        'book',
+        '$groupId',
+        '--filter',
+        'recommend',
+        '--sort',
+        'time_desc',
       ]);
       expect(recommendations['filter'], 'recommend');
       expect(recommendations['sort'], 'time_desc');
@@ -602,14 +745,22 @@ void main() {
       expect((recommendations['entries'] as List).single['recommendFlag'], 0);
 
       final Map<String, dynamic> page = await runJson(<String>[
-        'show', 'book', '$groupId', '--limit', '0', '--offset', '1',
+        'show',
+        'book',
+        '$groupId',
+        '--limit',
+        '0',
+        '--offset',
+        '1',
       ]);
       expect(page['totalEntries'], 1);
       expect(page['entryCount'], 0);
       expect(page['entries'], isEmpty);
 
       final Map<String, dynamic> post = await runJson(<String>[
-        'show', 'post', '$postId',
+        'show',
+        'post',
+        '$postId',
       ]);
       expect(post['type'], 'post');
       expect((post['post'] as Map)['title'], '推荐：测试帖子');

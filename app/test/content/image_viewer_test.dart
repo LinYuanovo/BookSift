@@ -91,11 +91,8 @@ void main() {
       ),
     );
 
-    Widget fakeImage(BuildContext context, FloorImage image) => Container(
-      width: 320,
-      height: 240,
-      color: const Color(0xFFBDBDBD),
-    );
+    Widget fakeImage(BuildContext context, FloorImage image) =>
+        Container(width: 320, height: 240, color: const Color(0xFFBDBDBD));
 
     testWidgets('横屏外框 = 窗口 60%×80%；点内部不关、点外部关闭', (WidgetTester tester) async {
       useSurface(tester, width: 1000, height: 600);
@@ -208,10 +205,13 @@ void main() {
       expect(fadeOf(nextFade), 0);
 
       // 真实鼠标（PointerDeviceKind.mouse）驱动 MouseRegion 悬停。
-      final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
-      Finder hoverOf(String side) => find.byKey(Key('image_viewer_hover_$side'));
+      Finder hoverOf(String side) =>
+          find.byKey(Key('image_viewer_hover_$side'));
 
       // 悬停左侧 → 上一张淡入；点击 → 回到第一张并同步 i/n。
       await mouse.moveTo(tester.getCenter(hoverOf('left')));

@@ -189,7 +189,10 @@ class ReviewRecognizer {
             : RegExp(r'推荐(?:等级|程度)\s*[:：]\s*(?:强推|推荐)').hasMatch(metadataIntent)
             ? kRecommendKind
             : draft.category);
-    final int? wordCount = extractNovelWordCount(comment, bookName: anchor.name);
+    final int? wordCount = extractNovelWordCount(
+      comment,
+      bookName: anchor.name,
+    );
     int floorIndex = 0;
     for (int position = 0; position < floorStarts.length; position++) {
       if (floorStarts[position] <= anchor.start) floorIndex = position;

@@ -6,7 +6,12 @@ import '../../theme/app_motion.dart';
 /// normal 300ms · decelerate · tabular-nums 由调用方 style 携带）。
 /// reduceMotion 时直接跳终值（不做补间）。
 class CountUpInt extends StatelessWidget {
-  const CountUpInt({super.key, required this.value, required this.style, this.prefix = ''});
+  const CountUpInt({
+    super.key,
+    required this.value,
+    required this.style,
+    this.prefix = '',
+  });
 
   final int value;
   final TextStyle style;
@@ -29,7 +34,8 @@ class CountUpInt extends StatelessWidget {
       tween: IntTween(begin: 0, end: value),
       duration: motion.normal,
       curve: motion.decelerate,
-      builder: (BuildContext context, int v, Widget? child) => Text('$prefix$v', style: style),
+      builder: (BuildContext context, int v, Widget? child) =>
+          Text('$prefix$v', style: style),
     );
   }
 }

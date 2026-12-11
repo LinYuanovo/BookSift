@@ -163,9 +163,7 @@ void main() {
     // ② 拖中间 / 详情分隔条：分隔条**跟手** —— 向左 120 = 分隔条左移 120 = 详情栏变宽 120、
     //    中间功能区等量变窄（用户反馈修正：旧实现与指针反向）。
     final double center1 = centerPaneWidth(tester);
-    final double splitter1 = tester
-        .getCenter(find.byTooltip('拖动调整详情栏宽度'))
-        .dx;
+    final double splitter1 = tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx;
     await longPressDrag(tester, find.byTooltip('拖动调整详情栏宽度'), -120);
     expect(
       tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx,
@@ -235,9 +233,7 @@ void main() {
 
     // 中间 | 详情分隔条：左拖 -120 → 分隔条左移 120 = 详情栏变宽 120（与左导航那条反向，
     // 因为详情栏在分隔条右侧）。
-    final double splitter0 = tester
-        .getCenter(find.byTooltip('拖动调整详情栏宽度'))
-        .dx;
+    final double splitter0 = tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx;
     await mouseDrag(tester, mouse, find.byTooltip('拖动调整详情栏宽度'), -120);
     expect(
       tester.getCenter(find.byTooltip('拖动调整详情栏宽度')).dx,

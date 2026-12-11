@@ -73,7 +73,8 @@ Future<void> main(List<String> args) async {
     return;
   }
   final String normalized = dbFile.path.replaceAll(r'\', '/');
-  if (normalized.contains('/work/') && !Platform.environment.containsKey('BENCH_ALLOW_WORK_DB')) {
+  if (normalized.contains('/work/') &&
+      !Platform.environment.containsKey('BENCH_ALLOW_WORK_DB')) {
     stderr.writeln(
       '拒绝：--db 指向 work/ 研究产物库（drift 打开即改写）。请先拷贝副本，如：\n'
       '  Copy-Item ${dbFile.path} \$env:TEMP\\bench_seed_lite.db -Force',
@@ -86,8 +87,17 @@ Future<void> main(List<String> args) async {
   final Queries queries = Queries(db);
   final Stopwatch total = Stopwatch()..start();
 
-  Future<int> scalarInt(String sql, [List<Variable<Object>> vars = const []]) async =>
-      ((await db.customSelect(sql, variables: vars).get()).single.data.values.first as num).toInt();
+  Future<int> scalarInt(
+    String sql, [
+    List<Variable<Object>> vars = const [],
+  ]) async =>
+      ((await db.customSelect(sql, variables: vars).get())
+                  .single
+                  .data
+                  .values
+                  .first
+              as num)
+          .toInt();
   Future<String> scalarStr(String sql) async =>
       (await db.customSelect(sql).get()).single.data.values.first as String;
 
@@ -104,7 +114,10 @@ Future<void> main(List<String> args) async {
   // ⚠ external-content FTS 的 COUNT(*) 读的是 content 源表（永远=行数），**不能**用来判断
   // 索引是否有内容；必须用真实 MATCH 探活（本工具首版在此翻车：空壳索引被判为满）。
   final bool hasFts =
-      await scalarInt("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='book_fts'") > 0;
+      await scalarInt(
+        "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='book_fts'",
+      ) >
+      0;
   double? rebuildMs;
   if (!hasFts) {
     await db.customStatement('''
@@ -116,14 +129,15 @@ Future<void> main(List<String> args) async {
   }
   // 探活词：任取一条 name 原文前 4 字（连续子串必中 trigram 索引）；0 命中 = 索引空壳。
   // ⚠ 不能用 name_norm 探活：norm 去标点词对原文索引可能合法 0 命中（假警报，首版实测踩坑）。
-  final List<String> probe = (await db
-          .customSelect(
-            "SELECT substr(replace(replace(name, '《', ''), '》', ''), 1, 4) AS w FROM book_entries "
-            "WHERE name IS NOT NULL AND length(name) >= 4 LIMIT 1",
-          )
-          .get())
-      .map((QueryRow r) => r.read<String>('w'))
-      .toList();
+  final List<String> probe =
+      (await db
+              .customSelect(
+                "SELECT substr(replace(replace(name, '《', ''), '》', ''), 1, 4) AS w FROM book_entries "
+                "WHERE name IS NOT NULL AND length(name) >= 4 LIMIT 1",
+              )
+              .get())
+          .map((QueryRow r) => r.read<String>('w'))
+          .toList();
   int ftsProbeHits = -1;
   if (probe.isNotEmpty) {
     ftsProbeHits = await scalarInt(
@@ -132,7 +146,9 @@ Future<void> main(List<String> args) async {
     );
     if (ftsProbeHits == 0) {
       final Stopwatch swRebuild = Stopwatch()..start();
-      await db.customStatement("INSERT INTO book_fts(book_fts) VALUES('rebuild')");
+      await db.customStatement(
+        "INSERT INTO book_fts(book_fts) VALUES('rebuild')",
+      );
       swRebuild.stop();
       rebuildMs = swRebuild.elapsedMicroseconds / 1000.0;
       ftsProbeHits = await scalarInt(
@@ -152,26 +168,30 @@ Future<void> main(List<String> args) async {
   //  （生产同款现象，见 docs/质量预算复核.md 发现 F-2）。
   const String hashOrder = '((MIN(id) * 2654435761) % 4294967296)';
   const String stripBrackets = "replace(replace(name, '《', ''), '》', '')";
-  final List<String> ftsWords = (await db
-          .customSelect(
-            'SELECT $stripBrackets AS w FROM book_entries '
-            'WHERE name IS NOT NULL AND length(name) >= 4 '
-            'GROUP BY w ORDER BY $hashOrder LIMIT ${runs + warmup}',
-          )
-          .get())
-      .map((QueryRow r) => r.read<String>('w'))
-      .toList();
-  final List<String> likeWords = (await db
-          .customSelect(
-            'SELECT substr(name_norm, 1, 2) AS w FROM book_entries '
-            'WHERE name_norm IS NOT NULL AND length(name_norm) >= 2 '
-            'GROUP BY w ORDER BY $hashOrder LIMIT ${runs + warmup}',
-          )
-          .get())
-      .map((QueryRow r) => r.read<String>('w'))
-      .toList();
+  final List<String> ftsWords =
+      (await db
+              .customSelect(
+                'SELECT $stripBrackets AS w FROM book_entries '
+                'WHERE name IS NOT NULL AND length(name) >= 4 '
+                'GROUP BY w ORDER BY $hashOrder LIMIT ${runs + warmup}',
+              )
+              .get())
+          .map((QueryRow r) => r.read<String>('w'))
+          .toList();
+  final List<String> likeWords =
+      (await db
+              .customSelect(
+                'SELECT substr(name_norm, 1, 2) AS w FROM book_entries '
+                'WHERE name_norm IS NOT NULL AND length(name_norm) >= 2 '
+                'GROUP BY w ORDER BY $hashOrder LIMIT ${runs + warmup}',
+              )
+              .get())
+          .map((QueryRow r) => r.read<String>('w'))
+          .toList();
   if (ftsWords.length < runs || likeWords.length < runs) {
-    stderr.writeln('采样不足：fts=${ftsWords.length} like=${likeWords.length} < runs=$runs（库太小？）');
+    stderr.writeln(
+      '采样不足：fts=${ftsWords.length} like=${likeWords.length} < runs=$runs（库太小？）',
+    );
     exitCode = 1;
     await db.close();
     return;
@@ -216,8 +236,16 @@ Future<void> main(List<String> args) async {
     );
   }
 
-  final _BenchResult fts = await bench(label: 'FTS(≥3字)', words: ftsWords, expectFts: true);
-  final _BenchResult like = await bench(label: 'LIKE(2字兜底)', words: likeWords, expectFts: false);
+  final _BenchResult fts = await bench(
+    label: 'FTS(≥3字)',
+    words: ftsWords,
+    expectFts: true,
+  );
+  final _BenchResult like = await bench(
+    label: 'LIKE(2字兜底)',
+    words: likeWords,
+    expectFts: false,
+  );
   total.stop();
   await db.close();
 
@@ -234,18 +262,42 @@ Future<void> main(List<String> args) async {
   stdout.writeln(
     'book_entries : $entryCount   book_fts(表观): $ftsRows   探活命中: $ftsProbeHits   user_version=$userVersion',
   );
-  stdout.writeln('sqlite       : $sqliteVersion   os: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
-  stdout.writeln('open(迁移)   : ${(swOpen.elapsedMicroseconds / 1000.0).toStringAsFixed(1)}ms'
-      '${rebuildMs == null ? '' : '   FTS rebuild: ${rebuildMs.toStringAsFixed(1)}ms'}');
-  stdout.writeln('口径         : Queries.searchBooks（计数+页查询+组详情全链路），limit=$limit，runs=$runs，warmup=$warmup');
+  stdout.writeln(
+    'sqlite       : $sqliteVersion   os: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+  );
+  stdout.writeln(
+    'open(迁移)   : ${(swOpen.elapsedMicroseconds / 1000.0).toStringAsFixed(1)}ms'
+    '${rebuildMs == null ? '' : '   FTS rebuild: ${rebuildMs.toStringAsFixed(1)}ms'}',
+  );
+  stdout.writeln(
+    '口径         : Queries.searchBooks（计数+页查询+组详情全链路），limit=$limit，runs=$runs，warmup=$warmup',
+  );
   stdout.writeln(fmt(fts));
   stdout.writeln(fmt(like));
-  stdout.writeln('总耗时       : ${(total.elapsedMicroseconds / 1000000.0).toStringAsFixed(1)}s');
-  stdout.writeln('预算判定     : 搜索 P95 < 100ms → FTS ${fts.p95 < 100 ? '达标' : '不达标'} / LIKE ${like.p95 < 100 ? '达标' : '不达标'}');
+  stdout.writeln(
+    '总耗时       : ${(total.elapsedMicroseconds / 1000000.0).toStringAsFixed(1)}s',
+  );
+  stdout.writeln(
+    '预算判定     : 搜索 P95 < 100ms → FTS ${fts.p95 < 100 ? '达标' : '不达标'} / LIKE ${like.p95 < 100 ? '达标' : '不达标'}',
+  );
 
   if (asJson) {
     stdout.writeln('── JSON ──');
-    stdout.writeln(_json(fts, like, entryCount, ftsRows, sqliteVersion, swOpen, rebuildMs, dbFile, runs, warmup, limit));
+    stdout.writeln(
+      _json(
+        fts,
+        like,
+        entryCount,
+        ftsRows,
+        sqliteVersion,
+        swOpen,
+        rebuildMs,
+        dbFile,
+        runs,
+        warmup,
+        limit,
+      ),
+    );
   }
   if (fts.pathMismatch > 0 || like.pathMismatch > 0) {
     stderr.writeln('警告：存在检索路径与口径不符的样本（usedFts 与预期不一致），请核对分词长度。');
@@ -269,11 +321,13 @@ class _BenchResult {
   final int pathMismatch;
   final int degraded;
 
-  double percentile(double p) => samples[((p * samples.length).ceil() - 1).clamp(0, samples.length - 1)];
+  double percentile(double p) =>
+      samples[((p * samples.length).ceil() - 1).clamp(0, samples.length - 1)];
   double get p50 => percentile(0.50);
   double get p95 => percentile(0.95);
   double get p99 => percentile(0.99);
-  double get mean => samples.reduce((double a, double b) => a + b) / samples.length;
+  double get mean =>
+      samples.reduce((double a, double b) => a + b) / samples.length;
 }
 
 String _json(
@@ -289,7 +343,8 @@ String _json(
   int warmup,
   int limit,
 ) {
-  String block(_BenchResult r) => '''
+  String block(_BenchResult r) =>
+      '''
     {
       "label": "${r.label}", "n": ${r.samples.length},
       "p50_ms": ${r.p50.toStringAsFixed(3)}, "p95_ms": ${r.p95.toStringAsFixed(3)},

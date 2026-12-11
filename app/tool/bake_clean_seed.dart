@@ -38,7 +38,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show QueryRow, ResultSetImplementation, UpdateKind;
+import 'package:drift/drift.dart'
+    show QueryRow, ResultSetImplementation, UpdateKind;
 import 'package:drift/native.dart';
 
 import 'package:booksift/classify/classifier.dart';
@@ -72,8 +73,9 @@ const List<String> _sidecars = <String>['-wal', '-shm', '-journal'];
 final Stopwatch _sw = Stopwatch()..start();
 
 void _log(String msg) => stdout.writeln(
-    '[${(_sw.elapsedMilliseconds ~/ 60000).toString().padLeft(2, '0')}:'
-    '${((_sw.elapsedMilliseconds ~/ 1000) % 60).toString().padLeft(2, '0')}] $msg');
+  '[${(_sw.elapsedMilliseconds ~/ 60000).toString().padLeft(2, '0')}:'
+  '${((_sw.elapsedMilliseconds ~/ 1000) % 60).toString().padLeft(2, '0')}] $msg',
+);
 
 Never _fail(String msg) {
   stderr.writeln(msg);
@@ -113,17 +115,23 @@ Future<void> main(List<String> args) async {
     _fail('--tier 只能是 lite 或 full（收到 $tier）');
   }
   final bool full = tier == 'full';
-  final String targetPath = pos.isNotEmpty ? pos[0] : (full ? _defaultFullDb : _defaultLiteDb);
+  final String targetPath = pos.isNotEmpty
+      ? pos[0]
+      : (full ? _defaultFullDb : _defaultLiteDb);
   final String? outPath = flagValue('--out');
   final String dictPath = flagValue('--dict') ?? _defaultDict;
-  final int commentMax = int.tryParse(flagValue('--comment-max') ?? '300') ?? 300;
+  final int commentMax =
+      int.tryParse(flagValue('--comment-max') ?? '300') ?? 300;
   final bool verify = !boolFlags.contains('--no-verify');
-  final String? rowsetPath = flagValue('--rowset-from') ?? (full ? _defaultLiteDb : null);
+  final String? rowsetPath =
+      flagValue('--rowset-from') ?? (full ? _defaultLiteDb : null);
 
   final File target = File(targetPath);
   if (!target.existsSync()) {
-    _fail('源库不存在: ${target.absolute.path}'
-        '（先跑 work/seed_pack/make_seed_pack.py；CWD 需为 app/）');
+    _fail(
+      '源库不存在: ${target.absolute.path}'
+      '（先跑 work/seed_pack/make_seed_pack.py；CWD 需为 app/）',
+    );
   }
   if (full) {
     if (rowsetPath == null) {
@@ -156,8 +164,10 @@ Future<void> main(List<String> args) async {
     }
   }
   target.copySync(work.path);
-  _log('$tier 档：复制 ${target.absolute.path} → ${work.absolute.path}'
-      ' (${(work.lengthSync() / 1048576).toStringAsFixed(1)} MB)${inPlace ? '（就地模式）' : ''}');
+  _log(
+    '$tier 档：复制 ${target.absolute.path} → ${work.absolute.path}'
+    ' (${(work.lengthSync() / 1048576).toStringAsFixed(1)} MB)${inPlace ? '（就地模式）' : ''}',
+  );
 
   final AppDatabase db = AppDatabase(NativeDatabase(work));
   final Map<String, Object?> report = <String, Object?>{};
@@ -167,7 +177,8 @@ Future<void> main(List<String> args) async {
     await db.customSelect('SELECT 1').get();
 
     Future<int> scalar(String sql) async =>
-        ((await db.customSelect(sql).get()).single.data.values.first as num).toInt();
+        ((await db.customSelect(sql).get()).single.data.values.first as num)
+            .toInt();
     Future<String?> scalarText(String sql) async =>
         (await db.customSelect(sql).get()).single.data.values.first as String?;
     Future<Map<String, int>> countBy(String sql) async {
@@ -180,10 +191,13 @@ Future<void> main(List<String> args) async {
 
     final int userVersion = await scalar('PRAGMA user_version');
     final Map<String, int> rowsBefore = <String, int>{
-      for (final String t in _manifestTables) t: await scalar('SELECT COUNT(*) FROM "$t"'),
+      for (final String t in _manifestTables)
+        t: await scalar('SELECT COUNT(*) FROM "$t"'),
     };
-    _log('迁移后 user_version=$userVersion；book_entries=${rowsBefore['book_entries']} '
-        'posts=${rowsBefore['posts']}；comment 最长=${await scalar('SELECT MAX(LENGTH(comment)) FROM book_entries')} 字');
+    _log(
+      '迁移后 user_version=$userVersion；book_entries=${rowsBefore['book_entries']} '
+      'posts=${rowsBefore['posts']}；comment 最长=${await scalar('SELECT MAX(LENGTH(comment)) FROM book_entries')} 字',
+    );
 
     // ── ① post_kind 基线（= seed_import.dart `_copyInTransaction` 无分类列时的 kindSelect
     //      口径；迁移默认值恒为 '扫书'/0，先还原成导入态再交给 v3 修正 / full 档覆盖）──
@@ -195,17 +209,22 @@ Future<void> main(List<String> args) async {
 
     // ── ② FTS 触发器摘除（full 档有 ETL 预建的 6 个；逐行 delete+insert 对最长 5 万字的
     //      comment 做 trigram 分词，批量改写前先摘掉，末尾一次性 rebuild 更快也更确定）──
-    final List<QueryRow> triggerRows = await db.customSelect(
-      "SELECT name, sql FROM sqlite_master WHERE type='trigger' AND tbl_name='book_entries'",
-    ).get();
+    final List<QueryRow> triggerRows = await db
+        .customSelect(
+          "SELECT name, sql FROM sqlite_master WHERE type='trigger' AND tbl_name='book_entries'",
+        )
+        .get();
     final Map<String, String> triggers = <String, String>{
-      for (final QueryRow r in triggerRows) r.read<String>('name'): r.read<String>('sql'),
+      for (final QueryRow r in triggerRows)
+        r.read<String>('name'): r.read<String>('sql'),
     };
     for (final String name in triggers.keys) {
       await db.customStatement('DROP TRIGGER "$name"');
     }
     if (triggers.isNotEmpty) {
-      _log('② 摘除 book_entries FTS 触发器 ${triggers.keys.toList()}（收尾重建 book_fts 后复原）');
+      _log(
+        '② 摘除 book_entries FTS 触发器 ${triggers.keys.toList()}（收尾重建 book_fts 后复原）',
+      );
     }
 
     // ── ③ 清洗主体 ──
@@ -213,20 +232,25 @@ Future<void> main(List<String> args) async {
     Map<String, Object?> cleanStats;
     if (!full) {
       // lite：裁 comment → dedup → v3 回填（含 category 镜像），全部现算。
-      trimmed = await scalar('SELECT COUNT(*) FROM book_entries WHERE LENGTH(comment) > $commentMax');
+      trimmed = await scalar(
+        'SELECT COUNT(*) FROM book_entries WHERE LENGTH(comment) > $commentMax',
+      );
       if (trimmed > 0) {
         await db.customStatement(
           'UPDATE book_entries SET comment = substr(comment, 1, $commentMax) '
           'WHERE LENGTH(comment) > $commentMax',
         );
       }
-      _log('③a comment≤$commentMax：截断 $trimmed 行'
-          '（content_hash / comment_norm_hash 保留全文口径，去重键不受影响）');
+      _log(
+        '③a comment≤$commentMax：截断 $trimmed 行'
+        '（content_hash / comment_norm_hash 保留全文口径，去重键不受影响）',
+      );
 
       final DedupStats dedup = await dedupBookEntries(
         db,
-        onProgress: (DedupStats s) =>
-            _log('    dedup ${s.groupsScanned}/${s.totalGroups} 组，已删 ${s.rowsDeleted}'),
+        onProgress: (DedupStats s) => _log(
+          '    dedup ${s.groupsScanned}/${s.totalGroups} 组，已删 ${s.rowsDeleted}',
+        ),
       );
       _log('③b $dedup');
 
@@ -236,7 +260,8 @@ Future<void> main(List<String> args) async {
         db,
         dict: dict,
         onProgress: (ReclassifyStats s) => _log(
-            '    reclassify ${s.postsScanned}/${s.totalPosts} 帖，帖改 ${s.postsUpdated}、条目同步 ${s.entriesUpdated}'),
+          '    reclassify ${s.postsScanned}/${s.totalPosts} 帖，帖改 ${s.postsUpdated}、条目同步 ${s.entriesUpdated}',
+        ),
       );
       _log('③c $reclass');
       cleanStats = <String, Object?>{
@@ -267,11 +292,16 @@ Future<void> main(List<String> args) async {
     } else {
       // full：行集与分类**按 id 转移**自清洗后的 lite 库（口径见文件头）。
       await db.customStatement(
-          "ATTACH DATABASE '${File(rowsetPath!).absolute.path.replaceAll("'", "''")}' AS rs");
-      final int rsEntries = await scalar('SELECT COUNT(*) FROM rs.book_entries');
+        "ATTACH DATABASE '${File(rowsetPath!).absolute.path.replaceAll("'", "''")}' AS rs",
+      );
+      final int rsEntries = await scalar(
+        'SELECT COUNT(*) FROM rs.book_entries',
+      );
       final int rsPosts = await scalar('SELECT COUNT(*) FROM rs.posts');
-      _log('③a rowset 库 = ${File(rowsetPath).absolute.path}'
-          '（book_entries $rsEntries / posts $rsPosts）');
+      _log(
+        '③a rowset 库 = ${File(rowsetPath).absolute.path}'
+        '（book_entries $rsEntries / posts $rsPosts）',
+      );
 
       // 分类与 flag 直迁（两档 posts 行集一致；不存在于 rs 的帖保持 ① 的基线值）。
       await db.customStatement('''
@@ -280,8 +310,9 @@ Future<void> main(List<String> args) async {
           recommend_flag = COALESCE((SELECT rs.recommend_flag FROM rs.posts rs WHERE rs.id = posts.id), recommend_flag)
       ''');
       final int postsSynced = await scalar(
-          'SELECT COUNT(*) FROM posts p JOIN rs.posts rs ON rs.id = p.id '
-          'WHERE p.post_kind = rs.post_kind AND p.recommend_flag = rs.recommend_flag');
+        'SELECT COUNT(*) FROM posts p JOIN rs.posts rs ON rs.id = p.id '
+        'WHERE p.post_kind = rs.post_kind AND p.recommend_flag = rs.recommend_flag',
+      );
       // 行集对齐：lite 已删的重复条目在 full 里同样删掉。
       final int deleted = await db.customUpdate(
         'DELETE FROM book_entries WHERE id NOT IN (SELECT id FROM rs.book_entries)',
@@ -306,20 +337,28 @@ Future<void> main(List<String> args) async {
           word_count_max = (SELECT MAX(word_count) FROM book_entries WHERE book_group_id = book_groups.id)
       ''');
       await db.customStatement('DETACH DATABASE rs');
-      _log('③b 转移完成：删 $deleted 条重复、posts 对齐 $postsSynced、category 覆写 $categorySynced、'
-          '组聚合全量重算 ${rowsBefore['book_groups']} 个');
+      _log(
+        '③b 转移完成：删 $deleted 条重复、posts 对齐 $postsSynced、category 覆写 $categorySynced、'
+        '组聚合全量重算 ${rowsBefore['book_groups']} 个',
+      );
 
       // book_fts 重建（external-content；触发器已摘除，一次性 rebuild 比逐行 churn 快且确定）。
       if (triggers.isNotEmpty) {
         final Stopwatch ftsSw = Stopwatch()..start();
-        await db.customStatement("INSERT INTO book_fts(book_fts) VALUES('rebuild')");
+        await db.customStatement(
+          "INSERT INTO book_fts(book_fts) VALUES('rebuild')",
+        );
         final int ftsRows = await scalar('SELECT COUNT(*) FROM book_fts');
         final int entryRows = await scalar('SELECT COUNT(*) FROM book_entries');
-        _log('③c book_fts rebuild ${ftsSw.elapsedMilliseconds ~/ 1000}s → $ftsRows 行'
-            '（book_entries $entryRows，${ftsRows == entryRows ? '一致' : '⚠ 不一致'}）');
+        _log(
+          '③c book_fts rebuild ${ftsSw.elapsedMilliseconds ~/ 1000}s → $ftsRows 行'
+          '（book_entries $entryRows，${ftsRows == entryRows ? '一致' : '⚠ 不一致'}）',
+        );
         if (ftsRows != entryRows) {
           await db.close();
-          _fail('book_fts 重建后行数与 book_entries 不符（$ftsRows vs $entryRows）→ 拒绝产出');
+          _fail(
+            'book_fts 重建后行数与 book_entries 不符（$ftsRows vs $entryRows）→ 拒绝产出',
+          );
         }
       }
       cleanStats = <String, Object?>{
@@ -345,8 +384,10 @@ Future<void> main(List<String> args) async {
     Map<String, int>? idempotency;
     if (verify) {
       final DedupStats dedup2 = await dedupBookEntries(db);
-      final ReclassifyStats reclass2 =
-          await reclassifyPostsV3(db, dict: BookDict.fromLines(dictLines));
+      final ReclassifyStats reclass2 = await reclassifyPostsV3(
+        db,
+        dict: BookDict.fromLines(dictLines),
+      );
       idempotency = <String, int>{
         'dedup_rows_deleted': dedup2.rowsDeleted,
         'dedup_dup_groups': dedup2.dupGroups,
@@ -355,9 +396,11 @@ Future<void> main(List<String> args) async {
         'dedup_elapsed_ms': dedup2.elapsedMs,
         'reclassify_elapsed_ms': reclass2.elapsedMs,
       };
-      _log('⑤ 二刷：删 ${dedup2.rowsDeleted} / 帖改 ${reclass2.postsUpdated} / '
-          '条目同步 ${reclass2.entriesUpdated}'
-          '（dedup ${dedup2.elapsedMs}ms + reclassify ${reclass2.elapsedMs}ms）');
+      _log(
+        '⑤ 二刷：删 ${dedup2.rowsDeleted} / 帖改 ${reclass2.postsUpdated} / '
+        '条目同步 ${reclass2.entriesUpdated}'
+        '（dedup ${dedup2.elapsedMs}ms + reclassify ${reclass2.elapsedMs}ms）',
+      );
       if (dedup2.rowsDeleted != 0 ||
           reclass2.postsUpdated != 0 ||
           reclass2.entriesUpdated != 0) {
@@ -373,11 +416,16 @@ Future<void> main(List<String> args) async {
     await db.customStatement('DELETE FROM settings');
     await db.customStatement('VACUUM');
     final String integrity = await scalarText('PRAGMA integrity_check') ?? '?';
-    final int fkViolations = await scalar('SELECT COUNT(*) FROM pragma_foreign_key_check');
-    _log('⑥ settings 已清、VACUUM 完成；integrity_check=$integrity，foreign_key_check=$fkViolations 项');
+    final int fkViolations = await scalar(
+      'SELECT COUNT(*) FROM pragma_foreign_key_check',
+    );
+    _log(
+      '⑥ settings 已清、VACUUM 完成；integrity_check=$integrity，foreign_key_check=$fkViolations 项',
+    );
 
     final Map<String, int> rowsAfter = <String, int>{
-      for (final String t in _manifestTables) t: await scalar('SELECT COUNT(*) FROM "$t"'),
+      for (final String t in _manifestTables)
+        t: await scalar('SELECT COUNT(*) FROM "$t"'),
     };
     report.addAll(<String, Object?>{
       'tool': 'app/tool/bake_clean_seed.dart',
@@ -401,24 +449,35 @@ Future<void> main(List<String> args) async {
         'foreign_key_violations': fkViolations,
         'rows': rowsAfter,
         'data_window': <String, Object?>{
-          'entry_date_min': await scalarText('SELECT MIN(date) FROM book_entries'),
-          'entry_date_max': await scalarText('SELECT MAX(date) FROM book_entries'),
+          'entry_date_min': await scalarText(
+            'SELECT MIN(date) FROM book_entries',
+          ),
+          'entry_date_max': await scalarText(
+            'SELECT MAX(date) FROM book_entries',
+          ),
           'post_date_min': await scalarText('SELECT MIN(date) FROM posts'),
           'post_date_max': await scalarText('SELECT MAX(date) FROM posts'),
         },
-        'comment_max_chars_actual': await scalar('SELECT MAX(LENGTH(comment)) FROM book_entries'),
+        'comment_max_chars_actual': await scalar(
+          'SELECT MAX(LENGTH(comment)) FROM book_entries',
+        ),
         'indexes': await scalar(
-            "SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'"),
+          "SELECT COUNT(*) FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'",
+        ),
         'post_kind': await countBy(
-            'SELECT post_kind AS k, COUNT(*) AS n FROM posts GROUP BY k ORDER BY n DESC'),
+          'SELECT post_kind AS k, COUNT(*) AS n FROM posts GROUP BY k ORDER BY n DESC',
+        ),
         'category': await countBy(
-            'SELECT category AS k, COUNT(*) AS n FROM book_entries GROUP BY k ORDER BY n DESC'),
+          'SELECT category AS k, COUNT(*) AS n FROM book_entries GROUP BY k ORDER BY n DESC',
+        ),
       },
     });
 
     await db.close();
     if (integrity != 'ok' || fkViolations != 0) {
-      _fail('自检未通过：integrity_check=$integrity，foreign_key_check=$fkViolations → 源库保持不变');
+      _fail(
+        '自检未通过：integrity_check=$integrity，foreign_key_check=$fkViolations → 源库保持不变',
+      );
     }
 
     // ── ⑦ 就地替换（先落侧车清理，再改名；报告写在最终路径旁）──
@@ -436,17 +495,23 @@ Future<void> main(List<String> args) async {
     }
     final File reportFile = File('${finalDb.path}.report.json');
     await reportFile.writeAsString(
-        '${const JsonEncoder.withIndent('  ').convert(report)}\n',
-        flush: true);
+      '${const JsonEncoder.withIndent('  ').convert(report)}\n',
+      flush: true,
+    );
 
-    final Map<String, Object?> outBlock = report['out']! as Map<String, Object?>;
+    final Map<String, Object?> outBlock =
+        report['out']! as Map<String, Object?>;
     _log('── 结果（$tier）──');
-    _log('  book_entries ${rowsBefore['book_entries']} → ${rowsAfter['book_entries']} '
-        '(-${(rowsBefore['book_entries'] ?? 0) - (rowsAfter['book_entries'] ?? 0)})');
+    _log(
+      '  book_entries ${rowsBefore['book_entries']} → ${rowsAfter['book_entries']} '
+      '(-${(rowsBefore['book_entries'] ?? 0) - (rowsAfter['book_entries'] ?? 0)})',
+    );
     _log('  post_kind    ${outBlock['post_kind']}');
     _log('  category     ${outBlock['category']}');
-    _log('  库体积       ${(finalDb.lengthSync() / 1048576).toStringAsFixed(1)} MB，'
-        'user_version=${outBlock['user_version']}，索引 ${outBlock['indexes']} 个');
+    _log(
+      '  库体积       ${(finalDb.lengthSync() / 1048576).toStringAsFixed(1)} MB，'
+      'user_version=${outBlock['user_version']}，索引 ${outBlock['indexes']} 个',
+    );
     stdout.writeln('清洗完成: ${finalDb.absolute.path}');
     stdout.writeln('报告: ${reportFile.absolute.path}');
   } catch (e, st) {

@@ -27,8 +27,7 @@ const String kFloorComment =
     '《我在乡下种田》偏日常。另外提一句，护林员题材最近很火，喜欢山林流的可以关注。';
 
 /// 书名命中那一本自己的推荐语（书名出现在正文中段，用于断言摘要锚点）。
-const String kSelfComment =
-    '这一楼扫了很多本，我个人最推荐《我一个护林员》，主角从护林员一路写到封神，节奏稳，人物立得住。';
+const String kSelfComment = '这一楼扫了很多本，我个人最推荐《我一个护林员》，主角从护林员一路写到封神，节奏稳，人物立得住。';
 
 void main() {
   late AppDatabase db;
@@ -42,14 +41,18 @@ void main() {
   tearDown(() async => db.close());
 
   Future<int> sharedFloor(String text, String date) async {
-    final int postId = await db.into(db.posts).insert(
+    final int postId = await db
+        .into(db.posts)
+        .insert(
           PostsCompanion.insert(
             channel: 'yy小说吧',
             title: const Value<String?>('正文召回夹具'),
             date: Value<String?>(date),
           ),
         );
-    return db.into(db.floors).insert(
+    return db
+        .into(db.floors)
+        .insert(
           FloorsCompanion.insert(
             postId: postId,
             seq: 1,
@@ -68,24 +71,27 @@ void main() {
     String? date = '2025-04-20',
     String? floorText,
     int? floorId,
-  }) =>
-      (() async {
-        int? resolvedFloorId = floorId;
-        if (resolvedFloorId == null && floorText != null) {
-          resolvedFloorId = await sharedFloor(floorText, date ?? '2025-04-20');
-        }
-        await db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-              name: name,
-              nameNorm: nameNorm,
-              author: Value<String?>(author),
-              recommender: Value<String?>(recommender),
-              comment: Value<String?>(comment),
-              channel: 'yy小说吧',
-              contentHash: hash,
-              date: Value<String?>(date),
-              floorRef: Value<int?>(resolvedFloorId),
-            ));
-      })();
+  }) => (() async {
+    int? resolvedFloorId = floorId;
+    if (resolvedFloorId == null && floorText != null) {
+      resolvedFloorId = await sharedFloor(floorText, date ?? '2025-04-20');
+    }
+    await db
+        .into(db.bookEntries)
+        .insert(
+          BookEntriesCompanion.insert(
+            name: name,
+            nameNorm: nameNorm,
+            author: Value<String?>(author),
+            recommender: Value<String?>(recommender),
+            comment: Value<String?>(comment),
+            channel: 'yy小说吧',
+            contentHash: hash,
+            date: Value<String?>(date),
+            floorRef: Value<int?>(resolvedFloorId),
+          ),
+        );
+  })();
 
   SearchFilter filter(String q) => SearchFilter(query: q);
 
@@ -147,9 +153,17 @@ void main() {
 
     test('搜书名（≥3 字走 FTS）只返回书名命中的那一本，不带出同楼其它书', () async {
       final SearchOutcome out = await queries.searchBooks(filter('护林员'));
-      expect(out.page.total, 1, reason: '同楼共用 comment 的 3 本 + recommender 命中的 1 本都不该出现');
+      expect(
+        out.page.total,
+        1,
+        reason: '同楼共用 comment 的 3 本 + recommender 命中的 1 本都不该出现',
+      );
       expect(out.page.items.single.name, contains('我一个护林员'));
-      expect(out.usedFts, isTrue, reason: '≥3 字仍走 book_fts（第一级用列过滤 {name author}）');
+      expect(
+        out.usedFts,
+        isTrue,
+        reason: '≥3 字仍走 book_fts（第一级用列过滤 {name author}）',
+      );
       expect(out.degraded, isFalse, reason: '列过滤在 trigram 下可用，不是异常降级');
     });
 
@@ -165,7 +179,11 @@ void main() {
     test('第一级命中但正文里没有书名 → 不出摘要（宁缺毋滥）', () async {
       final SearchOutcome out = await queries.searchBooks(filter('山中有灵'));
       expect(out.page.total, 1);
-      expect(out.page.items.single.snippet, isNull, reason: '既不锚书名也不锚查询词 → null，而非正文开头');
+      expect(
+        out.page.items.single.snippet,
+        isNull,
+        reason: '既不锚书名也不锚查询词 → null，而非正文开头',
+      );
     });
 
     test('2 字词标题命中保留，正文命中只补本条目', () async {
@@ -193,14 +211,17 @@ void main() {
     // 真机反例：posts.author='火舞涅槃星星' 的帖子里 335 条条目 recommender='黄颢晨123'
     // ——按帖子作者召回整帖，等于把「别人扫的书」算到他头上；只有 recommender 确实是
     // 「火舞涅槃星星」的条目才该命中。
-    Future<int> addPost({required String author, String? authorName}) =>
-        db.into(db.posts).insert(PostsCompanion.insert(
-              title: const Value<String?>('扫书楼：本月合集'),
-              author: Value<String?>(author),
-              authorName: Value<String?>(authorName),
-              channel: 'yy小说吧',
-              date: const Value<String?>('2025-04-20'),
-            ));
+    Future<int> addPost({required String author, String? authorName}) => db
+        .into(db.posts)
+        .insert(
+          PostsCompanion.insert(
+            title: const Value<String?>('扫书楼：本月合集'),
+            author: Value<String?>(author),
+            authorName: Value<String?>(authorName),
+            channel: 'yy小说吧',
+            date: const Value<String?>('2025-04-20'),
+          ),
+        );
 
     Future<int> addBook({
       required String name,
@@ -209,17 +230,20 @@ void main() {
       required int postRef,
       String? recommender,
       String? comment,
-    }) =>
-        db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-              name: name,
-              nameNorm: nameNorm,
-              channel: 'yy小说吧',
-              contentHash: hash,
-              recommender: Value<String?>(recommender),
-              comment: Value<String?>(comment),
-              date: const Value<String?>('2025-04-20'),
-              postRef: Value<int?>(postRef),
-            ));
+    }) => db
+        .into(db.bookEntries)
+        .insert(
+          BookEntriesCompanion.insert(
+            name: name,
+            nameNorm: nameNorm,
+            channel: 'yy小说吧',
+            contentHash: hash,
+            recommender: Value<String?>(recommender),
+            comment: Value<String?>(comment),
+            date: const Value<String?>('2025-04-20'),
+            postRef: Value<int?>(postRef),
+          ),
+        );
 
     test('posts.author 不参与召回：楼主名 ≠ recommender → 零结果', () async {
       final int postId = await addPost(author: '火舞涅槃星星');
@@ -307,10 +331,20 @@ void main() {
     });
 
     test('posts.author_name（唯一标识）同样不参与召回', () async {
-      final int postId = await addPost(author: '昵称不可搜', authorName: 'saoshuren_uid9');
-      await addBook(name: '《边城浪子》', nameNorm: '边城浪子', hash: 'ra8', postRef: postId);
+      final int postId = await addPost(
+        author: '昵称不可搜',
+        authorName: 'saoshuren_uid9',
+      );
+      await addBook(
+        name: '《边城浪子》',
+        nameNorm: '边城浪子',
+        hash: 'ra8',
+        postRef: postId,
+      );
 
-      final SearchOutcome out = await queries.searchBooks(filter('saoshuren_uid9'));
+      final SearchOutcome out = await queries.searchBooks(
+        filter('saoshuren_uid9'),
+      );
       expect(out.page.total, 0);
     });
   });
@@ -350,10 +384,11 @@ void main() {
     test('只出现在 comment 的词（≥3 字）零书名命中时仍能返回同楼各本', () async {
       final SearchOutcome out = await queries.searchBooks(filter('扫书楼'));
       expect(out.page.total, 3, reason: 'comment 全列匹配的第二级语义保留');
-      expect(
-        out.page.items.map((GroupHit g) => g.nameNorm).toSet(),
-        <String>{'从气运词条开始成就人皇', '从红楼开始纵横武侠世界', '我在乡下种田'},
-      );
+      expect(out.page.items.map((GroupHit g) => g.nameNorm).toSet(), <String>{
+        '从气运词条开始成就人皇',
+        '从红楼开始纵横武侠世界',
+        '我在乡下种田',
+      });
       expect(out.usedFts, isTrue);
       expect(out.degraded, isFalse);
       // 第二级维持现状 snippet 口径 = FTS snippet(comment) 带 `[词]` 标记。
@@ -387,13 +422,29 @@ void main() {
     });
 
     test('prefer 落空 → 退回查询词截窗', () {
-      final String? excerpt = buildExcerpt(text, <String>['护林员'], prefer: <String>['《不存在的书名》']);
+      final String? excerpt = buildExcerpt(
+        text,
+        <String>['护林员'],
+        prefer: <String>['《不存在的书名》'],
+      );
       expect(excerpt, contains('[护林员]'));
     });
 
     test('nullWhenUnanchored：都没命中时返回 null（否则截正文开头）', () {
-      expect(buildExcerpt(text, <String>['封神榜'], prefer: <String>['《别书》'], nullWhenUnanchored: true), isNull);
-      expect(buildExcerpt(text, <String>['封神榜']), isNotNull, reason: '默认口径不变：截正文开头');
+      expect(
+        buildExcerpt(
+          text,
+          <String>['封神榜'],
+          prefer: <String>['《别书》'],
+          nullWhenUnanchored: true,
+        ),
+        isNull,
+      );
+      expect(
+        buildExcerpt(text, <String>['封神榜']),
+        isNotNull,
+        reason: '默认口径不变：截正文开头',
+      );
     });
 
     test('空 prefer / 空词不影响既有默认行为', () {
@@ -405,29 +456,41 @@ void main() {
   group('搜索结果卡正文预览（所有卡片都要有正文，用户口径）', () {
     test('书名级命中（snippet 锚不到）→ preview 回退楼层正文，100 字截断', () async {
       // 帖 + 楼层（comment 为空 → 只能回退楼层正文）。
-      final int postId = await db.into(db.posts).insert(PostsCompanion.insert(
-            tid: const Value<int?>(999),
-            title: const Value<String?>('多书帖'),
-            channel: 'yy小说吧',
-            date: const Value<String?>('2025-04-20'),
-          ));
-      final int floorId = await db.into(db.floors).insert(FloorsCompanion.insert(
-            postId: postId,
-            seq: 1,
-            content: Value<String>(
-              '这是一段很长的楼层正文，用来验证卡片预览的截断口径是否稳定：'
-              '${'字' * 120}',
+      final int postId = await db
+          .into(db.posts)
+          .insert(
+            PostsCompanion.insert(
+              tid: const Value<int?>(999),
+              title: const Value<String?>('多书帖'),
+              channel: 'yy小说吧',
+              date: const Value<String?>('2025-04-20'),
             ),
-          ));
-      await db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-            name: '《回退预览书》',
-            nameNorm: '回退预览书',
-            channel: 'yy小说吧',
-            contentHash: 'p1',
-            date: const Value<String?>('2025-04-20'),
-            postRef: Value<int?>(postId),
-            floorRef: Value<int?>(floorId),
-          ));
+          );
+      final int floorId = await db
+          .into(db.floors)
+          .insert(
+            FloorsCompanion.insert(
+              postId: postId,
+              seq: 1,
+              content: Value<String>(
+                '这是一段很长的楼层正文，用来验证卡片预览的截断口径是否稳定：'
+                '${'字' * 120}',
+              ),
+            ),
+          );
+      await db
+          .into(db.bookEntries)
+          .insert(
+            BookEntriesCompanion.insert(
+              name: '《回退预览书》',
+              nameNorm: '回退预览书',
+              channel: 'yy小说吧',
+              contentHash: 'p1',
+              date: const Value<String?>('2025-04-20'),
+              postRef: Value<int?>(postId),
+              floorRef: Value<int?>(floorId),
+            ),
+          );
       final SearchOutcome out = await queries.searchBooks(filter('回退预览书'));
       final GroupHit hit = out.page.items.single;
       expect(hit.preview, isNotNull, reason: '书名级命中也要有正文预览（回退楼层正文）');
@@ -449,29 +512,40 @@ void main() {
   });
 
   group('正文关键词召回（角色名等只出现在楼层正文）', () {
-    Future<int> insertPost(String title) =>
-        db.into(db.posts).insert(PostsCompanion.insert(
-              channel: 'yy小说吧',
-              title: Value<String?>(title),
-              date: const Value<String?>('2025-04-20'),
-            ));
+    Future<int> insertPost(String title) => db
+        .into(db.posts)
+        .insert(
+          PostsCompanion.insert(
+            channel: 'yy小说吧',
+            title: Value<String?>(title),
+            date: const Value<String?>('2025-04-20'),
+          ),
+        );
 
     test('≥3 字角色名只出现在楼层正文 → 经 floors 召回该书', () async {
       final int postId = await insertPost('推书：边关月');
-      final int floorId = await db.into(db.floors).insert(FloorsCompanion.insert(
-            postId: postId,
-            seq: 1,
-            content: const Value<String>('主角林晚舟从边关一路杀到京城，角色塑造很带感。'),
-          ));
-      await db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-            name: '《边关月》',
-            nameNorm: '边关月',
-            channel: 'yy小说吧',
-            contentHash: 'fr1',
-            date: const Value<String?>('2025-04-20'),
-            postRef: Value<int?>(postId),
-            floorRef: Value<int?>(floorId),
-          ));
+      final int floorId = await db
+          .into(db.floors)
+          .insert(
+            FloorsCompanion.insert(
+              postId: postId,
+              seq: 1,
+              content: const Value<String>('主角林晚舟从边关一路杀到京城，角色塑造很带感。'),
+            ),
+          );
+      await db
+          .into(db.bookEntries)
+          .insert(
+            BookEntriesCompanion.insert(
+              name: '《边关月》',
+              nameNorm: '边关月',
+              channel: 'yy小说吧',
+              contentHash: 'fr1',
+              date: const Value<String?>('2025-04-20'),
+              postRef: Value<int?>(postId),
+              floorRef: Value<int?>(floorId),
+            ),
+          );
 
       final SearchOutcome out = await queries.searchBooks(filter('林晚舟'));
       expect(out.page.total, 1, reason: '书名/作者/评语均无该词，仅楼层正文命中');
@@ -480,20 +554,28 @@ void main() {
 
     test('2 字角色名（trigram 零命中）同样经 floors LIKE 召回', () async {
       final int postId = await insertPost('凡人流合集');
-      final int floorId = await db.into(db.floors).insert(FloorsCompanion.insert(
-            postId: postId,
-            seq: 1,
-            content: const Value<String>('韩立一路谨慎求稳，凡人流开山之作。'),
-          ));
-      await db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-            name: '《凡人修仙传》',
-            nameNorm: '凡人修仙传',
-            channel: 'yy小说吧',
-            contentHash: 'fr2',
-            date: const Value<String?>('2025-04-20'),
-            postRef: Value<int?>(postId),
-            floorRef: Value<int?>(floorId),
-          ));
+      final int floorId = await db
+          .into(db.floors)
+          .insert(
+            FloorsCompanion.insert(
+              postId: postId,
+              seq: 1,
+              content: const Value<String>('韩立一路谨慎求稳，凡人流开山之作。'),
+            ),
+          );
+      await db
+          .into(db.bookEntries)
+          .insert(
+            BookEntriesCompanion.insert(
+              name: '《凡人修仙传》',
+              nameNorm: '凡人修仙传',
+              channel: 'yy小说吧',
+              contentHash: 'fr2',
+              date: const Value<String?>('2025-04-20'),
+              postRef: Value<int?>(postId),
+              floorRef: Value<int?>(floorId),
+            ),
+          );
 
       final SearchOutcome out = await queries.searchBooks(filter('韩立'));
       expect(out.page.total, 1);
@@ -508,7 +590,9 @@ void main() {
           .into(db.bookGroups)
           .insert(BookGroupsCompanion.insert(nameNorm: '三档书'));
 
-      Future<int> addPost(String title) => db.into(db.posts).insert(
+      Future<int> addPost(String title) => db
+          .into(db.posts)
+          .insert(
             PostsCompanion.insert(
               channel: 'yy小说吧',
               title: Value<String?>(title),
@@ -519,28 +603,44 @@ void main() {
         required int postId,
         required String hash,
         required String category,
-      }) =>
-          db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-                name: '《三档书》',
-                nameNorm: '三档书',
-                channel: 'yy小说吧',
-                category: Value<String>(category),
-                contentHash: hash,
-                date: const Value<String?>('2025-04-20'),
-                postRef: Value<int?>(postId),
-                bookGroupId: Value<int?>(gid),
-              ));
+      }) => db
+          .into(db.bookEntries)
+          .insert(
+            BookEntriesCompanion.insert(
+              name: '《三档书》',
+              nameNorm: '三档书',
+              channel: 'yy小说吧',
+              category: Value<String>(category),
+              contentHash: hash,
+              date: const Value<String?>('2025-04-20'),
+              postRef: Value<int?>(postId),
+              bookGroupId: Value<int?>(gid),
+            ),
+          );
 
       // 推书帖·无标 → 标题归推书档（旧口径算 0 推荐）；排雷标题 → 排雷档；
       // 排雷类别·无标 → 标记归排雷档；普通帖 → 扫书档。
-      await addEntry(postId: await addPost('推书：本月合集'), hash: 'k1', category: '扫书');
-      await addEntry(postId: await addPost('排雷：千万别看'), hash: 'k2', category: '扫书');
+      await addEntry(
+        postId: await addPost('推书：本月合集'),
+        hash: 'k1',
+        category: '扫书',
+      );
+      await addEntry(
+        postId: await addPost('排雷：千万别看'),
+        hash: 'k2',
+        category: '扫书',
+      );
       await addEntry(postId: await addPost('记录楼'), hash: 'k3', category: '排雷');
-      await addEntry(postId: await addPost('极简扫书记'), hash: 'k4', category: '扫书');
+      await addEntry(
+        postId: await addPost('极简扫书记'),
+        hash: 'k4',
+        category: '扫书',
+      );
 
       final SearchOutcome out = await queries.searchBooks(const SearchFilter());
-      final GroupHit hit =
-          out.page.items.singleWhere((GroupHit g) => g.nameNorm == '三档书');
+      final GroupHit hit = out.page.items.singleWhere(
+        (GroupHit g) => g.nameNorm == '三档书',
+      );
       expect(hit.scanCount, 1, reason: '普通帖条目 → 扫书档');
       expect(hit.recommendCount, 1, reason: '推书帖条目（无标）→ 推书档');
       expect(hit.avoidCount, 2, reason: '排雷标题 + 排雷类别各 1 → 排雷档');
@@ -551,10 +651,14 @@ void main() {
       expect(d.avoidCount, 2);
 
       // 筛选与计数同源：仅推荐 1 条、仅排雷 2 条（数字与点开的列表一致）。
-      final List<EntryRow> rec =
-          await queries.bookEntries(gid, SemanticFilter.recommend);
-      final List<EntryRow> avoid =
-          await queries.bookEntries(gid, SemanticFilter.avoid);
+      final List<EntryRow> rec = await queries.bookEntries(
+        gid,
+        SemanticFilter.recommend,
+      );
+      final List<EntryRow> avoid = await queries.bookEntries(
+        gid,
+        SemanticFilter.avoid,
+      );
       expect(rec, hasLength(1));
       expect(avoid, hasLength(2));
     });

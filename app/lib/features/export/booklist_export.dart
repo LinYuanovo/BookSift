@@ -19,7 +19,11 @@ enum BooklistFormat {
   markdown(label: 'Markdown', extension: 'md', mimeType: 'text/markdown'),
   text(label: 'TXT', extension: 'txt', mimeType: 'text/plain');
 
-  const BooklistFormat({required this.label, required this.extension, required this.mimeType});
+  const BooklistFormat({
+    required this.label,
+    required this.extension,
+    required this.mimeType,
+  });
 
   final String label;
   final String extension;
@@ -43,7 +47,13 @@ const int kSummaryMaxChars = 60;
 
 /// 一条推荐（收藏夹导出 = 单条摘要；单书导出 = 全量明细中的一条）。
 class ExportRecommendation {
-  const ExportRecommendation({this.recommender, this.date, this.channel, this.comment, this.avoid = false});
+  const ExportRecommendation({
+    this.recommender,
+    this.date,
+    this.channel,
+    this.comment,
+    this.avoid = false,
+  });
 
   final String? recommender;
   final String? date;
@@ -88,7 +98,13 @@ class ExportBook {
 
 /// 一条帖子粒度收藏（收藏夹双粒度的另一半，§5.10）。
 class ExportPost {
-  const ExportPost({required this.title, this.author, this.channel, this.date, this.avoid = false});
+  const ExportPost({
+    required this.title,
+    this.author,
+    this.channel,
+    this.date,
+    this.avoid = false,
+  });
 
   final String title;
   final String? author;
@@ -129,7 +145,11 @@ class BooklistDoc {
           parts.add('共 ${posts.length} 帖');
         }
       case BooklistDocKind.singleBook:
-        parts.add(_countsPhrase(books.isEmpty ? const ExportBook(title: '') : books.first));
+        parts.add(
+          _countsPhrase(
+            books.isEmpty ? const ExportBook(title: '') : books.first,
+          ),
+        );
     }
     return parts.join(' · ');
   }
@@ -158,7 +178,8 @@ String? summarizeComment(String? comment, {int maxChars = kSummaryMaxChars}) {
 }
 
 /// 按格式分派渲染器。
-String renderBooklist(BooklistDoc doc, BooklistFormat format) => switch (format) {
+String renderBooklist(BooklistDoc doc, BooklistFormat format) =>
+    switch (format) {
       BooklistFormat.markdown => renderMarkdown(doc),
       BooklistFormat.text => renderText(doc),
     };
@@ -198,8 +219,9 @@ void _mdFavorites(StringBuffer b, BooklistDoc doc) {
       ..writeln('## 书籍')
       ..writeln();
     for (final ExportBook book in doc.books) {
-      final ExportRecommendation? rec =
-          book.recommendations.isEmpty ? null : book.recommendations.first;
+      final ExportRecommendation? rec = book.recommendations.isEmpty
+          ? null
+          : book.recommendations.first;
       b.writeln('### 《${book.title}》');
       _mdLine(b, '作者', book.author);
       _mdLine(b, '推荐人', rec?.recommender);
@@ -237,7 +259,9 @@ void _mdFavorites(StringBuffer b, BooklistDoc doc) {
         if ((p.date ?? '').isNotEmpty) p.date!,
         if (p.avoid) '⚠ 排雷',
       ];
-      b.writeln('- 「${p.title}」${tail.isEmpty ? '' : ' · ${tail.join(' · ')}'}');
+      b.writeln(
+        '- 「${p.title}」${tail.isEmpty ? '' : ' · ${tail.join(' · ')}'}',
+      );
     }
     b.writeln();
   }
@@ -339,8 +363,9 @@ void _txtFavorites(StringBuffer b, BooklistDoc doc) {
       ..writeln('【书籍】')
       ..writeln();
     for (final ExportBook book in doc.books) {
-      final ExportRecommendation? rec =
-          book.recommendations.isEmpty ? null : book.recommendations.first;
+      final ExportRecommendation? rec = book.recommendations.isEmpty
+          ? null
+          : book.recommendations.first;
       b.writeln('《${book.title}》');
       _txtField(b, _lblAuthor, book.author);
       _txtField(b, _lblRecommender, rec?.recommender);
@@ -352,12 +377,22 @@ void _txtFavorites(StringBuffer b, BooklistDoc doc) {
         if (book.entryCount > 0) '共 ${book.entryCount} 条推荐',
       ];
       if (dateParts.isNotEmpty) {
-        _txtField(b, _lblDate, dateParts.join('（') + (dateParts.length == 2 ? '）' : ''));
+        _txtField(
+          b,
+          _lblDate,
+          dateParts.join('（') + (dateParts.length == 2 ? '）' : ''),
+        );
       }
       if (book.avoidCount > 0) {
         _txtField(b, _lblAvoid, '含 ${book.avoidCount} 条排雷提示');
       }
-      _txtField(b, _lblSummary, rec != null && rec.hasComment ? '「${_flatten(rec.comment!)}」' : '（暂无推荐语）');
+      _txtField(
+        b,
+        _lblSummary,
+        rec != null && rec.hasComment
+            ? '「${_flatten(rec.comment!)}」'
+            : '（暂无推荐语）',
+      );
       b.writeln();
     }
   }
@@ -530,7 +565,9 @@ Future<ExportPost> _postFromFavorite(BookRepository repo, Favorite f) async {
     author: post?.author ?? f.subtitle,
     channel: post?.channel,
     date: post?.date,
-    avoid: post != null && (post.postKind == CategoryKind.avoid || post.recommendFlag < 0),
+    avoid:
+        post != null &&
+        (post.postKind == CategoryKind.avoid || post.recommendFlag < 0),
   );
 }
 
@@ -564,12 +601,19 @@ List<String> parseChannels(String? raw) {
   try {
     final Object? decoded = jsonDecode(raw);
     if (decoded is List) {
-      return decoded.whereType<String>().where((String e) => e.isNotEmpty).toList();
+      return decoded
+          .whereType<String>()
+          .where((String e) => e.isNotEmpty)
+          .toList();
     }
   } on FormatException {
     // 落到逗号分隔兜底。
   }
-  return raw.split(',').map((String e) => e.trim()).where((String e) => e.isNotEmpty).toList();
+  return raw
+      .split(',')
+      .map((String e) => e.trim())
+      .where((String e) => e.isNotEmpty)
+      .toList();
 }
 
 String? _rangeOf(String? min, String? max) {
@@ -587,16 +631,18 @@ String? _rangeOf(String? min, String? max) {
 
 /// `共 2 条 · 推荐 1 · 排雷 1`（单书文档的计数口径：跟随当前筛选）。
 String _countsPhrase(ExportBook book) {
-  final int avoid = book.recommendations.where((ExportRecommendation r) => r.avoid).length;
+  final int avoid = book.recommendations
+      .where((ExportRecommendation r) => r.avoid)
+      .length;
   final int total = book.recommendations.length;
   return '共 $total 条 · 推荐 ${total - avoid} · 排雷 $avoid';
 }
 
 String _recTail(ExportRecommendation rec) => <String>[
-      if ((rec.recommender ?? '').trim().isNotEmpty) rec.recommender!.trim(),
-      if ((rec.date ?? '').trim().isNotEmpty) rec.date!.trim(),
-      if ((rec.channel ?? '').trim().isNotEmpty) rec.channel!.trim(),
-    ].join(' · ');
+  if ((rec.recommender ?? '').trim().isNotEmpty) rec.recommender!.trim(),
+  if ((rec.date ?? '').trim().isNotEmpty) rec.date!.trim(),
+  if ((rec.channel ?? '').trim().isNotEmpty) rec.channel!.trim(),
+].join(' · ');
 
 String _flatten(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
 

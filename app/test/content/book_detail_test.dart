@@ -26,7 +26,12 @@ import '../support/harness.dart';
 Color tocColorOf(WidgetTester tester, String label) {
   final Finder tile = find.widgetWithText(ListTile, label);
   expect(tile, findsOneWidget, reason: '目录里有 $label');
-  return tester.widget<Text>(find.descendant(of: tile, matching: find.byType(Text)).first).style!.color!;
+  return tester
+      .widget<Text>(
+        find.descendant(of: tile, matching: find.byType(Text)).first,
+      )
+      .style!
+      .color!;
 }
 
 /// 长目录语料：同一书组 40 条目（远超一屏 → 弹层须撑满高度上限并在内部滚动）。
@@ -51,7 +56,13 @@ FakeLibrary longTocLibrary() {
         ),
     ],
     groups: <BookGroup>[
-      BookGroup(id: 1, nameNorm: '多目录书', authorEffNorm: '', entryTotal: 40, distinctComment: 40),
+      BookGroup(
+        id: 1,
+        nameNorm: '多目录书',
+        authorEffNorm: '',
+        entryTotal: 40,
+        distinctComment: 40,
+      ),
     ],
   );
 }
@@ -77,13 +88,21 @@ FakeLibrary urlOnlyLibrary() {
       ),
     ],
     groups: <BookGroup>[
-      BookGroup(id: 1, nameNorm: '外链书', authorEffNorm: '', entryTotal: 1, distinctComment: 1),
+      BookGroup(
+        id: 1,
+        nameNorm: '外链书',
+        authorEffNorm: '',
+        entryTotal: 1,
+        distinctComment: 1,
+      ),
     ],
   );
 }
 
 /// 按条目 id 定位卡片（不依赖排序稳定性）。
-Finder cardOf(int id) => find.byWidgetPredicate((Widget w) => w is BookEntryCard && w.entry.id == id);
+Finder cardOf(int id) => find.byWidgetPredicate(
+  (Widget w) => w is BookEntryCard && w.entry.id == id,
+);
 
 /// 外链两条平台通道 mock（口径同 content/thread_link_test.dart；TESTING.md §1：
 /// 未注册通道在假时钟区**永不返回**，失败提示也就不会出现）：
@@ -91,26 +110,47 @@ Finder cardOf(int id) => find.byWidgetPredicate((Widget w) => w is BookEntryCard
 /// ⇒ openThreadExternally 恒 false → 出「没有可打开原帖的应用」。
 void mockExternalLaunch(WidgetTester tester) {
   const MethodChannel external = MethodChannel('booksift/external_launch');
-  const MethodChannel launcher = MethodChannel('plugins.flutter.io/url_launcher');
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(external, (MethodCall call) async => false);
-  tester.binding.defaultBinaryMessenger
-      .setMockMethodCallHandler(launcher, (MethodCall call) async => call.method == 'canLaunch' ? false : null);
+  const MethodChannel launcher = MethodChannel(
+    'plugins.flutter.io/url_launcher',
+  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    external,
+    (MethodCall call) async => false,
+  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    launcher,
+    (MethodCall call) async => call.method == 'canLaunch' ? false : null,
+  );
   addTearDown(() {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(external, null);
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(launcher, null);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      external,
+      null,
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      launcher,
+      null,
+    );
   });
 }
 
 /// 捕获 Clipboard.setData：外链条目**不再**走复制兜底，故断言其恒空。
 List<String> mockClipboard(WidgetTester tester) {
   final List<String> copied = <String>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-    if (call.method == 'Clipboard.setData') {
-      copied.add((call.arguments as Map<dynamic, dynamic>)['text'] as String);
-    }
-    return null;
-  });
-  addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (MethodCall call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied.add((call.arguments as Map<dynamic, dynamic>)['text'] as String);
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
   return copied;
 }
 
@@ -125,7 +165,9 @@ void main() {
     testWidgets('长按书名复制不带书名号的书名', (WidgetTester tester) async {
       final List<String> copied = mockClipboard(tester);
       useSurface(tester);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 900)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 900)),
+      );
       await tester.pumpAndSettle();
 
       await tester.longPress(find.text('《我不想和你一起重生》'));
@@ -139,7 +181,9 @@ void main() {
     testWidgets('双击书名复制不带书名号的书名', (WidgetTester tester) async {
       final List<String> copied = mockClipboard(tester);
       useSurface(tester);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 900)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 900)),
+      );
       await tester.pumpAndSettle();
 
       final Finder title = find.text('《我不想和你一起重生》');
@@ -155,10 +199,14 @@ void main() {
   });
 
   group('书聚合页目录', () {
-    testWidgets('入口仅条目非空时显示；弹层行 = 当前筛选条目；点行关闭弹层并滚动定位', (WidgetTester tester) async {
+    testWidgets('入口仅条目非空时显示；弹层行 = 当前筛选条目；点行关闭弹层并滚动定位', (
+      WidgetTester tester,
+    ) async {
       // 压低视口保证列表可滚动（滚动断言不依赖布局像素估计）。
       useSurface(tester, height: 600);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 900)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 900)),
+      );
       await tester.pumpAndSettle();
 
       // 目录入口 = appbar「目录」IconButton（900「我不想和你一起重生」3 条目非空 → 显示）。
@@ -169,7 +217,10 @@ void main() {
 
       // 弹层 3 行 = 当前筛选（全部）下条目；行文案「推荐人 · 日期 · 评论首行」（单行省略仅影响渲染）。
       expect(find.byType(ListTile), findsNWidgets(3));
-      expect(find.text('推荐人2006 · 2025-04-02 · 重生加恋爱游戏设定，前期笑点密集，节奏轻快不拖沓。'), findsOneWidget);
+      expect(
+        find.text('推荐人2006 · 2025-04-02 · 重生加恋爱游戏设定，前期笑点密集，节奏轻快不拖沓。'),
+        findsOneWidget,
+      );
       expect(find.text('推荐人2007 · 2025-04-10'), findsOneWidget);
       expect(find.text('推荐人2008 · 2025-04-22'), findsOneWidget);
 
@@ -178,7 +229,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ListTile), findsNothing, reason: '弹层应已关闭');
 
-      final ScrollableState scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      final ScrollableState scrollable = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
       expect(scrollable.position.pixels, greaterThan(0), reason: '目录点击应触发滚动定位');
 
       // ScrollChrome 跳顶/跳底按钮的 1.6s 停留隐藏计时挂在假时钟上，推进收掉（TESTING.md §3.5）。
@@ -218,12 +271,20 @@ void main() {
             ),
           ],
           groups: const <BookGroup>[
-            BookGroup(id: 1, nameNorm: '多行书', authorEffNorm: '', entryTotal: 2, distinctComment: 2),
+            BookGroup(
+              id: 1,
+              nameNorm: '多行书',
+              authorEffNorm: '',
+              entryTotal: 2,
+              distinctComment: 2,
+            ),
           ],
         ),
       );
       useSurface(tester);
-      await tester.pumpWidget(testApp(custom, home: const BookDetailPage(bookGroupId: 1)));
+      await tester.pumpWidget(
+        testApp(custom, home: const BookDetailPage(bookGroupId: 1)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('目录'));
@@ -235,7 +296,10 @@ void main() {
         findsOneWidget,
         reason: '评论取 entry.comment 第一行',
       );
-      expect(find.descendant(of: sheet, matching: find.textContaining('第二行')), findsNothing);
+      expect(
+        find.descendant(of: sheet, matching: find.textContaining('第二行')),
+        findsNothing,
+      );
       expect(
         find.descendant(of: sheet, matching: find.text('只有评论')),
         findsOneWidget,
@@ -249,7 +313,9 @@ void main() {
 
     testWidgets('目录入口在条目为空时不显示', (WidgetTester tester) async {
       useSurface(tester);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 99999)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 99999)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('找不到这本书'), findsOneWidget);
@@ -259,20 +325,35 @@ void main() {
 
   group('书聚合页目录弹层形态', () {
     /// 弹层内的目录 ListView。
-    Finder sheetList() => find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListView));
+    Finder sheetList() => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(ListView),
+    );
 
     double capOf(WidgetTester tester) => tester
-        .widget<ConstrainedBox>(find.ancestor(of: sheetList(), matching: find.byType(ConstrainedBox)).first)
+        .widget<ConstrainedBox>(
+          find
+              .ancestor(of: sheetList(), matching: find.byType(ConstrainedBox))
+              .first,
+        )
         .constraints
         .maxHeight;
 
     double scrollExtentOf(WidgetTester tester) => tester
         .state<ScrollableState>(
-            find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first)
+          find
+              .descendant(
+                of: find.byType(BottomSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
         .position
         .maxScrollExtent;
 
-    testWidgets('高度上限 = 屏幕可用高 × tocSheetHeightFactor；短目录按内容收缩', (WidgetTester tester) async {
+    testWidgets('高度上限 = 屏幕可用高 × tocSheetHeightFactor；短目录按内容收缩', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester, height: 600);
       await tester.pumpWidget(testApp(repo, initial: '/book/900'));
       await tester.pumpAndSettle();
@@ -281,25 +362,56 @@ void main() {
 
       final double cap = 600 * AppMetrics.tocSheetHeightFactor;
       expect(cap, 420, reason: '令牌值口径（0.7）');
-      expect(capOf(tester), cap, reason: 'ConstrainedBox 收口到 70% 可用高度（口径同搜索结果目录）');
-      expect(tester.getSize(sheetList()).height, lessThan(cap), reason: '3 行短目录不硬撑到上限');
+      expect(
+        capOf(tester),
+        cap,
+        reason: 'ConstrainedBox 收口到 70% 可用高度（口径同搜索结果目录）',
+      );
+      expect(
+        tester.getSize(sheetList()).height,
+        lessThan(cap),
+        reason: '3 行短目录不硬撑到上限',
+      );
       expect(scrollExtentOf(tester), 0, reason: '不足一屏 → 无需滚动');
-      expect(tester.getRect(find.byType(BottomSheet)).height, lessThan(600), reason: '不再铺满全屏');
+      expect(
+        tester.getRect(find.byType(BottomSheet)).height,
+        lessThan(600),
+        reason: '不再铺满全屏',
+      );
     });
 
     testWidgets('长目录撑满上限，余量在弹层内滚动', (WidgetTester tester) async {
       useSurface(tester, height: 600);
-      await tester.pumpWidget(testApp(FakeBookRepository(library: longTocLibrary()), initial: '/book/1'));
+      await tester.pumpWidget(
+        testApp(
+          FakeBookRepository(library: longTocLibrary()),
+          initial: '/book/1',
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('目录'));
       await tester.pumpAndSettle();
 
       final double cap = 600 * AppMetrics.tocSheetHeightFactor;
       // ListView 懒构建：只断言「行数远超一屏」+ 撑满上限，不数全部 40 行。
-      expect(find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile)), findsWidgets);
-      expect(tester.getSize(sheetList()).height, cap, reason: '40 行远超上限 → 撑满并在弹层内滚动');
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(ListTile),
+        ),
+        findsWidgets,
+      );
+      expect(
+        tester.getSize(sheetList()).height,
+        cap,
+        reason: '40 行远超上限 → 撑满并在弹层内滚动',
+      );
       expect(scrollExtentOf(tester), greaterThan(0));
-      expect(tester.getRect(find.byType(BottomSheet)).height, lessThan(600), reason: '仍不占满全屏');
+      expect(
+        tester.getRect(find.byType(BottomSheet)).height,
+        lessThan(600),
+        reason: '仍不占满全屏',
+      );
     });
 
     testWidgets('目录行按条目语义染色：推荐绿 / 排雷红', (WidgetTester tester) async {
@@ -309,9 +421,14 @@ void main() {
       await tester.tap(find.byTooltip('目录'));
       await tester.pumpAndSettle();
 
-      final AppColors c = AppColors.of(tester.element(find.byType(BottomSheet)));
+      final AppColors c = AppColors.of(
+        tester.element(find.byType(BottomSheet)),
+      );
       // 904：2013 绿标 → 推荐；2014 红标 → 排雷。
-      expect(tocColorOf(tester, '推荐人2013 · 2025-03-30 · 轻松日常向，主角讨喜，适合下饭，更新也稳定。'), c.recommend);
+      expect(
+        tocColorOf(tester, '推荐人2013 · 2025-03-30 · 轻松日常向，主角讨喜，适合下饭，更新也稳定。'),
+        c.recommend,
+      );
       expect(tocColorOf(tester, '推荐人2014 · 2024-06-11'), c.danger);
     });
 
@@ -322,7 +439,9 @@ void main() {
       await tester.tap(find.byTooltip('目录'));
       await tester.pumpAndSettle();
 
-      final AppColors c = AppColors.of(tester.element(find.byType(BottomSheet)));
+      final AppColors c = AppColors.of(
+        tester.element(find.byType(BottomSheet)),
+      );
       // 900 三条均无 book_grade → 新口径中性（旧口径会按 category=扫书 全染推荐绿）。
       expect(tocColorOf(tester, '推荐人2007 · 2025-04-10'), c.text);
       expect(tocColorOf(tester, '推荐人2008 · 2025-04-22'), c.text);
@@ -330,10 +449,13 @@ void main() {
   });
 
   group('书聚合页卡片直达原帖', () {
-    testWidgets('点卡片本体（评论文本，非书名/推荐人/原帖热区）触发 _openEntrySource 兜底提示',
-        (WidgetTester tester) async {
+    testWidgets('点卡片本体（评论文本，非书名/推荐人/原帖热区）触发 _openEntrySource 兜底提示', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
-      await tester.pumpWidget(testApp(repo, home: const BookDetailPage(bookGroupId: 904)));
+      await tester.pumpWidget(
+        testApp(repo, home: const BookDetailPage(bookGroupId: 904)),
+      );
       await tester.pumpAndSettle();
 
       // 条目 2013（无 postRef / srcUrl）：点评论文本 = 卡片整体 onTap（AccentCard InkWell）。
@@ -343,7 +465,9 @@ void main() {
       await dismissSnackBars(tester);
     });
 
-    testWidgets('点卡片本体直达帖子详情（postRef → push /post/:id）', (WidgetTester tester) async {
+    testWidgets('点卡片本体直达帖子详情（postRef → push /post/:id）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       await tester.pumpWidget(testApp(repo, initial: '/book/900'));
       await tester.pumpAndSettle();
@@ -355,7 +479,9 @@ void main() {
       expect(find.text('帖子详情'), findsOneWidget);
     });
 
-    testWidgets('条目带 floorSeq → 进帖携 initialFloorSeq 直达该楼层', (WidgetTester tester) async {
+    testWidgets('条目带 floorSeq → 进帖携 initialFloorSeq 直达该楼层', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       await tester.pumpWidget(testApp(repo, initial: '/book/900'));
       await tester.pumpAndSettle();
@@ -363,26 +489,37 @@ void main() {
       // 语料 2008：postRef=7 / floorSeq=2。卡内不重复书名（hideBookName）→ 入口走「查看」。
       // 390dp 档：四档语义筛选行 + 排序触发器贴临界会折到第二行（book_detail 页 Wrap 布局），
       // 第 3 张卡落在首屏之外 → 先滚到可见再点（真机小屏同样需要滚动）。
-      final Finder src088 = find.descendant(of: cardOf(2008), matching: find.text('查看'));
+      final Finder src088 = find.descendant(
+        of: cardOf(2008),
+        matching: find.text('查看'),
+      );
       await tester.ensureVisible(src088);
       await tester.pumpAndSettle();
       await tester.tap(src088);
       await tester.pumpAndSettle();
 
-      final ContentDetailPage detail = tester.widget(find.byType(ContentDetailPage));
+      final ContentDetailPage detail = tester.widget(
+        find.byType(ContentDetailPage),
+      );
       expect(detail.selection.postId, 7);
       expect(detail.selection.initialFloorSeq, 2, reason: '条目所在楼层随选择载荷带进详情页');
     });
 
-    testWidgets('条目无 floorSeq → initialFloorSeq 留空（进帖从头阅读）', (WidgetTester tester) async {
+    testWidgets('条目无 floorSeq → initialFloorSeq 留空（进帖从头阅读）', (
+      WidgetTester tester,
+    ) async {
       useSurface(tester);
       await tester.pumpWidget(testApp(repo, initial: '/book/900'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(of: cardOf(2007), matching: find.text('查看')));
+      await tester.tap(
+        find.descendant(of: cardOf(2007), matching: find.text('查看')),
+      );
       await tester.pumpAndSettle();
 
-      final ContentDetailPage detail = tester.widget(find.byType(ContentDetailPage));
+      final ContentDetailPage detail = tester.widget(
+        find.byType(ContentDetailPage),
+      );
       expect(detail.selection.postId, 8);
       expect(detail.selection.initialFloorSeq, isNull);
     });
@@ -391,7 +528,12 @@ void main() {
       mockExternalLaunch(tester);
       final List<String> copied = mockClipboard(tester);
       useSurface(tester);
-      await tester.pumpWidget(testApp(FakeBookRepository(library: urlOnlyLibrary()), initial: '/book/1'));
+      await tester.pumpWidget(
+        testApp(
+          FakeBookRepository(library: urlOnlyLibrary()),
+          initial: '/book/1',
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('查看'));
@@ -400,13 +542,19 @@ void main() {
       // 外跳失败如实告知（openThreadExternallyWithFeedback），且不落剪贴板、不进站内详情。
       expect(find.text('没有可打开原帖的应用'), findsOneWidget);
       expect(copied, isEmpty, reason: '复制兜底已删：外链一律交系统打开');
-      expect(find.byType(ContentDetailPage), findsNothing, reason: '无帖溯源不进站内详情');
+      expect(
+        find.byType(ContentDetailPage),
+        findsNothing,
+        reason: '无帖溯源不进站内详情',
+      );
       await dismissSnackBars(tester);
     });
   });
 
   group('评价卡正文预览（comment 空 → 回退楼层正文；100 字截断）', () {
-    testWidgets('comment 为空但有 floorText → 卡片展示楼层正文预览', (WidgetTester tester) async {
+    testWidgets('comment 为空但有 floorText → 卡片展示楼层正文预览', (
+      WidgetTester tester,
+    ) async {
       final FakeBookRepository custom = FakeBookRepository(
         library: FakeLibrary(
           posts: const <Post>[],
@@ -427,14 +575,24 @@ void main() {
             ),
           ],
           groups: const <BookGroup>[
-            BookGroup(id: 1, nameNorm: '回退书', authorEffNorm: '', entryTotal: 1, distinctComment: 1),
+            BookGroup(
+              id: 1,
+              nameNorm: '回退书',
+              authorEffNorm: '',
+              entryTotal: 1,
+              distinctComment: 1,
+            ),
           ],
         ),
       );
       useSurface(tester);
       await tester.pumpWidget(testApp(custom, initial: '/book/1'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('楼层正文回退预览'), findsOneWidget, reason: 'comment 空 → 回退楼层正文');
+      expect(
+        find.textContaining('楼层正文回退预览'),
+        findsOneWidget,
+        reason: 'comment 空 → 回退楼层正文',
+      );
     });
 
     testWidgets('超 100 字 → 折叠为前 100 字 + …（可展开全文）', (WidgetTester tester) async {
@@ -458,7 +616,13 @@ void main() {
             ),
           ],
           groups: const <BookGroup>[
-            BookGroup(id: 1, nameNorm: '长评书', authorEffNorm: '', entryTotal: 1, distinctComment: 1),
+            BookGroup(
+              id: 1,
+              nameNorm: '长评书',
+              authorEffNorm: '',
+              entryTotal: 1,
+              distinctComment: 1,
+            ),
           ],
         ),
       );

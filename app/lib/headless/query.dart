@@ -35,20 +35,20 @@ class ForumWatermark {
   });
 
   factory ForumWatermark.of(CollectionStateEntry e) => ForumWatermark(
-        fname: e.fname,
-        fid: e.fid,
-        enabled: e.enabled,
-        lastStatus: e.lastStatus,
-        lastThreadTime: e.lastThreadTime,
-        lastRunAt: e.lastRunAt,
-        lastTid: e.lastTid,
-        consecutiveFailures: e.consecutiveFailures,
-        cooldownUntil: e.cooldownUntil,
-        totalThreads: e.totalThreads,
-        totalFloors: e.totalFloors,
-        newSinceVisit: e.newSinceVisit,
-        lastError: e.lastError,
-      );
+    fname: e.fname,
+    fid: e.fid,
+    enabled: e.enabled,
+    lastStatus: e.lastStatus,
+    lastThreadTime: e.lastThreadTime,
+    lastRunAt: e.lastRunAt,
+    lastTid: e.lastTid,
+    consecutiveFailures: e.consecutiveFailures,
+    cooldownUntil: e.cooldownUntil,
+    totalThreads: e.totalThreads,
+    totalFloors: e.totalFloors,
+    newSinceVisit: e.newSinceVisit,
+    lastError: e.lastError,
+  );
 
   final String fname;
   final int? fid;
@@ -67,20 +67,20 @@ class ForumWatermark {
   final String? lastError;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'fname': fname,
-        'fid': fid,
-        'enabled': enabled,
-        'lastStatus': lastStatus,
-        'lastThreadTime': lastThreadTime,
-        'lastRunAt': lastRunAt?.toIso8601String(),
-        'lastTid': lastTid,
-        'consecutiveFailures': consecutiveFailures,
-        'cooldownUntil': cooldownUntil?.toIso8601String(),
-        'totalThreads': totalThreads,
-        'totalFloors': totalFloors,
-        'newSinceVisit': newSinceVisit,
-        'lastError': lastError,
-      };
+    'fname': fname,
+    'fid': fid,
+    'enabled': enabled,
+    'lastStatus': lastStatus,
+    'lastThreadTime': lastThreadTime,
+    'lastRunAt': lastRunAt?.toIso8601String(),
+    'lastTid': lastTid,
+    'consecutiveFailures': consecutiveFailures,
+    'cooldownUntil': cooldownUntil?.toIso8601String(),
+    'totalThreads': totalThreads,
+    'totalFloors': totalFloors,
+    'newSinceVisit': newSinceVisit,
+    'lastError': lastError,
+  };
 }
 
 /// 库概览（排错第一入口：库是空壳还是有数据、水位推到哪、设置是什么）。
@@ -105,18 +105,16 @@ class DbOverview {
   final int userVersion;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'userVersion': userVersion,
-        'tables': tables,
-        'forums': forums.map((ForumWatermark f) => f.toJson()).toList(),
-        'settings': settings,
-      };
+    'userVersion': userVersion,
+    'tables': tables,
+    'forums': forums.map((ForumWatermark f) => f.toJson()).toList(),
+    'settings': settings,
+  };
 }
 
 /// 检索/统计门面。
 class BookQueryApi {
-  BookQueryApi(this.db)
-      : _queries = Queries(db),
-        _repo = CollectRepository(db);
+  BookQueryApi(this.db) : _queries = Queries(db), _repo = CollectRepository(db);
 
   final AppDatabase db;
   final Queries _queries;
@@ -131,7 +129,8 @@ class BookQueryApi {
   // ── 检索 ──────────────────────────────────────────────────────────────
 
   /// 六维搜索（≥3 字走 FTS，2 字词 LIKE 兜底；异常自动降级）。
-  Future<SearchOutcome> search(SearchFilter filter) => _queries.searchBooks(filter);
+  Future<SearchOutcome> search(SearchFilter filter) =>
+      _queries.searchBooks(filter);
 
   /// 书名联想。
   Future<List<String>> suggest(String prefix, {int limit = 8}) =>
@@ -148,8 +147,7 @@ class BookQueryApi {
   Future<CategoryPreview> categoryPreview(
     CategorySelection selection, {
     int limit = 5,
-  }) =>
-      _queries.categoryPreview(selection, limit: limit);
+  }) => _queries.categoryPreview(selection, limit: limit);
 
   /// 热门榜。
   Future<List<RankRow>> rank(
@@ -157,13 +155,13 @@ class BookQueryApi {
     int limit = 10,
     DateTime? today,
     bool wordCount = false,
-  }) =>
-      wordCount
-          ? _queries.wordRankRows(window, today: today, limit: limit)
-          : _queries.rankRows(window, today: today, limit: limit);
+  }) => wordCount
+      ? _queries.wordRankRows(window, today: today, limit: limit)
+      : _queries.rankRows(window, today: today, limit: limit);
 
   /// 热门书名（book_groups.entry_total Top N）。
-  Future<List<HotBook>> hotBooks({int limit = 20}) => _queries.hotBooks(limit: limit);
+  Future<List<HotBook>> hotBooks({int limit = 20}) =>
+      _queries.hotBooks(limit: limit);
 
   /// 随机书荒。
   Future<List<EntryRow>> randomBooks(int count) => _queries.randomBooks(count);
@@ -176,15 +174,15 @@ class BookQueryApi {
   Future<String?> dataCutoff() => _queries.dataCutoff();
 
   /// 书聚合详情。
-  Future<BookDetailData?> bookDetail(int groupId) => _queries.bookDetail(groupId);
+  Future<BookDetailData?> bookDetail(int groupId) =>
+      _queries.bookDetail(groupId);
 
   /// 书聚合评价列表。
   Future<List<EntryRow>> bookEntries(
     int groupId,
     SemanticFilter filter, {
     EntrySort sort = EntrySort.qualityDesc,
-  }) =>
-      _queries.bookEntries(groupId, filter, sort: sort);
+  }) => _queries.bookEntries(groupId, filter, sort: sort);
 
   /// 帖子详情。
   Future<PostDetailData?> postDetail(int postId) => _queries.postDetail(postId);
@@ -213,109 +211,125 @@ class BookQueryApi {
 
 // ── JSON 映射（UI 视图模型 → 机读） ──────────────────────────────────────
 
-Map<String, Object?> dimCountJson(DimCount d) =>
-    <String, Object?>{'value': d.value, 'label': d.label, 'count': d.count};
+Map<String, Object?> dimCountJson(DimCount d) => <String, Object?>{
+  'value': d.value,
+  'label': d.label,
+  'count': d.count,
+};
 
 Map<String, Object?> categoryCountsJson(CategoryCounts c) => <String, Object?>{
-      'total': c.total,
-      'years': c.years.map(dimCountJson).toList(),
-      'months': c.months.map(dimCountJson).toList(),
-      'tenDays': c.tenDays.map(dimCountJson).toList(),
-      'channels': c.channels.map(dimCountJson).toList(),
-      'categories': c.categories.map(dimCountJson).toList(),
-    };
+  'total': c.total,
+  'years': c.years.map(dimCountJson).toList(),
+  'months': c.months.map(dimCountJson).toList(),
+  'tenDays': c.tenDays.map(dimCountJson).toList(),
+  'channels': c.channels.map(dimCountJson).toList(),
+  'categories': c.categories.map(dimCountJson).toList(),
+};
 
 Map<String, Object?> groupHitJson(GroupHit g) => <String, Object?>{
-      'groupId': g.groupId,
-      'name': g.name,
-      'nameNorm': g.nameNorm,
-      'author': g.author,
-      'hitCount': g.hitCount,
-      'scanCount': g.scanCount,
-      'recommendCount': g.recommendCount,
-      'avoidCount': g.avoidCount,
-      'latestDate': g.latestDate,
-      'snippet': g.snippet,
-      'channels': g.channels,
-      'bestEntryId': g.bestEntryId,
-      'bestFlag': g.bestFlag,
-    };
+  'groupId': g.groupId,
+  'name': g.name,
+  'nameNorm': g.nameNorm,
+  'author': g.author,
+  'hitCount': g.hitCount,
+  'scanCount': g.scanCount,
+  'recommendCount': g.recommendCount,
+  'avoidCount': g.avoidCount,
+  'latestDate': g.latestDate,
+  'snippet': g.snippet,
+  'channels': g.channels,
+  'bestEntryId': g.bestEntryId,
+  'bestFlag': g.bestFlag,
+};
 
 Map<String, Object?> searchOutcomeJson(SearchOutcome o) => <String, Object?>{
-      'total': o.page.total,
-      'limit': o.page.limit,
-      'offset': o.page.offset,
-      'hasMore': o.page.hasMore,
-      'usedFts': o.usedFts,
-      'degraded': o.degraded,
-      'words': o.words,
-      'items': o.page.items.map(groupHitJson).toList(),
-      'postTotal': o.postTotal,
-      'posts': o.posts.map((PostCardData card) => <String, Object?>{'id': card.post.id, 'title': card.post.title, 'author': card.post.author, 'channel': card.post.channel, 'date': card.post.date, 'summary': card.summary}).toList(),
-    };
+  'total': o.page.total,
+  'limit': o.page.limit,
+  'offset': o.page.offset,
+  'hasMore': o.page.hasMore,
+  'usedFts': o.usedFts,
+  'degraded': o.degraded,
+  'words': o.words,
+  'items': o.page.items.map(groupHitJson).toList(),
+  'postTotal': o.postTotal,
+  'posts': o.posts
+      .map(
+        (PostCardData card) => <String, Object?>{
+          'id': card.post.id,
+          'title': card.post.title,
+          'author': card.post.author,
+          'channel': card.post.channel,
+          'date': card.post.date,
+          'summary': card.summary,
+        },
+      )
+      .toList(),
+};
 
 Map<String, Object?> entryRowJson(EntryRow e) => <String, Object?>{
-      'id': e.id,
-      'name': e.name,
-      'nameNorm': e.nameNorm,
-      'author': e.author,
-      'recommender': e.recommender,
-      'comment': e.comment,
-      'date': e.date,
-      'channel': e.channel,
-      'subChannel': e.subChannel,
-      'category': e.category,
-      'bookGrade': e.bookGrade,
-      'origin': e.origin,
-      'quality': e.quality,
-      'wordCount': e.wordCount,
-      'postRef': e.postRef,
-      'floorRef': e.floorRef,
-      'floorSeq': e.floorSeq,
-      'floorText': e.floorText,
-      'bookGroupId': e.bookGroupId,
-      'srcUrl': e.srcUrl,
-      'postTitle': e.postTitle,
-      'snippet': e.snippet,
-      'recommendFlag': e.recommendFlag,
-    };
+  'id': e.id,
+  'name': e.name,
+  'nameNorm': e.nameNorm,
+  'author': e.author,
+  'recommender': e.recommender,
+  'comment': e.comment,
+  'date': e.date,
+  'channel': e.channel,
+  'subChannel': e.subChannel,
+  'category': e.category,
+  'bookGrade': e.bookGrade,
+  'origin': e.origin,
+  'quality': e.quality,
+  'wordCount': e.wordCount,
+  'postRef': e.postRef,
+  'floorRef': e.floorRef,
+  'floorSeq': e.floorSeq,
+  'floorText': e.floorText,
+  'bookGroupId': e.bookGroupId,
+  'srcUrl': e.srcUrl,
+  'postTitle': e.postTitle,
+  'snippet': e.snippet,
+  'recommendFlag': e.recommendFlag,
+};
 
 Map<String, Object?> rankRowJson(RankRow r) => <String, Object?>{
-      'name': r.name,
-      'nameNorm': r.nameNorm,
-      'author': r.author,
-      'count': r.count,
-      'bookGroupId': r.bookGroupId,
-    };
+  'name': r.name,
+  'nameNorm': r.nameNorm,
+  'author': r.author,
+  'count': r.count,
+  'bookGroupId': r.bookGroupId,
+};
 
 Map<String, Object?> hotBookJson(HotBook h) => <String, Object?>{
-      'name': h.name,
-      'nameNorm': h.nameNorm,
-      'entryTotal': h.entryTotal,
-      'groupId': h.groupId,
-    };
+  'name': h.name,
+  'nameNorm': h.nameNorm,
+  'entryTotal': h.entryTotal,
+  'groupId': h.groupId,
+};
 
 Map<String, Object?> timelinePostJson(PostCardData p) => <String, Object?>{
-      'post': p.post.toJson(),
-      'books': p.books
-          .map((BookChip book) => <String, Object?>{
-                'name': book.name,
-                'nameNorm': book.nameNorm,
-                'bookGroupId': book.bookGroupId,
-              })
-          .toList(),
-      'entryCount': p.entryCount,
-      'summary': p.summary,
-    };
+  'post': p.post.toJson(),
+  'books': p.books
+      .map(
+        (BookChip book) => <String, Object?>{
+          'name': book.name,
+          'nameNorm': book.nameNorm,
+          'bookGroupId': book.bookGroupId,
+        },
+      )
+      .toList(),
+  'entryCount': p.entryCount,
+  'summary': p.summary,
+};
 
 Map<String, Object?> collectionLogJson(CollectionLog l) => <String, Object?>{
-      'id': l.id,
-      'fname': l.fname,
-      'runAt': l.runAt.toIso8601String(),
-      'status': l.status,
-      'threadsAdded': l.threadsAdded,
-      'floorsAdded': l.floorsAdded,
-      'entriesAdded': l.entriesAdded,
-      'skippedDup': l.skippedDup,
-      'detail': l.detail,
-    };
+  'id': l.id,
+  'fname': l.fname,
+  'runAt': l.runAt.toIso8601String(),
+  'status': l.status,
+  'threadsAdded': l.threadsAdded,
+  'floorsAdded': l.floorsAdded,
+  'entriesAdded': l.entriesAdded,
+  'skippedDup': l.skippedDup,
+  'detail': l.detail,
+};

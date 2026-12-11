@@ -53,18 +53,27 @@ abstract final class WindowsSystemUiFont {
       if (!Platform.isWindows || _underTest) {
         return null;
       }
-      final _SpiDart systemParametersInfo =
-          DynamicLibrary.open('user32.dll').lookupFunction<_SpiNative, _SpiDart>('SystemParametersInfoW');
+      final _SpiDart systemParametersInfo = DynamicLibrary.open(
+        'user32.dll',
+      ).lookupFunction<_SpiNative, _SpiDart>('SystemParametersInfoW');
       final DynamicLibrary kernel32 = DynamicLibrary.open('kernel32.dll');
-      final _LocalAllocDart localAlloc = kernel32.lookupFunction<_LocalAllocNative, _LocalAllocDart>('LocalAlloc');
-      final _LocalFreeDart localFree = kernel32.lookupFunction<_LocalFreeNative, _LocalFreeDart>('LocalFree');
+      final _LocalAllocDart localAlloc = kernel32
+          .lookupFunction<_LocalAllocNative, _LocalAllocDart>('LocalAlloc');
+      final _LocalFreeDart localFree = kernel32
+          .lookupFunction<_LocalFreeNative, _LocalFreeDart>('LocalFree');
       final Pointer<Uint8> buffer = localAlloc(_lmemFixed, _logFontSize);
       if (buffer == nullptr) {
         return null;
       }
       try {
         // uiParam 必须为结构体字节数；fWinIni 仅写入路径使用，此处传 0。
-        if (systemParametersInfo(_spiGetIconTitleLogFont, _logFontSize, buffer, 0) == 0) {
+        if (systemParametersInfo(
+              _spiGetIconTitleLogFont,
+              _logFontSize,
+              buffer,
+              0,
+            ) ==
+            0) {
           return null;
         }
         final Pointer<Uint16> face = (buffer + _faceNameOffset).cast<Uint16>();
@@ -87,14 +96,28 @@ abstract final class WindowsSystemUiFont {
   }
 
   /// flutter test / flutter_tester 环境下旁路真实平台调用。
-  static bool get _underTest => Platform.environment.containsKey('FLUTTER_TEST');
+  static bool get _underTest =>
+      Platform.environment.containsKey('FLUTTER_TEST');
 }
 
 // FFI 函数签名（user32!SystemParametersInfoW / kernel32!LocalAlloc / LocalFree；
 // 用 LocalAlloc 而非 package:ffi 的 calloc，避免为一次固定 92 字节调用新增依赖）。
-typedef _SpiNative = Int32 Function(Uint32 uiAction, Uint32 uiParam, Pointer<Uint8> pvParam, Uint32 fWinIni);
-typedef _SpiDart = int Function(int uiAction, int uiParam, Pointer<Uint8> pvParam, int fWinIni);
-typedef _LocalAllocNative = Pointer<Uint8> Function(Uint32 uFlags, IntPtr uBytes);
+typedef _SpiNative =
+    Int32 Function(
+      Uint32 uiAction,
+      Uint32 uiParam,
+      Pointer<Uint8> pvParam,
+      Uint32 fWinIni,
+    );
+typedef _SpiDart =
+    int Function(
+      int uiAction,
+      int uiParam,
+      Pointer<Uint8> pvParam,
+      int fWinIni,
+    );
+typedef _LocalAllocNative =
+    Pointer<Uint8> Function(Uint32 uFlags, IntPtr uBytes);
 typedef _LocalAllocDart = Pointer<Uint8> Function(int uFlags, int uBytes);
 typedef _LocalFreeNative = Pointer<Uint8> Function(Pointer<Uint8> hMem);
 typedef _LocalFreeDart = Pointer<Uint8> Function(Pointer<Uint8> hMem);
@@ -108,5 +131,7 @@ FontFamilySet applySystemDefaultFont(FontFamilySet families) {
   if (family == null) {
     return families;
   }
-  return FontFamilySet.fromFamilyOf((FontRole role) => families.familyOf(role) ?? family);
+  return FontFamilySet.fromFamilyOf(
+    (FontRole role) => families.familyOf(role) ?? family,
+  );
 }

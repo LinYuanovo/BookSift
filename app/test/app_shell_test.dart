@@ -47,7 +47,9 @@ void main() {
 
   setUp(() => repo = FakeBookRepository());
 
-  testWidgets('compact(<600dp)：底部 NavigationBar 4 Tab，无 Rail', (WidgetTester tester) async {
+  testWidgets('compact(<600dp)：底部 NavigationBar 4 Tab，无 Rail', (
+    WidgetTester tester,
+  ) async {
     await pumpShell(tester, repo, width: 390, height: 844);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
@@ -56,24 +58,44 @@ void main() {
     }
   });
 
-  testWidgets('medium(600–1024dp]：NavigationRail 非 extended，无底栏', (WidgetTester tester) async {
+  testWidgets('medium(600–1024dp]：NavigationRail 非 extended，无底栏', (
+    WidgetTester tester,
+  ) async {
     await pumpShell(tester, repo, width: 800, height: 1000);
     expect(find.byType(NavigationBar), findsNothing);
-    final NavigationRail rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    final NavigationRail rail = tester.widget<NavigationRail>(
+      find.byType(NavigationRail),
+    );
     expect(rail.extended, isFalse);
     expect(rail.destinations, hasLength(4));
   });
 
-  testWidgets('1024dp 边界归 medium（QA ISSUE-1，设计系统 §9.1 边界裁决）', (WidgetTester tester) async {
+  testWidgets('1024dp 边界归 medium（QA ISSUE-1，设计系统 §9.1 边界裁决）', (
+    WidgetTester tester,
+  ) async {
     await pumpShell(tester, repo, width: 1024, height: 768);
-    final NavigationRail rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-    expect(rail.extended, isFalse, reason: '1024dp 仍是 medium：Rail 非 extended、单栏');
-    expect(find.text('在左侧点选内容即可查看详情'), findsNothing, reason: 'medium 无 list-detail 右槽');
+    final NavigationRail rail = tester.widget<NavigationRail>(
+      find.byType(NavigationRail),
+    );
+    expect(
+      rail.extended,
+      isFalse,
+      reason: '1024dp 仍是 medium：Rail 非 extended、单栏',
+    );
+    expect(
+      find.text('在左侧点选内容即可查看详情'),
+      findsNothing,
+      reason: 'medium 无 list-detail 右槽',
+    );
   });
 
-  testWidgets('expanded(>1024dp)：extended Rail 全宽胶囊 + 品牌头 + list-detail 详情槽位', (WidgetTester tester) async {
+  testWidgets('expanded(>1024dp)：extended Rail 全宽胶囊 + 品牌头 + list-detail 详情槽位', (
+    WidgetTester tester,
+  ) async {
     await pumpShell(tester, repo, width: 1440, height: 900);
-    final NavigationRail rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    final NavigationRail rail = tester.widget<NavigationRail>(
+      find.byType(NavigationRail),
+    );
     expect(rail.extended, isTrue);
     expect(find.text('在左侧点选内容即可查看详情'), findsOneWidget);
     // ISSUE-3：extended Rail 品牌头（品牌名 + 库容量 caption）。
@@ -113,29 +135,51 @@ void main() {
       ],
     );
 
-    final MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp).first);
-    expect(app.themeAnimationDuration, AppMotionTheme.reducedTokens.transition.duration);
-    expect(app.themeAnimationCurve, AppMotionTheme.reducedTokens.transition.curve);
+    final MaterialApp app = tester.widget<MaterialApp>(
+      find.byType(MaterialApp).first,
+    );
+    expect(
+      app.themeAnimationDuration,
+      AppMotionTheme.reducedTokens.transition.duration,
+    );
+    expect(
+      app.themeAnimationCurve,
+      AppMotionTheme.reducedTokens.transition.curve,
+    );
   });
 
   testWidgets('系统关闭动画偏好变化会即时更新主题转场时长', (WidgetTester tester) async {
-    addTearDown(tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(
+      tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
     await pumpShell(tester, repo, width: 390, height: 844);
-    MaterialApp app = tester.widget<MaterialApp>(find.byType(MaterialApp).first);
-    expect(app.themeAnimationDuration, AppMotionTheme.standardTokens.transition.duration);
+    MaterialApp app = tester.widget<MaterialApp>(
+      find.byType(MaterialApp).first,
+    );
+    expect(
+      app.themeAnimationDuration,
+      AppMotionTheme.standardTokens.transition.duration,
+    );
 
     tester.binding.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     await tester.pump(const Duration(milliseconds: 1));
     app = tester.widget<MaterialApp>(find.byType(MaterialApp).first);
-    expect(app.themeAnimationDuration, AppMotionTheme.reducedTokens.transition.duration);
+    expect(
+      app.themeAnimationDuration,
+      AppMotionTheme.reducedTokens.transition.duration,
+    );
   });
 
   testWidgets('expanded 详情槽标准模式使用轻微缩放反馈', (WidgetTester tester) async {
     await pumpShell(tester, repo, width: 1440, height: 900);
-    final ProviderContainer container = containerOf(tester, find.byType(HomePage));
+    final ProviderContainer container = containerOf(
+      tester,
+      find.byType(HomePage),
+    );
 
-    container.read(detailSelectionProvider.notifier).state = const PostSelection(postId: 7);
+    container.read(detailSelectionProvider.notifier).state =
+        const PostSelection(postId: 7);
     await tester.pumpAndSettle();
 
     final AnimatedSwitcher switcher = tester.widget<AnimatedSwitcher>(
@@ -162,9 +206,13 @@ void main() {
         ),
       ],
     );
-    final ProviderContainer container = containerOf(tester, find.byType(HomePage));
+    final ProviderContainer container = containerOf(
+      tester,
+      find.byType(HomePage),
+    );
 
-    container.read(detailSelectionProvider.notifier).state = const PostSelection(postId: 7);
+    container.read(detailSelectionProvider.notifier).state =
+        const PostSelection(postId: 7);
     await tester.pump();
 
     final Finder slot = find.byKey(const ValueKey<String>('right-detail-slot'));
@@ -182,13 +230,18 @@ void main() {
 
   testWidgets('详情切换进行中再次选择内容时保留新选择且不触发重复键异常', (WidgetTester tester) async {
     await pumpShell(tester, repo, width: 1440, height: 900);
-    final ProviderContainer container = containerOf(tester, find.byType(HomePage));
+    final ProviderContainer container = containerOf(
+      tester,
+      find.byType(HomePage),
+    );
 
-    container.read(detailSelectionProvider.notifier).state = const PostSelection(postId: 7);
+    container.read(detailSelectionProvider.notifier).state =
+        const PostSelection(postId: 7);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
-    container.read(detailSelectionProvider.notifier).state = const PostSelection(postId: 8);
+    container.read(detailSelectionProvider.notifier).state =
+        const PostSelection(postId: 8);
     await tester.pump();
     expect(tester.takeException(), isNull);
 
@@ -204,10 +257,7 @@ void main() {
       MaterialApp(
         theme: BookTheme.light,
         home: Scaffold(
-            body: buildDetailSlotLayout(
-            current,
-            const <Widget>[previous],
-          ),
+          body: buildDetailSlotLayout(current, const <Widget>[previous]),
         ),
       ),
     );
@@ -225,14 +275,18 @@ void main() {
     expect(
       find.ancestor(
         of: oldPage,
-        matching: find.byKey(const ValueKey<String>('detail-slot-outgoing-focus')),
+        matching: find.byKey(
+          const ValueKey<String>('detail-slot-outgoing-focus'),
+        ),
       ),
       findsOneWidget,
     );
     expect(
       find.ancestor(
         of: oldPage,
-        matching: find.byKey(const ValueKey<String>('detail-slot-outgoing-semantics')),
+        matching: find.byKey(
+          const ValueKey<String>('detail-slot-outgoing-semantics'),
+        ),
       ),
       findsOneWidget,
     );
@@ -254,18 +308,19 @@ void main() {
     await tester.pumpWidget(
       ValueListenableBuilder<AppMotionTheme>(
         valueListenable: motion,
-        builder: (BuildContext context, AppMotionTheme value, Widget? child) => MaterialApp(
-          theme: BookTheme.light,
-          home: Scaffold(
-            body: DetailSlotSwitcher(
-              motion: value,
-              child: Text(
-                value.reduceMotion ? '减弱' : '标准',
-                key: ValueKey<bool>(value.reduceMotion),
+        builder: (BuildContext context, AppMotionTheme value, Widget? child) =>
+            MaterialApp(
+              theme: BookTheme.light,
+              home: Scaffold(
+                body: DetailSlotSwitcher(
+                  motion: value,
+                  child: Text(
+                    value.reduceMotion ? '减弱' : '标准',
+                    key: ValueKey<bool>(value.reduceMotion),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
       ),
     );
     motion.value = AppMotionTheme.reducedTokens;

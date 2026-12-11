@@ -14,14 +14,20 @@ void main() {
     test('parse 容错：null / 垃圾串 / 空前缀一律回落 system', () {
       expect(FontSlot.parse(null), const FontSlot.system());
       expect(FontSlot.parse('system'), const FontSlot.system());
-      expect(FontSlot.parse('imported:abc123'), const FontSlot.imported('abc123'));
+      expect(
+        FontSlot.parse('imported:abc123'),
+        const FontSlot.imported('abc123'),
+      );
       expect(FontSlot.parse('imported:'), const FontSlot.system());
       expect(FontSlot.parse('garbage'), const FontSlot.system());
       expect(FontSlot.parse('IMPORTED:abc'), const FontSlot.system());
     });
 
     test('serialize → parse 往返一致', () {
-      for (final FontSlot slot in <FontSlot>[const FontSlot.system(), const FontSlot.imported('x1')]) {
+      for (final FontSlot slot in <FontSlot>[
+        const FontSlot.system(),
+        const FontSlot.imported('x1'),
+      ]) {
         expect(FontSlot.parse(slot.serialize()), slot);
       }
     });
@@ -34,7 +40,11 @@ void main() {
         if (role == FontRole.mono) {
           expect(s.familyOf(role), FontFamily.monospace);
         } else {
-          expect(s.familyOf(role), isNull, reason: '${role.name} 默认应为 system（null）');
+          expect(
+            s.familyOf(role),
+            isNull,
+            reason: '${role.name} 默认应为 system（null）',
+          );
         }
       }
       expect(FontFamily.monospace, 'monospace');
@@ -57,9 +67,18 @@ void main() {
     });
 
     test('相等性 / hashCode', () {
-      expect(const FontFamilySet(display: 'D'), const FontFamilySet(display: 'D'));
-      expect(const FontFamilySet(display: 'D').hashCode, const FontFamilySet(display: 'D').hashCode);
-      expect(const FontFamilySet(display: 'D'), isNot(const FontFamilySet(display: 'E')));
+      expect(
+        const FontFamilySet(display: 'D'),
+        const FontFamilySet(display: 'D'),
+      );
+      expect(
+        const FontFamilySet(display: 'D').hashCode,
+        const FontFamilySet(display: 'D').hashCode,
+      );
+      expect(
+        const FontFamilySet(display: 'D'),
+        isNot(const FontFamilySet(display: 'E')),
+      );
       expect(const FontFamilySet(), isNot(const FontFamilySet(mono: null)));
       expect(const FontFamilySet(), FontFamilySet.standard);
     });
@@ -81,8 +100,17 @@ void main() {
       expect(t.label.fontFamily, isNull);
       expect(t.mono.fontFamily, FontFamily.monospace);
       for (final TextStyle s in <TextStyle>[
-        t.display, t.title, t.headline, t.cardTitle,
-        t.body, t.bodyStrong, t.bodyRich, t.secondary, t.caption, t.label, t.mono,
+        t.display,
+        t.title,
+        t.headline,
+        t.cardTitle,
+        t.body,
+        t.bodyStrong,
+        t.bodyRich,
+        t.secondary,
+        t.caption,
+        t.label,
+        t.mono,
       ]) {
         expect(s.fontFamilyFallback, isNull, reason: 'v1.4 不再声明回退链');
       }
@@ -132,7 +160,11 @@ void main() {
       expect(t.headline.fontFamily, 'H');
       expect(t.cardTitle.fontFamily, 'C');
       expect(t.body.fontFamily, 'B');
-      expect(t.bodyStrong.fontFamily, 'B', reason: 'bodyStrong 非独立角色，复用 body 槽');
+      expect(
+        t.bodyStrong.fontFamily,
+        'B',
+        reason: 'bodyStrong 非独立角色，复用 body 槽',
+      );
       expect(t.bodyRich.fontFamily, 'R');
       expect(t.secondary.fontFamily, 'S');
       expect(t.caption.fontFamily, 'P');
@@ -146,37 +178,58 @@ void main() {
       const FontFamilySet set = FontFamilySet(display: 'D');
       final AppTypography base = AppTypography.resolve(set);
       expect(base.copyWith().families, set);
-      expect(base.copyWith(body: const TextStyle(fontSize: 99)).display.fontFamily, 'D');
-      final AppTypography other = AppTypography.resolve(const FontFamilySet(display: 'E'));
+      expect(
+        base.copyWith(body: const TextStyle(fontSize: 99)).display.fontFamily,
+        'D',
+      );
+      final AppTypography other = AppTypography.resolve(
+        const FontFamilySet(display: 'E'),
+      );
       expect(base.lerp(other, 0.2).families, set);
       expect(base.lerp(other, 0.8).families, other.families);
       expect(base.lerp(null, 0.5).families, set);
     });
 
     test('tabular 只加 fontFeatures，不动 family', () {
-      final AppTypography t = AppTypography.resolve(const FontFamilySet(mono: 'M'));
+      final AppTypography t = AppTypography.resolve(
+        const FontFamilySet(mono: 'M'),
+      );
       final TextStyle tab = AppTypography.tabular(t.mono);
-      expect(tab.fontFeatures, const <FontFeature>[FontFeature.tabularFigures()]);
+      expect(tab.fontFeatures, const <FontFeature>[
+        FontFeature.tabularFigures(),
+      ]);
       expect(tab.fontFamily, 'M');
     });
   });
 
   group('BookTheme 注入', () {
-    test('of(brightness, families)：extension 与 textTheme 逐 style 携带 family', () {
-      final ThemeData theme = BookTheme.of(Brightness.light, const FontFamilySet(display: 'Foo'));
-      final AppTypography t = theme.extension<AppTypography>()!;
-      expect(t.families.display, 'Foo');
-      expect(t.display.fontFamily, 'Foo');
-      expect(theme.textTheme.displaySmall!.fontFamily, 'Foo');
-      // 未注入槽位：extension style family=null；textTheme 被 Material 默认排版 merge
-      // 后为框架默认族（测试平台 = android → Roboto，即系统字体本尊），绝非自定义家族。
-      expect(t.body.fontFamily, isNull);
-      expect(theme.textTheme.bodyLarge!.fontFamily, anyOf(isNull, 'Roboto'));
-    });
+    test(
+      'of(brightness, families)：extension 与 textTheme 逐 style 携带 family',
+      () {
+        final ThemeData theme = BookTheme.of(
+          Brightness.light,
+          const FontFamilySet(display: 'Foo'),
+        );
+        final AppTypography t = theme.extension<AppTypography>()!;
+        expect(t.families.display, 'Foo');
+        expect(t.display.fontFamily, 'Foo');
+        expect(theme.textTheme.displaySmall!.fontFamily, 'Foo');
+        // 未注入槽位：extension style family=null；textTheme 被 Material 默认排版 merge
+        // 后为框架默认族（测试平台 = android → Roboto，即系统字体本尊），绝非自定义家族。
+        expect(t.body.fontFamily, isNull);
+        expect(theme.textTheme.bodyLarge!.fontFamily, anyOf(isNull, 'Roboto'));
+      },
+    );
 
     test('light/dark 静态主题 = 全 system 默认', () {
-      for (final ThemeData theme in <ThemeData>[BookTheme.light, BookTheme.dark]) {
-        expect(theme.extension<AppTypography>()!.families, FontFamilySet.standard);
+      for (final ThemeData theme in <ThemeData>[
+        BookTheme.light,
+        BookTheme.dark,
+      ]) {
+        expect(
+          theme.extension<AppTypography>()!.families,
+          FontFamilySet.standard,
+        );
       }
     });
   });

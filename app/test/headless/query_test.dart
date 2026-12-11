@@ -106,11 +106,15 @@ void main() {
     });
 
     test('推荐榜按推书语义计数，字数榜按最大字数计数', () async {
-      final int groupId = await db.into(db.bookGroups).insert(BookGroupsCompanion.insert(
-            nameNorm: '推荐榜测试书',
-            nameDisplay: const Value<String?>('推荐榜测试书'),
-            wordCountMax: const Value<int?>(42000),
-          ));
+      final int groupId = await db
+          .into(db.bookGroups)
+          .insert(
+            BookGroupsCompanion.insert(
+              nameNorm: '推荐榜测试书',
+              nameDisplay: const Value<String?>('推荐榜测试书'),
+              wordCountMax: const Value<int?>(42000),
+            ),
+          );
       await insertEntry(
         name: '推荐榜测试书',
         hash: 'rank-recommend-1',
@@ -138,11 +142,16 @@ void main() {
       final DateTime today = DateTime(2026, 10, 19);
 
       final List<RankRow> recommend = await api.rank(window, today: today);
-      final List<RankRow> words = await api.rank(window, today: today, wordCount: true);
+      final List<RankRow> words = await api.rank(
+        window,
+        today: today,
+        wordCount: true,
+      );
 
-      expect(recommend.map((RankRow row) => (row.name, row.count)), <(String, int)>[
-        ('推荐榜测试书', 2),
-      ]);
+      expect(
+        recommend.map((RankRow row) => (row.name, row.count)),
+        <(String, int)>[('推荐榜测试书', 2)],
+      );
       expect(words.first.count, 42000);
     });
   });
@@ -300,11 +309,12 @@ void main() {
       expect(oj['words'], <String>['诡秘']);
       expect((oj['items'] as List).single, isA<Map<String, Object?>>());
 
-      expect(rankRowJson(const RankRow(
-        nameNorm: '书名',
-        name: '书名',
-        count: 2,
-      ))['count'], 2);
+      expect(
+        rankRowJson(
+          const RankRow(nameNorm: '书名', name: '书名', count: 2),
+        )['count'],
+        2,
+      );
     });
   });
 }

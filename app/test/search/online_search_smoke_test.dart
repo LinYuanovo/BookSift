@@ -29,18 +29,25 @@ void main() {
           onlyThread: true,
         );
         // ignore: avoid_print
-        print('smoke: threads=${page.threads.length} hasMore=${page.hasMore} '
-            'currentPage=${page.currentPage} totalPage=${page.totalPage} '
-            'totalCount=${page.totalCount}');
+        print(
+          'smoke: threads=${page.threads.length} hasMore=${page.hasMore} '
+          'currentPage=${page.currentPage} totalPage=${page.totalPage} '
+          'totalCount=${page.totalCount}',
+        );
         for (final OnlineThread t in page.threads.take(3)) {
           // ignore: avoid_print
-          print('  · [${t.tid}] ${t.title} @${t.forumName} by ${t.author} '
-              'replies=${t.replyNum} time=${t.createTime}');
+          print(
+            '  · [${t.tid}] ${t.title} @${t.forumName} by ${t.author} '
+            'replies=${t.replyNum} time=${t.createTime}',
+          );
         }
         expect(client.risk.requests, 1);
         expect(client.risk.totalAnomalies, 0, reason: '风控观察为零口径（§8.11）');
-        expect(page.threads, isNotEmpty,
-            reason: '「十日终焉」在 yy小说吧 应有命中；为空 = 接口行为已变，需人工复核');
+        expect(
+          page.threads,
+          isNotEmpty,
+          reason: '「十日终焉」在 yy小说吧 应有命中；为空 = 接口行为已变，需人工复核',
+        );
       } finally {
         // 失败路径也报告风控计数（冒烟交付物）。
         // ignore: avoid_print
@@ -48,7 +55,9 @@ void main() {
         client.close();
       }
     },
-    skip: enabled ? false : '需 BOOKSIFT_ONLINE_SMOKE=1（真实网络；勿与 testWidgets 混 suite）',
+    skip: enabled
+        ? false
+        : '需 BOOKSIFT_ONLINE_SMOKE=1（真实网络；勿与 testWidgets 混 suite）',
     timeout: const Timeout(Duration(seconds: 90)),
   );
 }

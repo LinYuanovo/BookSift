@@ -59,7 +59,10 @@ void main() {
       expect(find.text('B 站主页'), findsOneWidget);
       expect(find.text('https://space.bilibili.com/345721873'), findsOneWidget);
       expect(find.text('项目主页'), findsOneWidget);
-      expect(find.text('https://github.com/LinYuanovo/BookSift'), findsOneWidget);
+      expect(
+        find.text('https://github.com/LinYuanovo/BookSift'),
+        findsOneWidget,
+      );
       expect(find.text('邮件联系'), findsOneWidget);
       expect(find.text('1577242215@qq.com'), findsOneWidget);
     });
@@ -76,22 +79,19 @@ void main() {
   });
 
   group('反馈与联系', () {
-    testWidgets('三个渠道分别打开 B 站主页、项目主页与邮件', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('三个渠道分别打开 B 站主页、项目主页与邮件', (WidgetTester tester) async {
       const MethodChannel launcher = MethodChannel(
         'plugins.flutter.io/url_launcher',
       );
       final List<String> urls = <String>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        launcher,
-        (MethodCall call) async {
-          if (call.method == 'launch') {
-            urls.add((call.arguments as Map<Object?, Object?>)['url'] as String);
-          }
-          return true;
-        },
-      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(launcher, (
+        MethodCall call,
+      ) async {
+        if (call.method == 'launch') {
+          urls.add((call.arguments as Map<Object?, Object?>)['url'] as String);
+        }
+        return true;
+      });
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           launcher,

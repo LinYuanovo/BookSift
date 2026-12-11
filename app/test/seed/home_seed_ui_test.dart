@@ -34,7 +34,13 @@ class ScriptedSeedController extends SeedBootstrapController {
   @override
   Future<void> chooseFtsMode(FtsMode mode) async {
     chosenMode = mode;
-    emit(const SeedImportState(phase: SeedImportPhase.done, progress: 1, message: '已选择'));
+    emit(
+      const SeedImportState(
+        phase: SeedImportPhase.done,
+        progress: 1,
+        message: '已选择',
+      ),
+    );
   }
 }
 
@@ -44,13 +50,20 @@ void main() {
   setUp(() => repo = FakeBookRepository(library: demoLibrary()));
 
   Future<ScriptedSeedController> pumpHome(WidgetTester tester) async {
-    await tester.pumpWidget(testApp(
-      repo,
-      initial: '/home',
-      extraOverrides: <Override>[seedBootstrapProvider.overrideWith(ScriptedSeedController.new)],
-    ));
+    await tester.pumpWidget(
+      testApp(
+        repo,
+        initial: '/home',
+        extraOverrides: <Override>[
+          seedBootstrapProvider.overrideWith(ScriptedSeedController.new),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
-    return containerOf(tester, find.byType(HomePage)).read(seedBootstrapProvider.notifier)
+    return containerOf(
+          tester,
+          find.byType(HomePage),
+        ).read(seedBootstrapProvider.notifier)
         as ScriptedSeedController;
   }
 
@@ -64,11 +77,13 @@ void main() {
 
   testWidgets('importing：显示进度面板（阶段文案+百分比），不显示空态', (WidgetTester tester) async {
     final ScriptedSeedController ctl = await pumpHome(tester);
-    ctl.emit(const SeedImportState(
-      phase: SeedImportPhase.importing,
-      progress: 0.4,
-      message: '导入内容表…',
-    ));
+    ctl.emit(
+      const SeedImportState(
+        phase: SeedImportPhase.importing,
+        progress: 0.4,
+        message: '导入内容表…',
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('第一次启动 · 正在导入内置书库'), findsOneWidget);
     expect(find.text('40%'), findsOneWidget);
@@ -76,9 +91,16 @@ void main() {
     expect(find.text('书库里还没有内容'), findsNothing);
   });
 
-  testWidgets('error：失败面板 + 消息 + 重试按钮再触发 ensureStarted', (WidgetTester tester) async {
+  testWidgets('error：失败面板 + 消息 + 重试按钮再触发 ensureStarted', (
+    WidgetTester tester,
+  ) async {
     final ScriptedSeedController ctl = await pumpHome(tester);
-    ctl.emit(const SeedImportState(phase: SeedImportPhase.error, message: 'zip sha256 不符'));
+    ctl.emit(
+      const SeedImportState(
+        phase: SeedImportPhase.error,
+        message: 'zip sha256 不符',
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('内置书库导入失败'), findsOneWidget);
     expect(find.text('zip sha256 不符'), findsOneWidget);
@@ -87,13 +109,25 @@ void main() {
     expect(ctl.startCalls, 1);
   });
 
-  testWidgets('done 迁移：级联失效 queriesProvider → 时间线重查', (WidgetTester tester) async {
+  testWidgets('done 迁移：级联失效 queriesProvider → 时间线重查', (
+    WidgetTester tester,
+  ) async {
     final ScriptedSeedController ctl = await pumpHome(tester);
     final int before = repo.calls['timelinePosts'] ?? 0;
     expect(before, greaterThan(0), reason: '首帧应已查过一次时间线');
-    ctl.emit(const SeedImportState(phase: SeedImportPhase.done, progress: 1, message: '导入完成'));
+    ctl.emit(
+      const SeedImportState(
+        phase: SeedImportPhase.done,
+        progress: 1,
+        message: '导入完成',
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(repo.calls['timelinePosts'], greaterThan(before), reason: 'done 迁移应触发重查');
+    expect(
+      repo.calls['timelinePosts'],
+      greaterThan(before),
+      reason: 'done 迁移应触发重查',
+    );
   });
 
   testWidgets('awaitingChoice：首启弹框；「暂不建立」= off', (WidgetTester tester) async {

@@ -5,7 +5,18 @@ import 'package:flutter/foundation.dart';
 /// 十角色与 [AppTypography] 的字阶 getter 一一对应（bodyStrong 不是独立角色，
 /// 复用 body 槽）。哪些位置用哪个字体只由「角色 → 槽」配置决定，组件层禁止
 /// 硬编码 fontFamily（守卫测试 test/font_guard_test.dart）。
-enum FontRole { display, title, headline, cardTitle, body, bodyRich, secondary, caption, label, mono }
+enum FontRole {
+  display,
+  title,
+  headline,
+  cardTitle,
+  body,
+  bodyRich,
+  secondary,
+  caption,
+  label,
+  mono,
+}
 
 /// 系统级家族常量（唯一定义处；其余代码只准引用这里的符号）。
 abstract final class FontFamily {
@@ -79,7 +90,9 @@ class FontFamilySet {
   });
 
   /// 从角色查询函数构建（穷尽 switch 保证十角色全覆盖）。
-  factory FontFamilySet.fromFamilyOf(String? Function(FontRole role) familyOf) => FontFamilySet(
+  factory FontFamilySet.fromFamilyOf(
+    String? Function(FontRole role) familyOf,
+  ) => FontFamilySet(
     display: familyOf(FontRole.display),
     title: familyOf(FontRole.title),
     headline: familyOf(FontRole.headline),
@@ -121,7 +134,9 @@ class FontFamilySet {
 
   /// 单角色换 family（null = 回 system）。
   FontFamilySet copyWithFamily(FontRole role, String? family) =>
-      FontFamilySet.fromFamilyOf((FontRole r) => r == role ? family : familyOf(r));
+      FontFamilySet.fromFamilyOf(
+        (FontRole r) => r == role ? family : familyOf(r),
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -138,8 +153,20 @@ class FontFamilySet {
       other.mono == mono;
 
   @override
-  int get hashCode => Object.hash(display, title, headline, cardTitle, body, bodyRich, secondary, caption, label, mono);
+  int get hashCode => Object.hash(
+    display,
+    title,
+    headline,
+    cardTitle,
+    body,
+    bodyRich,
+    secondary,
+    caption,
+    label,
+    mono,
+  );
 
   @override
-  String toString() => 'FontFamilySet(${FontRole.values.map((FontRole r) => '${r.name}=${familyOf(r)}').join(', ')})';
+  String toString() =>
+      'FontFamilySet(${FontRole.values.map((FontRole r) => '${r.name}=${familyOf(r)}').join(', ')})';
 }

@@ -71,14 +71,13 @@ abstract interface class TiebaApi {
 class ProtoTiebaApi implements TiebaApi {
   /// [bduss] 非空 → 请求带账号身份（配额档 600，§8.11）；注入 [client] 时忽略 [bduss]。
   ProtoTiebaApi({TiebaClient? client, String? bduss})
-      : _client = client ??
-            TiebaClient(minIntervalMs: 0, maxIntervalMs: 0, bduss: bduss),
-        _ownsClient = client == null;
+    : _client =
+          client ??
+          TiebaClient(minIntervalMs: 0, maxIntervalMs: 0, bduss: bduss),
+      _ownsClient = client == null;
 
   /// 冒烟工具用：自带节流（1.5–3.0s）的客户端直连场景。
-  ProtoTiebaApi.withOwnThrottle()
-      : _client = TiebaClient(),
-        _ownsClient = true;
+  ProtoTiebaApi.withOwnThrottle() : _client = TiebaClient(), _ownsClient = true;
 
   final TiebaClient _client;
   final bool _ownsClient;
@@ -89,8 +88,11 @@ class ProtoTiebaApi implements TiebaApi {
   String? get bduss => _client.bduss;
 
   @override
-  Future<ThreadsPage> getThreads(String fname,
-      {int pn = 1, int rn = 100}) async {
+  Future<ThreadsPage> getThreads(
+    String fname, {
+    int pn = 1,
+    int rn = 100,
+  }) async {
     final FrsPageResIdl res;
     try {
       res = await _client.getThreads(fname, pn: pn, rn: rn);
@@ -107,22 +109,25 @@ class ProtoTiebaApi implements TiebaApi {
       final int tid = t.id.toInt();
       if (tid == 0) continue;
       final int authorId = t.authorId.toInt();
-      threads.add(ThreadSummary(
-        tid: tid,
-        title: t.title,
-        authorId: authorId,
-        author: userNames[authorId] ??
-            (t.hasAuthor() ? displayName(t.author) : ''),
-        createTime: t.createTime,
-        lastTime: t.lastTimeInt,
-        replyNum: t.replyNum,
-        viewNum: t.viewNum,
-        isTop: t.isTop != 0,
-        isGood: t.isGood != 0,
-        isDeleted: t.isDeleted != 0,
-        isFrsMask: t.isFrsMask != 0,
-        threadType: t.threadType,
-      ));
+      threads.add(
+        ThreadSummary(
+          tid: tid,
+          title: t.title,
+          authorId: authorId,
+          author:
+              userNames[authorId] ??
+              (t.hasAuthor() ? displayName(t.author) : ''),
+          createTime: t.createTime,
+          lastTime: t.lastTimeInt,
+          replyNum: t.replyNum,
+          viewNum: t.viewNum,
+          isTop: t.isTop != 0,
+          isGood: t.isGood != 0,
+          isDeleted: t.isDeleted != 0,
+          isFrsMask: t.isFrsMask != 0,
+          threadType: t.threadType,
+        ),
+      );
     }
     return ThreadsPage(
       fid: d.hasForum() ? d.forum.id.toInt() : 0,
@@ -146,26 +151,28 @@ class ProtoTiebaApi implements TiebaApi {
       displayNames[u.id.toInt()] = displayName(u);
       userNames[u.id.toInt()] = u.name;
     }
-    final int threadAuthorId =
-        d.hasThread() ? d.thread.authorId.toInt() : 0;
+    final int threadAuthorId = d.hasThread() ? d.thread.authorId.toInt() : 0;
     final List<FloorInfo> floors = <FloorInfo>[];
     for (final Post p in d.postList) {
       final int pid = p.id.toInt();
       final AssembledContent c = assembleContent(p.content);
       final int fAuthorId = p.authorId.toInt();
-      floors.add(FloorInfo(
-        pid: pid,
-        seq: p.floor,
-        authorId: fAuthorId,
-        author: displayNames[fAuthorId] ??
-            (p.hasAuthor() ? displayName(p.author) : ''),
-        time: p.time,
-        text: c.text,
-        images: c.images,
-        agreeNum: p.hasAgree() ? p.agree.agreeNum.toInt() : 0,
-        subPostNumber: p.subPostNumber,
-        isThreadAuthor: fAuthorId == threadAuthorId && threadAuthorId != 0,
-      ));
+      floors.add(
+        FloorInfo(
+          pid: pid,
+          seq: p.floor,
+          authorId: fAuthorId,
+          author:
+              displayNames[fAuthorId] ??
+              (p.hasAuthor() ? displayName(p.author) : ''),
+          time: p.time,
+          text: c.text,
+          images: c.images,
+          agreeNum: p.hasAgree() ? p.agree.agreeNum.toInt() : 0,
+          subPostNumber: p.subPostNumber,
+          isThreadAuthor: fAuthorId == threadAuthorId && threadAuthorId != 0,
+        ),
+      );
     }
     return PostsPage(
       floors: floors,

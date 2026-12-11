@@ -174,7 +174,6 @@ class _DupMember {
   final int quality;
   final int? postRef;
   final int? groupId;
-
 }
 
 class _DupVerdict {
@@ -888,8 +887,10 @@ Future<PostRefRepairStats> repairPostReferences(
       var n = 0;
       for (var i = 0; i < ids.length; i += 500) {
         final List<int> chunk = ids.sublist(i, min(i + 500, ids.length));
-        final String placeholders =
-            List<String>.filled(chunk.length, '?').join(',');
+        final String placeholders = List<String>.filled(
+          chunk.length,
+          '?',
+        ).join(',');
         final List<Variable<Object>> variables = <Variable<Object>>[
           for (final int id in chunk) Variable.withInt(id),
         ];
@@ -988,8 +989,10 @@ Future<PostRefRepairStats> repairPostReferences(
       var n = 0;
       for (var i = 0; i < ids.length; i += 500) {
         final List<int> chunk = ids.sublist(i, min(i + 500, ids.length));
-        final String placeholders =
-            List<String>.filled(chunk.length, '?').join(',');
+        final String placeholders = List<String>.filled(
+          chunk.length,
+          '?',
+        ).join(',');
         final List<Variable<Object>> variables = <Variable<Object>>[
           for (final int id in chunk) Variable.withInt(id),
         ];
@@ -1083,8 +1086,10 @@ Future<PostRefRepairStats> repairPostReferences(
       var n = 0;
       for (var i = 0; i < ids.length; i += 500) {
         final List<int> chunk = ids.sublist(i, min(i + 500, ids.length));
-        final String placeholders =
-            List<String>.filled(chunk.length, '?').join(',');
+        final String placeholders = List<String>.filled(
+          chunk.length,
+          '?',
+        ).join(',');
         final List<Variable<Object>> variables = <Variable<Object>>[
           for (final int id in chunk) Variable.withInt(id),
         ];
@@ -1451,9 +1456,7 @@ Future<Map<int, List<int>>> _fetchBatchCuratedMineEntries(
       if (!r.read<String>('comment').trimLeft().startsWith('排雷')) {
         continue;
       }
-      out
-          .putIfAbsent(r.read<int>('pid'), () => <int>[])
-          .add(r.read<int>('id'));
+      out.putIfAbsent(r.read<int>('pid'), () => <int>[]).add(r.read<int>('id'));
     }
   }
   return out;
@@ -1659,14 +1662,21 @@ Future<void> _maintenanceIsolate(_MaintenanceJob job) async {
         );
         return;
       }
-      didWork = didWork || stats.entriesRepaired > 0 ||
+      didWork =
+          didWork ||
+          stats.entriesRepaired > 0 ||
           stats.bookmarksRepaired > 0 ||
           stats.favoritesRepaired > 0;
     }
-    final int repairedWords = await repairNovelWordCounts(db, isCancelled: () => cancelled);
+    final int repairedWords = await repairNovelWordCounts(
+      db,
+      isCancelled: () => cancelled,
+    );
     didWork = didWork || repairedWords > 0;
     if (cancelled) {
-      job.events.send(const MaintenanceEvent(MaintenanceEventKind.done, cancelled: true));
+      job.events.send(
+        const MaintenanceEvent(MaintenanceEventKind.done, cancelled: true),
+      );
       return;
     }
     // 2) 存量自采/种子重复帖合并（legacy_post_dedup_v2 闸门）。
@@ -1692,8 +1702,7 @@ Future<void> _maintenanceIsolate(_MaintenanceJob job) async {
         );
         return;
       }
-      didWork =
-          didWork || stats.postsMerged > 0 || stats.entriesDeleted > 0;
+      didWork = didWork || stats.postsMerged > 0 || stats.entriesDeleted > 0;
     }
     // 3) book_entries 去重（dedup_version 闸门）。
     if (await needsDedup(db)) {

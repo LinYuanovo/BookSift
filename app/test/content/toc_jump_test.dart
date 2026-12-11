@@ -59,15 +59,12 @@ FakeLibrary longPost({required int floors}) {
 }
 
 /// 楼层头（按 widget 类型 + seq，避开详情页头部的「N楼」计数文本）。
-Finder floorHeader(int seq) => find.byWidgetPredicate(
-  (Widget w) => w is FloorHeader && w.seq == seq,
-);
+Finder floorHeader(int seq) =>
+    find.byWidgetPredicate((Widget w) => w is FloorHeader && w.seq == seq);
 
 /// 该楼层所在的楼层流 ListView（按祖先取，避免命中路由栈里上一页的列表）。
-Finder floorList(int seq) => find.ancestor(
-  of: floorHeader(seq),
-  matching: find.byType(ListView),
-);
+Finder floorList(int seq) =>
+    find.ancestor(of: floorHeader(seq), matching: find.byType(ListView));
 
 /// 跳转落位断言：楼层号可见，且落位精确。
 ///
@@ -84,8 +81,16 @@ void expectFloorLanded(WidgetTester tester, int seq) {
   final Rect label = tester.getRect(
     find.descendant(of: header, matching: find.byType(Text)),
   );
-  expect(label.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: '$seq 楼号须在视口内');
-  expect(label.bottom, lessThanOrEqualTo(viewport.bottom + 0.5), reason: '$seq 楼号须在视口内');
+  expect(
+    label.top,
+    greaterThanOrEqualTo(viewport.top - 0.5),
+    reason: '$seq 楼号须在视口内',
+  );
+  expect(
+    label.bottom,
+    lessThanOrEqualTo(viewport.bottom + 0.5),
+    reason: '$seq 楼号须在视口内',
+  );
 
   final ScrollPosition pos = Scrollable.of(tester.element(header)).position;
   if (pos.pixels < pos.maxScrollExtent - 0.5) {
@@ -101,7 +106,11 @@ void expectFloorLanded(WidgetTester tester, int seq) {
       reason: '末段楼层：落点被 maxScrollExtent 夹取，须已滚到底',
     );
     expect(r.top, greaterThanOrEqualTo(viewport.top - 0.5), reason: '末楼整块在视口内');
-    expect(r.bottom, lessThanOrEqualTo(viewport.bottom + 0.5), reason: '末楼整块在视口内');
+    expect(
+      r.bottom,
+      lessThanOrEqualTo(viewport.bottom + 0.5),
+      reason: '末楼整块在视口内',
+    );
   }
 }
 
@@ -141,7 +150,9 @@ void main() {
     expect(floorHeader(1), findsNothing, reason: '已滚离视口（确实发生了跳转）');
   });
 
-  testWidgets('目录跳中段楼层：alignment 0.05 精确生效（未构建楼层也能定位）', (WidgetTester tester) async {
+  testWidgets('目录跳中段楼层：alignment 0.05 精确生效（未构建楼层也能定位）', (
+    WidgetTester tester,
+  ) async {
     final FakeBookRepository repo = FakeBookRepository(
       library: longPost(floors: 40),
     );
@@ -155,7 +166,9 @@ void main() {
     expectFloorLanded(tester, 30);
   });
 
-  testWidgets('书签恢复复用同一路径：initialFloorSeq 指向未构建楼层也能定位', (WidgetTester tester) async {
+  testWidgets('书签恢复复用同一路径：initialFloorSeq 指向未构建楼层也能定位', (
+    WidgetTester tester,
+  ) async {
     final FakeBookRepository repo = FakeBookRepository(
       library: longPost(floors: 40),
     );
@@ -191,22 +204,41 @@ void main() {
   });
 
   // ── 多书帖楼层精确定位（Task 1）：同帖多楼层 seq 相同，只有 floor.id 能唯一定位 ──
-  testWidgets('同 peer seq 的两楼：initialFloorId 精确定位到目标楼（不被 seq 抢先落到首楼）',
-      (WidgetTester tester) async {
+  testWidgets('同 peer seq 的两楼：initialFloorId 精确定位到目标楼（不被 seq 抢先落到首楼）', (
+    WidgetTester tester,
+  ) async {
     // 铺垫 29 楼（seq 1..29），末尾两楼 seq 均为 30（「大佬贴吧扫书」每卡片一记），
     // id 不同 —— 目标 id=901002 在最末，需滚动才可见。
     final List<FloorData> floors = <FloorData>[
       for (int i = 1; i <= 29; i++)
         FloorData(
-          floor: Floor(id: 902000 + i, postId: 901, seq: i, content: '铺垫第 $i 楼正文占位内容。', charCount: 13),
+          floor: Floor(
+            id: 902000 + i,
+            postId: 901,
+            seq: i,
+            content: '铺垫第 $i 楼正文占位内容。',
+            charCount: 13,
+          ),
           images: const <FloorImage>[],
         ),
       FloorData(
-        floor: const Floor(id: 901001, postId: 901, seq: 30, content: '第一本书甲的正文占位内容。', charCount: 13),
+        floor: const Floor(
+          id: 901001,
+          postId: 901,
+          seq: 30,
+          content: '第一本书甲的正文占位内容。',
+          charCount: 13,
+        ),
         images: const <FloorImage>[],
       ),
       FloorData(
-        floor: const Floor(id: 901002, postId: 901, seq: 30, content: '第二本书乙的正文占位内容。', charCount: 13),
+        floor: const Floor(
+          id: 901002,
+          postId: 901,
+          seq: 30,
+          content: '第二本书乙的正文占位内容。',
+          charCount: 13,
+        ),
         images: const <FloorImage>[],
       ),
     ];
@@ -233,18 +265,21 @@ void main() {
     );
     final FakeBookRepository repo = FakeBookRepository(library: lib);
     useSurface(tester);
-    await tester.pumpWidget(testApp(
-      repo,
-      home: const ContentDetailPage(
-        selection: PostSelection(postId: 901, initialFloorId: 901002),
+    await tester.pumpWidget(
+      testApp(
+        repo,
+        home: const ContentDetailPage(
+          selection: PostSelection(postId: 901, initialFloorId: 901002),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     // 定位到 id=901002 那一楼（内容「第二本」），而非 seq 抢先命中的首楼（「第一本」）。
     expect(find.text('第二本书乙的正文占位内容。'), findsOneWidget);
-    final ScrollPosition pos =
-        Scrollable.of(tester.element(find.text('第二本书乙的正文占位内容。'))).position;
+    final ScrollPosition pos = Scrollable.of(
+      tester.element(find.text('第二本书乙的正文占位内容。')),
+    ).position;
     expect(pos.pixels, greaterThan(0), reason: '确实滚到了第二楼（非停首楼）');
   });
 }

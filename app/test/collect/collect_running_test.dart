@@ -35,10 +35,14 @@ void main() {
       ),
     );
     await tester.pump(); // FutureProvider（settings）微任务冲刷
-    await tester.pump(const Duration(milliseconds: 700)); // ring slow 500ms + 计数 normal 300ms 收敛
+    await tester.pump(
+      const Duration(milliseconds: 700),
+    ); // ring slow 500ms + 计数 normal 300ms 收敛
   }
 
-  testWidgets('06 屏主卡：ring 68% + 主吧 headline + 步骤 caption + 冷却吧 danger 行', (WidgetTester tester) async {
+  testWidgets('06 屏主卡：ring 68% + 主吧 headline + 步骤 caption + 冷却吧 danger 行', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState());
 
     // 进度环中心：serif 600 tabular 百分比 + '总进度'。
@@ -53,29 +57,84 @@ void main() {
     expect(cooldown!.style?.color, AppColors.light.danger);
   });
 
-  testWidgets('stat-grid 六格：+37/+212/+58/12/4/9 与绿/灰语义色', (WidgetTester tester) async {
+  testWidgets('stat-grid 六格：+37/+212/+58/12/4/9 与绿/灰语义色', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState());
 
     // 限定在 StatGrid 内断言（步骤点数字 '3'/'4' 等会与裸数字撞名）。
     final Finder grid = find.byType(StatGrid);
     for (final String v in <String>['+37', '+212', '+58', '12', '4', '9']) {
-      expect(find.descendant(of: grid, matching: find.text(v)), findsOneWidget, reason: 'stat 格 $v 缺失');
+      expect(
+        find.descendant(of: grid, matching: find.text(v)),
+        findsOneWidget,
+        reason: 'stat 格 $v 缺失',
+      );
     }
-    for (final String label in <String>['帖', '楼层', '书目', '跳过重复', '丢弃闲聊', '排雷帖']) {
-      expect(find.descendant(of: grid, matching: find.text(label)), findsOneWidget, reason: 'stat label $label 缺失');
+    for (final String label in <String>[
+      '帖',
+      '楼层',
+      '书目',
+      '跳过重复',
+      '丢弃闲聊',
+      '排雷帖',
+    ]) {
+      expect(
+        find.descendant(of: grid, matching: find.text(label)),
+        findsOneWidget,
+        reason: 'stat label $label 缺失',
+      );
     }
     // 绿 = recommend（+N 帖）；灰 = textMuted（跳过重复/丢弃闲聊）；正文色 = text。
-    expect(tester.widget<Text>(find.descendant(of: grid, matching: find.text('+37'))).style?.color, AppColors.light.recommend);
-    expect(tester.widget<Text>(find.descendant(of: grid, matching: find.text('12'))).style?.color, AppColors.light.textMuted);
-    expect(tester.widget<Text>(find.descendant(of: grid, matching: find.text('4'))).style?.color, AppColors.light.textMuted);
-    expect(tester.widget<Text>(find.descendant(of: grid, matching: find.text('+212'))).style?.color, AppColors.light.text);
-    expect(tester.widget<Text>(find.descendant(of: grid, matching: find.text('9'))).style?.color, AppColors.light.text);
+    expect(
+      tester
+          .widget<Text>(find.descendant(of: grid, matching: find.text('+37')))
+          .style
+          ?.color,
+      AppColors.light.recommend,
+    );
+    expect(
+      tester
+          .widget<Text>(find.descendant(of: grid, matching: find.text('12')))
+          .style
+          ?.color,
+      AppColors.light.textMuted,
+    );
+    expect(
+      tester
+          .widget<Text>(find.descendant(of: grid, matching: find.text('4')))
+          .style
+          ?.color,
+      AppColors.light.textMuted,
+    );
+    expect(
+      tester
+          .widget<Text>(find.descendant(of: grid, matching: find.text('+212')))
+          .style
+          ?.color,
+      AppColors.light.text,
+    );
+    expect(
+      tester
+          .widget<Text>(find.descendant(of: grid, matching: find.text('9')))
+          .style
+          ?.color,
+      AppColors.light.text,
+    );
   });
 
-  testWidgets('watermark 卡：已采到 → 更新至（mono 值）+（中途取消也不会重复）', (WidgetTester tester) async {
+  testWidgets('watermark 卡：已采到 → 更新至（mono 值）+（中途取消也不会重复）', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState());
-    expect(find.textContaining('2026-10-11 18:32', findRichText: true), findsOneWidget);
-    expect(find.textContaining('2026-10-12 08:12', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('2026-10-11 18:32', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('2026-10-12 08:12', findRichText: true),
+      findsOneWidget,
+    );
     expect(findSpan(tester, '（中途取消也不会重复）'), isNotNull);
     // 水位值 = mono 11.5 w500 text 色（index.html:700）。
     final TextSpan? value = findSpan(tester, '2026-10-11 18:32');
@@ -83,7 +142,9 @@ void main() {
     expect(value.style?.fontWeight, FontWeight.w500);
   });
 
-  testWidgets('steps 四步：done 勾 / active 数字 / pending 灰，连接线结构', (WidgetTester tester) async {
+  testWidgets('steps 四步：done 勾 / active 数字 / pending 灰，连接线结构', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState());
 
     expect(find.text('① 拉取帖子列表'), findsOneWidget);
@@ -97,9 +158,18 @@ void main() {
     expect(find.text('新采到的内容会在首页标出「自采」'), findsOneWidget);
     // active 点 = 数字 2；pending 点 = 3/4（限定 steps 内，避开 stat 裸数字）；done 点 = check SVG（-s stroke2 档）。
     final Finder steps = find.byType(StepsTimeline);
-    expect(find.descendant(of: steps, matching: find.text('2')), findsOneWidget);
-    expect(find.descendant(of: steps, matching: find.text('3')), findsOneWidget);
-    expect(find.descendant(of: steps, matching: find.text('4')), findsOneWidget);
+    expect(
+      find.descendant(of: steps, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: steps, matching: find.text('3')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: steps, matching: find.text('4')),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: steps, matching: find.byType(SvgPicture)),
       findsOneWidget,
@@ -107,26 +177,49 @@ void main() {
     );
   });
 
-  testWidgets('logbox：7 行示例文案 + 级别语义色（ok 绿 / warn 红 / acc 强调）', (WidgetTester tester) async {
+  testWidgets('logbox：7 行示例文案 + 级别语义色（ok 绿 / warn 红 / acc 强调）', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState());
 
     expect(find.textContaining('08:12:44', findRichText: true), findsOneWidget);
     expect(find.textContaining('08:00:00', findRichText: true), findsOneWidget);
     // 时间列 muted（index.html:511 .t）。
-    expect(findSpan(tester, '08:12:44')!.style?.color, AppColors.light.textMuted);
+    expect(
+      findSpan(tester, '08:12:44')!.style?.color,
+      AppColors.light.textMuted,
+    );
     // ok = recommend / warn = danger / accent = accentStrong（index.html:512–514）。
-    expect(findSpan(tester, 'tid=11097754039')!.style?.color, AppColors.light.recommend);
-    expect(findSpan(tester, 'tid=11098706149')!.style?.color, AppColors.light.danger);
-    expect(findSpan(tester, '并发=2 · 匿名 · 仅WiFi')!.style?.color, AppColors.light.accentStrong);
+    expect(
+      findSpan(tester, 'tid=11097754039')!.style?.color,
+      AppColors.light.recommend,
+    );
+    expect(
+      findSpan(tester, 'tid=11098706149')!.style?.color,
+      AppColors.light.danger,
+    );
+    expect(
+      findSpan(tester, '并发=2 · 匿名 · 仅WiFi')!.style?.color,
+      AppColors.light.accentStrong,
+    );
     // info 行 = 正文 secondary。
-    expect(findSpan(tester, '+9 楼层 → book_entry ×4')!.style?.color, AppColors.light.textSecondary);
+    expect(
+      findSpan(tester, '+9 楼层 → book_entry ×4')!.style?.color,
+      AppColors.light.textSecondary,
+    );
   });
 
   testWidgets('取消按钮 → controller.cancel', (WidgetTester tester) async {
-    final FakeCollectRunNotifier fake = FakeCollectRunNotifier(initial: demoRunState());
+    final FakeCollectRunNotifier fake = FakeCollectRunNotifier(
+      initial: demoRunState(),
+    );
     useSurface(tester, height: 1700);
     await tester.pumpWidget(
-      testApp(repo, home: const CollectPage(), extraOverrides: collectTestOverrides(notifier: fake)),
+      testApp(
+        repo,
+        home: const CollectPage(),
+        extraOverrides: collectTestOverrides(notifier: fake),
+      ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
@@ -143,7 +236,11 @@ void main() {
     );
     useSurface(tester, height: 1700);
     await tester.pumpWidget(
-      testApp(repo, home: const CollectPage(), extraOverrides: collectTestOverrides(notifier: fake)),
+      testApp(
+        repo,
+        home: const CollectPage(),
+        extraOverrides: collectTestOverrides(notifier: fake),
+      ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
@@ -154,18 +251,28 @@ void main() {
     expect(fake.cancelCalls, 0);
   });
 
-  testWidgets('降级横幅：state.banner 非空 → 顶部 danger-soft 横幅（§8.12）', (WidgetTester tester) async {
+  testWidgets('降级横幅：state.banner 非空 → 顶部 danger-soft 横幅（§8.12）', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState().copyWith(banner: '贴吧接口似乎已变更'));
     final Finder banner = find.text('贴吧接口似乎已变更');
     expect(banner, findsOneWidget);
     expect(tester.widget<Text>(banner).style?.color, AppColors.light.danger);
   });
 
-  testWidgets('图标守卫：运行态页内零 Material Icon（齿轮/时钟/勾/播放全 SVG）', (WidgetTester tester) async {
+  testWidgets('图标守卫：运行态页内零 Material Icon（齿轮/时钟/勾/播放全 SVG）', (
+    WidgetTester tester,
+  ) async {
     await pumpRunning(tester, demoRunState());
     final Finder page = find.byType(CollectPage);
-    expect(find.descendant(of: page, matching: find.byType(Icon)), findsNothing);
+    expect(
+      find.descendant(of: page, matching: find.byType(Icon)),
+      findsNothing,
+    );
     // gear（appbar）+ clock（watermark）+ check（done 点）+ play（无——compact 运行态无立即采集钮）。
-    expect(find.descendant(of: page, matching: find.byType(SvgPicture)), findsWidgets);
+    expect(
+      find.descendant(of: page, matching: find.byType(SvgPicture)),
+      findsWidgets,
+    );
   });
 }

@@ -43,9 +43,17 @@ class ProgressRing extends StatelessWidget {
     final double target = progress.clamp(0.0, 1.0);
     // pct 数值样式：600 · serif 角色走 display 槽（v1.4 §2.2：组件禁家族字面量）· tabular。
     final TextStyle pctStyle = AppTypography.tabular(
-      t.display.copyWith(fontSize: pctFontSize, height: 1, fontWeight: FontWeight.w600, color: c.text),
+      t.display.copyWith(
+        fontSize: pctFontSize,
+        height: 1,
+        fontWeight: FontWeight.w600,
+        color: c.text,
+      ),
     );
-    final TextStyle labelStyle = t.label.copyWith(color: c.textMuted, letterSpacing: 0.66); // .06em×11px
+    final TextStyle labelStyle = t.label.copyWith(
+      color: c.textMuted,
+      letterSpacing: 0.66,
+    ); // .06em×11px
 
     Widget ring(double animated) {
       return SizedBox(
@@ -120,10 +128,17 @@ class _RingPainter extends CustomPainter {
     final Paint bar = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round // index.html:500 stroke-linecap:round
+      ..strokeCap = StrokeCap
+          .round // index.html:500 stroke-linecap:round
       ..color = barColor;
     // 起点 -90°（index.html:498 `.ring svg{transform:rotate(-90deg)}`）。
-    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * progress.clamp(0.0, 1.0), false, bar);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      2 * math.pi * progress.clamp(0.0, 1.0),
+      false,
+      bar,
+    );
   }
 
   @override
@@ -137,7 +152,11 @@ class _RingPainter extends CustomPainter {
 /// 进度条（`.pbar` index.html:701–703：6px 高 pill · track=surface-sunken ·
 /// bar=accent（dgr 变体 danger）· 宽度过渡 motion-slow decelerate）。
 class CollectProgressBar extends StatelessWidget {
-  const CollectProgressBar({super.key, required this.value, this.danger = false});
+  const CollectProgressBar({
+    super.key,
+    required this.value,
+    this.danger = false,
+  });
 
   /// 0..1。
   final double value;
@@ -153,11 +172,17 @@ class CollectProgressBar extends StatelessWidget {
     final double target = value.clamp(0.0, 1.0);
     Widget track(double v) => Container(
       height: 6, // index.html:701 height:6px
-      decoration: BoxDecoration(color: c.surfaceSunken, borderRadius: AppRadius.pillBorder),
+      decoration: BoxDecoration(
+        color: c.surfaceSunken,
+        borderRadius: AppRadius.pillBorder,
+      ),
       clipBehavior: Clip.antiAlias,
       child: Align(
         alignment: Alignment.centerLeft,
-        child: FractionallySizedBox(widthFactor: v, child: Container(color: barColor)),
+        child: FractionallySizedBox(
+          widthFactor: v,
+          child: Container(color: barColor),
+        ),
       ),
     );
     if (motion.reduceMotion) {

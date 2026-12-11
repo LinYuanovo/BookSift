@@ -18,7 +18,11 @@ void main() {
 
   setUp(() => repo = FakeBookRepository());
 
-  Future<void> pumpWide(WidgetTester tester, {required double width, required double height}) async {
+  Future<void> pumpWide(
+    WidgetTester tester, {
+    required double width,
+    required double height,
+  }) async {
     useSurface(tester, width: width, height: height);
     await tester.pumpWidget(
       testApp(
@@ -33,7 +37,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
   }
 
-  testWidgets('medium 1024×768：2 列 dash 六卡 + stats 3 列 + dtable 表头五列', (WidgetTester tester) async {
+  testWidgets('medium 1024×768：2 列 dash 六卡 + stats 3 列 + dtable 表头五列', (
+    WidgetTester tester,
+  ) async {
     await pumpWide(tester, width: 1024, height: 768);
 
     // 六张 dash 卡的标题/面板头（grid areas：ring forums / stats stats / steps wm / log log）。
@@ -45,7 +51,10 @@ void main() {
     expect(find.text('采集步骤'), findsOneWidget);
     expect(find.text('实时日志'), findsOneWidget);
     // dash-wm 卡（watermark 透明变体 + sub）。
-    expect(find.textContaining('2026-10-11 18:32', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('2026-10-11 18:32', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text('采完后会自动更新搜索索引（约 3 秒）'), findsOneWidget);
     // dash-forums 卡底 sub。
     expect(find.text('每个吧单独记录进度 · 退出、断网或取消后都能接着采'), findsOneWidget);
@@ -71,37 +80,46 @@ void main() {
     expect(find.textContaining('仅 WiFi'), findsNothing);
   });
 
-  testWidgets('expanded 1440×900：3 列 dash + stats c6 一行 + appbar 并发 badge + 立即采集', (WidgetTester tester) async {
-    await pumpWide(tester, width: 1440, height: 900);
+  testWidgets(
+    'expanded 1440×900：3 列 dash + stats c6 一行 + appbar 并发 badge + 立即采集',
+    (WidgetTester tester) async {
+      await pumpWide(tester, width: 1440, height: 900);
 
-    expect(find.byType(CollectWideDashboard), findsOneWidget);
-    // expanded：stats c6 = 一行六格（index.html:993）。
-    expect(tester.widget<StatGrid>(find.byType(StatGrid)).columns, 6);
-    // W5d appbar 增量：'并发 2 · 仅 WiFi' badge kind + 立即采集 btn-accent btn-sm（index.html:3420–3422）。
-    expect(find.text('并发 2 · 仅 WiFi'), findsOneWidget);
-    expect(find.text('立即采集'), findsOneWidget);
-    // 三列行仍在：ring / forums / steps / wm / log。
-    expect(find.text('同时采集的贴吧 · 2'), findsOneWidget);
-    expect(find.text('采集步骤'), findsOneWidget);
-    expect(find.text('实时日志'), findsOneWidget);
-    for (final String th in <String>['时间', '来源', '事件', '详情', '状态']) {
-      expect(find.text(th), findsOneWidget);
-    }
-  });
+      expect(find.byType(CollectWideDashboard), findsOneWidget);
+      // expanded：stats c6 = 一行六格（index.html:993）。
+      expect(tester.widget<StatGrid>(find.byType(StatGrid)).columns, 6);
+      // W5d appbar 增量：'并发 2 · 仅 WiFi' badge kind + 立即采集 btn-accent btn-sm（index.html:3420–3422）。
+      expect(find.text('并发 2 · 仅 WiFi'), findsOneWidget);
+      expect(find.text('立即采集'), findsOneWidget);
+      // 三列行仍在：ring / forums / steps / wm / log。
+      expect(find.text('同时采集的贴吧 · 2'), findsOneWidget);
+      expect(find.text('采集步骤'), findsOneWidget);
+      expect(find.text('实时日志'), findsOneWidget);
+      for (final String th in <String>['时间', '来源', '事件', '详情', '状态']) {
+        expect(find.text(th), findsOneWidget);
+      }
+    },
+  );
 
-  testWidgets('dash 卡片壳：raised + hairline 描边 + radius-lg（index.html:987）', (WidgetTester tester) async {
+  testWidgets('dash 卡片壳：raised + hairline 描边 + radius-lg（index.html:987）', (
+    WidgetTester tester,
+  ) async {
     await pumpWide(tester, width: 1024, height: 768);
     // ring/forums/steps/wm/log 五张 dash-card（stats 无卡壳，index.html:992）。
     expect(find.byType(DashCard), findsNWidgets(5));
   });
 
-  testWidgets('空闲态宽屏：双栏（左 = 账号+关注吧+操作，右 = 最近日志），不仪表盘化', (WidgetTester tester) async {
+  testWidgets('空闲态宽屏：双栏（左 = 账号+关注吧+操作，右 = 最近日志），不仪表盘化', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester, width: 1024, height: 768);
     await tester.pumpWidget(
       testApp(
         repo,
         home: const CollectPage(),
-        extraOverrides: collectTestOverrides(notifier: FakeCollectRunNotifier()),
+        extraOverrides: collectTestOverrides(
+          notifier: FakeCollectRunNotifier(),
+        ),
       ),
     );
     await tester.pump();
@@ -124,21 +142,23 @@ void main() {
   // StatGrid(stretch: true) 被拉伸成整列巨柱（_StatCell 顶对齐 → 柱顶 +N）。
   // 修复：统计条在各断点一律自然高度（expanded 不再参与同行等高）。
   CollectRunState manyForumsState(int n) => demoRunState().copyWith(
-        forums: <ForumRunState>[
-          for (int i = 0; i < n; i++)
-            ForumRunState(
-              fname: '回归测试吧$i',
-              status: ForumStatus.parsing,
-              step: CollectStep.parse,
-              stepDetail: 'pn 1/5',
-              overallProgress: 0.3,
-            ),
-        ],
-      );
+    forums: <ForumRunState>[
+      for (int i = 0; i < n; i++)
+        ForumRunState(
+          fname: '回归测试吧$i',
+          status: ForumStatus.parsing,
+          step: CollectStep.parse,
+          stepDetail: 'pn 1/5',
+          overallProgress: 0.3,
+        ),
+    ],
+  );
 
   // StatGrid 自然高度 ≈ 数字行 24 + gap 4 + label ~16 + 纵向 padding 32 + 描边 ≈ 78dp；
   // 病态拉伸时与并发吧卡等高（12 吧 ≈ 700+）。阈值 200 明确二分两种形态。
-  testWidgets('expanded 回归：12 吧运行时 StatGrid 保持自然高度，不被同行卡拉成巨柱', (WidgetTester tester) async {
+  testWidgets('expanded 回归：12 吧运行时 StatGrid 保持自然高度，不被同行卡拉成巨柱', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester, width: 1440, height: 900);
     await tester.pumpWidget(
       testApp(
@@ -155,10 +175,16 @@ void main() {
     expect(find.byType(CollectWideDashboard), findsOneWidget);
     expect(tester.widget<StatGrid>(find.byType(StatGrid)).columns, 6);
     final double statsHeight = tester.getSize(find.byType(StatGrid)).height;
-    expect(statsHeight, lessThan(200), reason: 'StatGrid 被 IntrinsicHeight 同行卡拉伸：height=$statsHeight');
+    expect(
+      statsHeight,
+      lessThan(200),
+      reason: 'StatGrid 被 IntrinsicHeight 同行卡拉伸：height=$statsHeight',
+    );
   });
 
-  testWidgets('medium 免疫对照：同一 12 吧运行态，1024×768 StatGrid 独占行自然高', (WidgetTester tester) async {
+  testWidgets('medium 免疫对照：同一 12 吧运行态，1024×768 StatGrid 独占行自然高', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester, width: 1024, height: 768);
     await tester.pumpWidget(
       testApp(
@@ -176,10 +202,16 @@ void main() {
     // medium 下 stats 不在任何 IntrinsicHeight 行内（独占一行），构造上免疫拉伸。
     expect(tester.widget<StatGrid>(find.byType(StatGrid)).columns, 3);
     final double statsHeight = tester.getSize(find.byType(StatGrid)).height;
-    expect(statsHeight, lessThan(200), reason: 'medium StatGrid 异常：height=$statsHeight');
+    expect(
+      statsHeight,
+      lessThan(200),
+      reason: 'medium StatGrid 异常：height=$statsHeight',
+    );
   });
 
-  testWidgets('compact 免疫对照：同一 12 吧运行态，竖屏 StatGrid 恒为自然高度', (WidgetTester tester) async {
+  testWidgets('compact 免疫对照：同一 12 吧运行态，竖屏 StatGrid 恒为自然高度', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester, width: 390, height: 844);
     await tester.pumpWidget(
       testApp(
@@ -193,8 +225,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(find.byType(CollectWideDashboard), findsNothing); // compact 走 ListView 自然高
+    expect(
+      find.byType(CollectWideDashboard),
+      findsNothing,
+    ); // compact 走 ListView 自然高
     final double statsHeight = tester.getSize(find.byType(StatGrid)).height;
-    expect(statsHeight, lessThan(200), reason: 'compact StatGrid 异常：height=$statsHeight');
+    expect(
+      statsHeight,
+      lessThan(200),
+      reason: 'compact StatGrid 异常：height=$statsHeight',
+    );
   });
 }

@@ -16,12 +16,15 @@ import 'queries.dart';
 ///
 /// 单独成 provider：切档后 invalidate 本 provider → [queriesProvider] 重建，
 /// 让检索层拿到新档位（避免旧实例继续查已删除的 floor_fts）。
-final FutureProvider<FtsMode?> ftsModeProvider = FutureProvider<FtsMode?>((Ref ref) async {
+final FutureProvider<FtsMode?> ftsModeProvider = FutureProvider<FtsMode?>((
+  Ref ref,
+) async {
   try {
     final db = ref.watch(appDatabaseProvider);
-    final Setting? row = await (db.select(
-      db.settings,
-    )..where((Settings t) => t.key.equals(SettingsKeys.ftsMode))).getSingleOrNull();
+    final Setting? row =
+        await (db.select(db.settings)
+              ..where((Settings t) => t.key.equals(SettingsKeys.ftsMode)))
+            .getSingleOrNull();
     return ftsModeFromWire(row?.value);
   } catch (_) {
     return null;
@@ -33,7 +36,9 @@ final FutureProvider<FtsMode?> ftsModeProvider = FutureProvider<FtsMode?>((Ref r
 /// 静态类型是 [BookRepository] 而非 [Queries]：widget 测试用
 /// `queriesProvider.overrideWithValue(FakeBookRepository())` 注入纯内存实现，
 /// 使 testWidgets 假时钟区内不出现任何真实 IO（见 app/test/TESTING.md）。
-final Provider<BookRepository> queriesProvider = Provider<BookRepository>((Ref ref) {
+final Provider<BookRepository> queriesProvider = Provider<BookRepository>((
+  Ref ref,
+) {
   return Queries(
     ref.watch(appDatabaseProvider),
     ftsMode: ref.watch(ftsModeProvider).value,

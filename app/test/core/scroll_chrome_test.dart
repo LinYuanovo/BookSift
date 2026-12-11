@@ -7,23 +7,28 @@ import '../support/fake_book_repository.dart';
 import '../support/harness.dart';
 
 void main() {
-  testWidgets('ScrollChrome: 滚动时显示跳转按钮，停留后隐藏；跳底/跳顶生效', (WidgetTester tester) async {
+  testWidgets('ScrollChrome: 滚动时显示跳转按钮，停留后隐藏；跳底/跳顶生效', (
+    WidgetTester tester,
+  ) async {
     useSurface(tester);
     final ScrollController controller = ScrollController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(testApp(
-      FakeBookRepository(),
-      home: Scaffold(
-        body: ScrollChrome(
-          controller: controller,
-          child: ListView.builder(
+    await tester.pumpWidget(
+      testApp(
+        FakeBookRepository(),
+        home: Scaffold(
+          body: ScrollChrome(
             controller: controller,
-            itemCount: 200,
-            itemBuilder: (BuildContext context, int i) => SizedBox(height: 60, child: Text('row $i')),
+            child: ListView.builder(
+              controller: controller,
+              itemCount: 200,
+              itemBuilder: (BuildContext context, int i) =>
+                  SizedBox(height: 60, child: Text('row $i')),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     // 初始：内容可滚动但无滚动活动 → 按钮透明（ IgnorePointer 不响应）。
     AnimatedOpacity panel = tester.widget(find.byType(AnimatedOpacity));

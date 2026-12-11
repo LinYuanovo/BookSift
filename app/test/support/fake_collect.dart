@@ -15,7 +15,10 @@ import 'package:booksift/features/collect/debug_demo.dart';
 /// 假运行态 Notifier：build 返回脚本化 [initial]，记录全部控制入口调用。
 /// 零 Timer / 零 IO —— 方法体只有计数与微任务级 async。
 class FakeCollectRunNotifier extends CollectRunNotifier {
-  FakeCollectRunNotifier({this.initial = const CollectRunState.idle(), this.addForumError});
+  FakeCollectRunNotifier({
+    this.initial = const CollectRunState.idle(),
+    this.addForumError,
+  });
 
   final CollectRunState initial;
 

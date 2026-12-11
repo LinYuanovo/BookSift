@@ -141,21 +141,18 @@ const Set<String> _v4QueryIndexes = <String>{
 
 void main() {
   group('旧库迁移', () {
-    test(
-      'v2 → v7：bookmarks 加 floor_seq 列，旧行保持 NULL，补查询索引',
-      () async {
-        final AppDatabase db = await _openLegacyDb(2);
+    test('v2 → v7：bookmarks 加 floor_seq 列，旧行保持 NULL，补查询索引', () async {
+      final AppDatabase db = await _openLegacyDb(2);
 
-        expect(await _columnNames(db, 'bookmarks'), contains('floor_seq'));
-        final dynamic row = await db
-            .customSelect('SELECT floor_seq, position FROM bookmarks')
-            .getSingle();
-        expect(row.data['floor_seq'], isNull, reason: '旧书签无楼层记忆');
-        expect(row.data['position'], 3, reason: '既有列不受迁移影响');
-        expect(await _indexNames(db), containsAll(_v4QueryIndexes));
-        expect(await _userVersion(db), 7);
-      },
-    );
+      expect(await _columnNames(db, 'bookmarks'), contains('floor_seq'));
+      final dynamic row = await db
+          .customSelect('SELECT floor_seq, position FROM bookmarks')
+          .getSingle();
+      expect(row.data['floor_seq'], isNull, reason: '旧书签无楼层记忆');
+      expect(row.data['position'], 3, reason: '既有列不受迁移影响');
+      expect(await _indexNames(db), containsAll(_v4QueryIndexes));
+      expect(await _userVersion(db), 7);
+    });
 
     test('v1 → v7：迁移链依次加列（posts 分类列 + bookmarks.floor_seq）+ 补查询索引', () async {
       final AppDatabase db = await _openLegacyDb(1);
@@ -180,7 +177,10 @@ void main() {
       expect(await _columnNames(db, 'posts'), contains('post_kind'));
       expect(await _columnNames(db, 'bookmarks'), contains('floor_seq'));
       // from<4 分支建齐全部查询索引。
-      expect(await _indexNames(db), containsAll(<String>{..._v4QueryIndexes, 'idx_be_floorref'}));
+      expect(
+        await _indexNames(db),
+        containsAll(<String>{..._v4QueryIndexes, 'idx_be_floorref'}),
+      );
       expect(await _userVersion(db), 7);
     });
 

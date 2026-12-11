@@ -33,15 +33,22 @@ import '../home/home_page.dart' show rankTodayProvider;
 enum RankKind { recommend, word }
 
 /// 热门榜时段（§5.13 分段控件；/rank 页独立状态，首页入口只负责 push）。
-final StateProvider<RankWindow> rankWindowProvider = StateProvider<RankWindow>((Ref ref) => RankWindow.allTime);
+final StateProvider<RankWindow> rankWindowProvider = StateProvider<RankWindow>(
+  (Ref ref) => RankWindow.allTime,
+);
 
 /// 当前榜单种类（AppBar badge 与 scope 文案随之切换）。
-final StateProvider<RankKind> rankKindProvider = StateProvider<RankKind>((Ref ref) => RankKind.recommend);
+final StateProvider<RankKind> rankKindProvider = StateProvider<RankKind>(
+  (Ref ref) => RankKind.recommend,
+);
 
 /// 榜单查询键：时段 × 榜种（record 结构化相等 = family 键）。
 typedef RankQuery = ({RankWindow window, RankKind kind});
 
-final rankRowsProvider = FutureProvider.family<List<RankRow>, RankQuery>((Ref ref, RankQuery q) {
+final rankRowsProvider = FutureProvider.family<List<RankRow>, RankQuery>((
+  Ref ref,
+  RankQuery q,
+) {
   final BookRepository repo = ref.watch(queriesProvider);
   final DateTime today = ref.watch(rankTodayProvider);
   return q.kind == RankKind.recommend
@@ -49,8 +56,9 @@ final rankRowsProvider = FutureProvider.family<List<RankRow>, RankQuery>((Ref re
       : repo.wordRankRows(q.window, today: today);
 });
 
-final FutureProvider<String?> rankCutoffProvider =
-    FutureProvider<String?>((Ref ref) => ref.watch(queriesProvider).dataCutoff());
+final FutureProvider<String?> rankCutoffProvider = FutureProvider<String?>(
+  (Ref ref) => ref.watch(queriesProvider).dataCutoff(),
+);
 
 /// 时段 scope 标签（设计稿 JS RANK_SCOPE，index.html:3814：本年/本月带锚点年月）。
 String rankScopeLabel(RankWindow window, DateTime today) => switch (window) {
@@ -98,8 +106,9 @@ class _RankPageState extends ConsumerState<RankPage> {
   /// 榜种切换（推荐次数榜 ↔ 字数榜；appbar badge 点击，问题B 唯一入口）。
   void _toggleKind() {
     final RankKind kind = ref.read(rankKindProvider);
-    ref.read(rankKindProvider.notifier).state =
-        kind == RankKind.recommend ? RankKind.word : RankKind.recommend;
+    ref.read(rankKindProvider.notifier).state = kind == RankKind.recommend
+        ? RankKind.word
+        : RankKind.recommend;
   }
 
   @override
@@ -148,7 +157,12 @@ class _RankPageState extends ConsumerState<RankPage> {
           child: ListView(
             controller: _scrollController,
             // .pad：space-3 顶 / space-5 水平 / space-5 底（index.html:248）。
-            padding: EdgeInsets.fromLTRB(s.pagePadding, s.space3, s.pagePadding, s.space5),
+            padding: EdgeInsets.fromLTRB(
+              s.pagePadding,
+              s.space3,
+              s.pagePadding,
+              s.space5,
+            ),
             children: <Widget>[
               // 分段控件居中（index.html:1946：flex center + 上 space-2 下 space-4）。
               Padding(
@@ -165,7 +179,9 @@ class _RankPageState extends ConsumerState<RankPage> {
                 ),
               ),
               // sec-title scope 文案（margin-top:0，index.html:1954）。
-              _ScopeTitle(label: '$boardName · ${rankScopeLabel(window, today)} Top10'),
+              _ScopeTitle(
+                label: '$boardName · ${rankScopeLabel(window, today)} Top10',
+              ),
               // 字数榜口径诚实说明（真机反馈问题D）：自采条目 word_count=NULL
               //（无小说字数数据）天然不入榜；匹配到内置库同书后经 MAX(word_count) 继承入榜。
               if (kind == RankKind.word)
@@ -219,7 +235,8 @@ class _RankPageState extends ConsumerState<RankPage> {
         key: ValueKey<String>('rank-empty-$query'),
         title: '这段时间还没有上榜的书',
         message: '自己采入新帖后，本月和近 30 天榜单会跟着更新',
-        svgIcon: 'flame', // 热门榜空态用设计稿 SVG 线稿（页内零 Material Icon 红线，index.html:1942）
+        svgIcon:
+            'flame', // 热门榜空态用设计稿 SVG 线稿（页内零 Material Icon 红线，index.html:1942）
         action: AppButton(
           label: '看看全时段',
           kind: AppButtonKind.outline,
@@ -257,17 +274,30 @@ class _KindBadge extends StatelessWidget {
       borderRadius: AppRadius.pillBorder,
       child: Container(
         height: AppMetrics.badgeHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 10), // index.html:277 padding 0 10px
-        decoration: BoxDecoration(color: c.accentSoft, borderRadius: AppRadius.pillBorder),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+        ), // index.html:277 padding 0 10px
+        decoration: BoxDecoration(
+          color: c.accentSoft,
+          borderRadius: AppRadius.pillBorder,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            AppIcon('flame', size: 12, color: c.accentStrong), // .badge .ic 12px stroke2 → -s 档
+            AppIcon(
+              'flame',
+              size: 12,
+              color: c.accentStrong,
+            ), // .badge .ic 12px stroke2 → -s 档
             SizedBox(width: s.space1), // index.html:276 gap:4px
             Text(
               label,
               maxLines: 1,
-              style: t.label.copyWith(fontWeight: FontWeight.w600, color: c.accentStrong, letterSpacing: 0),
+              style: t.label.copyWith(
+                fontWeight: FontWeight.w600,
+                color: c.accentStrong,
+                letterSpacing: 0,
+              ),
             ),
           ],
         ),
@@ -293,10 +323,17 @@ class _ScopeTitle extends StatelessWidget {
         children: <Widget>[
           // Dynamic Type：scope 文案可收缩省略（1.0 缩放取固有宽，视觉不变）。
           Flexible(
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.label.copyWith(color: c.textMuted)),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.label.copyWith(color: c.textMuted),
+            ),
           ),
           SizedBox(width: s.space3),
-          Expanded(child: Container(height: AppMetrics.hairline, color: c.border)),
+          Expanded(
+            child: Container(height: AppMetrics.hairline, color: c.border),
+          ),
         ],
       ),
     );
@@ -306,7 +343,11 @@ class _ScopeTitle extends StatelessWidget {
 /// 榜单行（rank-row：r20 · min-h64 · 前 3 名衬线 23 accent-strong 序号 ·
 /// rank-cnt 徽标 tabular，index.html:785–805）。
 class _RankListRow extends StatelessWidget {
-  const _RankListRow({required this.row, required this.rank, required this.kind});
+  const _RankListRow({
+    required this.row,
+    required this.rank,
+    required this.kind,
+  });
 
   final RankRow row;
 
@@ -340,7 +381,9 @@ class _RankListRow extends StatelessWidget {
       },
       borderRadius: AppRadius.lgBorder,
       child: Container(
-        constraints: const BoxConstraints(minHeight: AppMetrics.rankRowMinHeight),
+        constraints: const BoxConstraints(
+          minHeight: AppMetrics.rankRowMinHeight,
+        ),
         padding: EdgeInsets.symmetric(horizontal: s.space4, vertical: s.space2),
         decoration: BoxDecoration(
           color: c.surfaceRaised,
@@ -358,8 +401,16 @@ class _RankListRow extends StatelessWidget {
                 // 前 3 名：衬线 700 23 accent-strong；其余：衬线 700 17 muted（index.html:793–797）。
                 style: AppTypography.tabular(
                   top3
-                      ? t.title.copyWith(fontSize: 23, fontWeight: FontWeight.w700, color: c.accentStrong)
-                      : t.headline.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: c.textMuted),
+                      ? t.title.copyWith(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w700,
+                          color: c.accentStrong,
+                        )
+                      : t.headline.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: c.textMuted,
+                        ),
                 ),
               ),
             ),
@@ -368,8 +419,18 @@ class _RankListRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('《${row.name}》', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.cardTitle.copyWith(color: c.text)),
-                  Text(author, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.caption.copyWith(color: c.textMuted)),
+                  Text(
+                    '《${row.name}》',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.cardTitle.copyWith(color: c.text),
+                  ),
+                  Text(
+                    author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.caption.copyWith(color: c.textMuted),
+                  ),
                 ],
               ),
             ),
@@ -378,15 +439,24 @@ class _RankListRow extends StatelessWidget {
             Container(
               height: _cntHeight,
               padding: EdgeInsets.symmetric(horizontal: s.space3),
-              decoration: BoxDecoration(color: c.accentSoft, borderRadius: AppRadius.pillBorder),
+              decoration: BoxDecoration(
+                color: c.accentSoft,
+                borderRadius: AppRadius.pillBorder,
+              ),
               // 居中用 Center(factor 1) 而非 Container.alignment —— 后者在有界约束下膨胀到整宽。
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
                 child: Text(
-                  kind == RankKind.recommend ? '${row.count} 推' : rankWordLabel(row.count),
+                  kind == RankKind.recommend
+                      ? '${row.count} 推'
+                      : rankWordLabel(row.count),
                   style: AppTypography.tabular(
-                    t.secondary.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: c.accentStrong),
+                    t.secondary.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: c.accentStrong,
+                    ),
                   ),
                 ),
               ),
@@ -418,7 +488,9 @@ class _RankNote extends StatelessWidget {
           Expanded(
             child: Text(
               '数据统计至 $cutoff · 内置书库',
-              style: AppTypography.tabular(t.caption.copyWith(color: c.textMuted)),
+              style: AppTypography.tabular(
+                t.caption.copyWith(color: c.textMuted),
+              ),
             ),
           ),
         ],

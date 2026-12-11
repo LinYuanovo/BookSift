@@ -17,13 +17,12 @@ final class HostNetworkGate implements NetworkGate {
 
     Process? process;
     try {
-      final Process started = await Process.start(
-        'powershell.exe',
-        const <String>[
-          '-NoProfile',
-          '-NonInteractive',
-          '-Command',
-          r'''
+      final Process started =
+          await Process.start('powershell.exe', const <String>[
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            r'''
 $routes = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)
 if ($routes.Count -eq 0) {
   $routes = @(Get-NetRoute -AddressFamily IPv6 -DestinationPrefix '::/0' -ErrorAction SilentlyContinue)
@@ -35,14 +34,15 @@ $best = $routes | Sort-Object {
 $adapter = if ($null -ne $best) { Get-NetAdapter -InterfaceIndex $best.InterfaceIndex -ErrorAction SilentlyContinue }
 if ($null -ne $adapter -and $adapter.Status -eq 'Up' -and ($adapter.IfType -eq 71 -or $adapter.NdisPhysicalMedium -eq 9)) { 'true' } else { 'false' }
 ''',
-        ],
-        runInShell: false,
-      );
+          ], runInShell: false);
       process = started;
-      final Future<List<int>> stdout =
-          started.stdout.expand((List<int> chunk) => chunk).toList();
+      final Future<List<int>> stdout = started.stdout
+          .expand((List<int> chunk) => chunk)
+          .toList();
       final Future<void> stderr = started.stderr.drain<void>();
-      final int code = await started.exitCode.timeout(const Duration(seconds: 5));
+      final int code = await started.exitCode.timeout(
+        const Duration(seconds: 5),
+      );
       await stderr;
       return code == 0 && String.fromCharCodes(await stdout).trim() == 'true';
     } on Object {

@@ -48,16 +48,16 @@ final class BookDictCore {
 
   /// 空词典：v3 退化为 v2 行为（Python load_book_dict 缺文件 → 空索引同款）。
   factory BookDictCore.empty() => BookDictCore._(
-        names: const <String>[],
-        termNameId: Int32List.fromList(<int>[-1]),
-        childStart: Int32List(1),
-        childCount: Int32List(1),
-        edgeRune: Int32List(0),
-        edgeChild: Int32List(0),
-        anchorCount: 0,
-        bucketCount: 0,
-        evidenceNames: const <String>{},
-      );
+    names: const <String>[],
+    termNameId: Int32List.fromList(<int>[-1]),
+    childStart: Int32List(1),
+    childCount: Int32List(1),
+    edgeRune: Int32List(0),
+    edgeChild: Int32List(0),
+    anchorCount: 0,
+    bucketCount: 0,
+    evidenceNames: const <String>{},
+  );
 
   /// 从词典行构建（= load_book_dict：strip → 过短剔除 → G2 分流 → 首字桶/trie）。
   factory BookDictCore.fromLines(Iterable<String> lines) {
@@ -75,7 +75,8 @@ final class BookDictCore {
       final String n = pyStrip(raw); // = Python ln.strip()（isspace 口径）
       final List<int> runes = n.runes.toList(growable: false);
       if (runes.length < v3DictMinLen) continue; // V3_DICT_MIN_LEN=2（码点数）
-      if (v3EvidenceRe.hasMatch(foldText(n))) { // G2：名字自身即雷词/负评词
+      if (v3EvidenceRe.hasMatch(foldText(n))) {
+        // G2：名字自身即雷词/负评词
         ev.add(n);
         continue;
       }
@@ -180,8 +181,7 @@ final class BookDictCore {
   /// = find_dict_booknames（行 1114–1137）。
   List<String> findBooknames(String text) {
     if (anchorCount == 0) return const <String>[]; // 空索引短路（Python 同款）
-    final List<int> runes =
-        v3NormTextImpl(text).runes.toList(growable: false);
+    final List<int> runes = v3NormTextImpl(text).runes.toList(growable: false);
     final List<String> hits = <String>[];
     final Set<String> seen = <String>{};
     var longest = 0;
@@ -209,9 +209,7 @@ final class BookDictCore {
       }
     }
     // 稳定排序：长度（码点数）降序，同长保持插入序（= Python list.sort 稳定性）
-    final List<int> lens = <int>[
-      for (final String h in hits) h.runes.length,
-    ];
+    final List<int> lens = <int>[for (final String h in hits) h.runes.length];
     final List<int> order = <int>[for (var k = 0; k < hits.length; k++) k]
       ..sort((int a, int b) {
         final int d = lens[b].compareTo(lens[a]);

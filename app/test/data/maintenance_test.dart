@@ -41,22 +41,30 @@ Future<int> _addPost(
   String? author,
   String? firstFloor,
 }) async {
-  final int id = await db.into(db.posts).insert(PostsCompanion.insert(
-        channel: 'yy小说吧',
-        title: Value<String?>(title),
-        tid: Value<int?>(tid),
-        origin: Value<String>(origin),
-        author: Value<String?>(author),
-        postType: Value<String>(kind), // 种子导入派生口径：post_kind 回退 = post_type
-        postKind: Value<String>(kind),
-        recommendFlag: Value<int>(flag),
-      ));
+  final int id = await db
+      .into(db.posts)
+      .insert(
+        PostsCompanion.insert(
+          channel: 'yy小说吧',
+          title: Value<String?>(title),
+          tid: Value<int?>(tid),
+          origin: Value<String>(origin),
+          author: Value<String?>(author),
+          postType: Value<String>(kind), // 种子导入派生口径：post_kind 回退 = post_type
+          postKind: Value<String>(kind),
+          recommendFlag: Value<int>(flag),
+        ),
+      );
   if (firstFloor != null) {
-    await db.into(db.floors).insert(FloorsCompanion.insert(
-          postId: id,
-          seq: 1,
-          content: Value<String>(firstFloor),
-        ));
+    await db
+        .into(db.floors)
+        .insert(
+          FloorsCompanion.insert(
+            postId: id,
+            seq: 1,
+            content: Value<String>(firstFloor),
+          ),
+        );
   }
   return id;
 }
@@ -76,41 +84,48 @@ Future<int> _addEntry(
   int? srcTid,
   int? groupId,
   String origin = 'builtin',
-}) =>
-    db.into(db.bookEntries).insert(BookEntriesCompanion.insert(
-          name: nameNorm,
-          nameNorm: nameNorm,
-          channel: channel,
-          contentHash: _hash(),
-          recommender: Value<String?>(recommender),
-          comment: Value<String?>(comment),
-          commentSrc: Value<String?>(commentSrc),
-          commentNormHash: Value<String?>(h16(normText(comment))),
-          date: Value<String?>(date),
-          category: Value<String>(category),
-          quality: Value<int>(quality),
-          postRef: Value<int?>(postRef),
-          floorRef: Value<int?>(floorRef),
-          srcTid: Value<int?>(srcTid),
-          bookGroupId: Value<int?>(groupId),
-          wordCount: Value<int?>(comment.length),
-          origin: Value<String>(origin),
-        ));
+}) => db
+    .into(db.bookEntries)
+    .insert(
+      BookEntriesCompanion.insert(
+        name: nameNorm,
+        nameNorm: nameNorm,
+        channel: channel,
+        contentHash: _hash(),
+        recommender: Value<String?>(recommender),
+        comment: Value<String?>(comment),
+        commentSrc: Value<String?>(commentSrc),
+        commentNormHash: Value<String?>(h16(normText(comment))),
+        date: Value<String?>(date),
+        category: Value<String>(category),
+        quality: Value<int>(quality),
+        postRef: Value<int?>(postRef),
+        floorRef: Value<int?>(floorRef),
+        srcTid: Value<int?>(srcTid),
+        bookGroupId: Value<int?>(groupId),
+        wordCount: Value<int?>(comment.length),
+        origin: Value<String>(origin),
+      ),
+    );
 
 Future<List<int>> _entryIds(AppDatabase db) async =>
-    <int>[for (final BookEntry e in await db.select(db.bookEntries).get()) e.id]..sort();
+    <int>[for (final BookEntry e in await db.select(db.bookEntries).get()) e.id]
+      ..sort();
 
-Future<BookEntry> _entry(AppDatabase db, int id) =>
-    (db.select(db.bookEntries)..where((BookEntries t) => t.id.equals(id))).getSingle();
+Future<BookEntry> _entry(AppDatabase db, int id) => (db.select(
+  db.bookEntries,
+)..where((BookEntries t) => t.id.equals(id))).getSingle();
 
-Future<BookGroup> _group(AppDatabase db, int gid) =>
-    (db.select(db.bookGroups)..where((BookGroups t) => t.id.equals(gid))).getSingle();
+Future<BookGroup> _group(AppDatabase db, int gid) => (db.select(
+  db.bookGroups,
+)..where((BookGroups t) => t.id.equals(gid))).getSingle();
 
 Future<Post> _post(AppDatabase db, int id) =>
     (db.select(db.posts)..where((Posts t) => t.id.equals(id))).getSingle();
 
-Future<Floor> _floorOf(AppDatabase db, int postId) =>
-    (db.select(db.floors)..where((Floors t) => t.postId.equals(postId))).getSingle();
+Future<Floor> _floorOf(AppDatabase db, int postId) => (db.select(
+  db.floors,
+)..where((Floors t) => t.postId.equals(postId))).getSingle();
 
 Future<int> _addBookmark(
   AppDatabase db, {
@@ -118,17 +133,21 @@ Future<int> _addBookmark(
   required String title,
   String? author,
   String? channel,
-}) =>
-    db.into(db.bookmarks).insert(BookmarksCompanion.insert(
-          postRef: Value<int?>(postRef),
-          title: title,
-          author: Value<String?>(author),
-          channel: Value<String?>(channel),
-          createdAt: DateTime(2026, 1, 1),
-        ));
+}) => db
+    .into(db.bookmarks)
+    .insert(
+      BookmarksCompanion.insert(
+        postRef: Value<int?>(postRef),
+        title: title,
+        author: Value<String?>(author),
+        channel: Value<String?>(channel),
+        createdAt: DateTime(2026, 1, 1),
+      ),
+    );
 
-Future<Bookmark> _bookmark(AppDatabase db, int id) =>
-    (db.select(db.bookmarks)..where((Bookmarks t) => t.id.equals(id))).getSingle();
+Future<Bookmark> _bookmark(AppDatabase db, int id) => (db.select(
+  db.bookmarks,
+)..where((Bookmarks t) => t.id.equals(id))).getSingle();
 
 Future<int> _addFavorite(
   AppDatabase db, {
@@ -136,21 +155,28 @@ Future<int> _addFavorite(
   required int targetId,
   required String title,
   String? subtitle,
-}) =>
-    db.into(db.favorites).insert(FavoritesCompanion.insert(
-          targetType: targetType,
-          targetId: targetId,
-          title: title,
-          subtitle: Value<String?>(subtitle),
-          addedAt: DateTime(2026, 1, 1),
-        ));
+}) => db
+    .into(db.favorites)
+    .insert(
+      FavoritesCompanion.insert(
+        targetType: targetType,
+        targetId: targetId,
+        title: title,
+        subtitle: Value<String?>(subtitle),
+        addedAt: DateTime(2026, 1, 1),
+      ),
+    );
 
-Future<Favorite> _favorite(AppDatabase db, int id) =>
-    (db.select(db.favorites)..where((Favorites t) => t.id.equals(id))).getSingle();
+Future<Favorite> _favorite(AppDatabase db, int id) => (db.select(
+  db.favorites,
+)..where((Favorites t) => t.id.equals(id))).getSingle();
 
-Future<int> _ftsCount(AppDatabase db, String term) async => (await db
-            .customSelect('SELECT COUNT(*) AS c FROM book_fts WHERE book_fts MATCH ?',
-                variables: <Variable>[Variable.withString(term)])
+Future<int> _ftsCount(AppDatabase db, String term) async =>
+    (await db
+            .customSelect(
+              'SELECT COUNT(*) AS c FROM book_fts WHERE book_fts MATCH ?',
+              variables: <Variable>[Variable.withString(term)],
+            )
             .getSingle())
         .read<int>('c');
 
@@ -164,17 +190,38 @@ void main() {
 
   group('dedupBookEntries', () {
     test('前缀链判重：keeper=最长评论，组聚合重算，FTS 触发器同步删除', () async {
-      final int gid = await db.into(db.bookGroups).insert(BookGroupsCompanion.insert(
-            nameNorm: '链书',
-            nameDisplay: const Value<String?>('链书'),
-            entryTotal: const Value<int>(3),
-            distinctComment: const Value<int>(3),
-            wordCountMax: const Value<int>(99), // 故意置脏值，验证重算
-          ));
-      await _addEntry(db, nameNorm: '链书', comment: '独有词甲', date: '2024-01-01', groupId: gid);
-      await _addEntry(db, nameNorm: '链书', comment: '独有词甲乙', date: '2024-01-01', groupId: gid);
+      final int gid = await db
+          .into(db.bookGroups)
+          .insert(
+            BookGroupsCompanion.insert(
+              nameNorm: '链书',
+              nameDisplay: const Value<String?>('链书'),
+              entryTotal: const Value<int>(3),
+              distinctComment: const Value<int>(3),
+              wordCountMax: const Value<int>(99), // 故意置脏值，验证重算
+            ),
+          );
+      await _addEntry(
+        db,
+        nameNorm: '链书',
+        comment: '独有词甲',
+        date: '2024-01-01',
+        groupId: gid,
+      );
+      await _addEntry(
+        db,
+        nameNorm: '链书',
+        comment: '独有词甲乙',
+        date: '2024-01-01',
+        groupId: gid,
+      );
       final int keeper = await _addEntry(
-          db, nameNorm: '链书', comment: '独有词甲乙丙', date: '2024-01-01', groupId: gid);
+        db,
+        nameNorm: '链书',
+        comment: '独有词甲乙丙',
+        date: '2024-01-01',
+        groupId: gid,
+      );
       expect(await _ftsCount(db, '独有词甲'), 3, reason: '删除前 3 行均入 FTS');
 
       final DedupStats stats = await dedupBookEntries(db);
@@ -195,23 +242,38 @@ void main() {
       // 闸门落账。
       expect(await needsDedup(db), false);
       expect(
-        (await db.customSelect(
-          "SELECT value AS v FROM settings WHERE key = '${SettingsKeys.dedupVersion}'",
-        ).getSingle())
+        (await db
+                .customSelect(
+                  "SELECT value AS v FROM settings WHERE key = '${SettingsKeys.dedupVersion}'",
+                )
+                .getSingle())
             .read<String>('v'),
         '1',
       );
     });
 
     test('同文判重 keeper 次序：quality 高者 → post_ref 非空 → id 最小', () async {
-      final int pid = await _addPost(db, title: '月度扫书', firstFloor: '《同文书》 作者：某人 不错');
+      final int pid = await _addPost(
+        db,
+        title: '月度扫书',
+        firstFloor: '《同文书》 作者：某人 不错',
+      );
       // 组 A（recommender=张三）：quality 2 并列两条 → post_ref 非空者胜；quality 1 垫底删。
       await _addEntry(db, nameNorm: '同文书', comment: '同一本书推荐');
-      final int keeperA = await _addEntry(db, nameNorm: '同文书', comment: '同一本书推荐', postRef: pid);
+      final int keeperA = await _addEntry(
+        db,
+        nameNorm: '同文书',
+        comment: '同一本书推荐',
+        postRef: pid,
+      );
       await _addEntry(db, nameNorm: '同文书', comment: '同一本书推荐', quality: 1);
       // 组 B（recommender=李四）：comment/quality/post_ref 全并列 → id 最小者胜。
-      final int keeperB =
-          await _addEntry(db, nameNorm: '同文书', comment: '同文再测', recommender: '李四');
+      final int keeperB = await _addEntry(
+        db,
+        nameNorm: '同文书',
+        comment: '同文再测',
+        recommender: '李四',
+      );
       await _addEntry(db, nameNorm: '同文书', comment: '同文再测', recommender: '李四');
 
       final DedupStats stats = await dedupBookEntries(db);
@@ -237,7 +299,12 @@ void main() {
 
     test('幂等：闸门落账后重跑 0 删除', () async {
       await _addEntry(db, nameNorm: '链书', comment: '再跑一遍甲', date: '2024-01-01');
-      await _addEntry(db, nameNorm: '链书', comment: '再跑一遍甲乙', date: '2024-01-01');
+      await _addEntry(
+        db,
+        nameNorm: '链书',
+        comment: '再跑一遍甲乙',
+        date: '2024-01-01',
+      );
 
       final DedupStats first = await dedupBookEntries(db);
       expect(first.rowsDeleted, 1);
@@ -277,7 +344,9 @@ void main() {
 
   group('dedupLegacyCollectedPosts（存量自采/种子重复帖）', () {
     test('同吧同标题的两行合并为一帖；同帖同书保留长评/自采版本', () async {
-      final int gid = await db.into(db.bookGroups).insert(
+      final int gid = await db
+          .into(db.bookGroups)
+          .insert(
             BookGroupsCompanion.insert(
               nameNorm: '链书',
               nameDisplay: const Value<String?>('链书'),
@@ -423,12 +492,14 @@ void main() {
       expect((await _favorite(db, favoriteId)).targetId, postId);
       expect(await needsPostRefRepair(db), isFalse);
       expect(
-        (await db.customSelect(
-          'SELECT value AS v FROM settings WHERE key = ?',
-          variables: <Variable>[
-            Variable.withString(SettingsKeys.postRefRepairVersion),
-          ],
-        ).getSingle())
+        (await db
+                .customSelect(
+                  'SELECT value AS v FROM settings WHERE key = ?',
+                  variables: <Variable>[
+                    Variable.withString(SettingsKeys.postRefRepairVersion),
+                  ],
+                )
+                .getSingle())
             .read<String>('v'),
         '1',
       );
@@ -511,8 +582,11 @@ void main() {
       expect(stats.favoritesRepaired, 1);
       expect((await _bookmark(db, bookmarkId)).postRef, targetPost);
       expect((await _favorite(db, favoriteId)).targetId, targetPost);
-      expect((await _entry(db, entryId)).floorRef, isNull,
-          reason: 'floor_ref 不属于 post_ref 时必须清空，避免跳错楼');
+      expect(
+        (await _entry(db, entryId)).floorRef,
+        isNull,
+        reason: 'floor_ref 不属于 post_ref 时必须清空，避免跳错楼',
+      );
     });
 
     test('同名多候选：书签置 NULL、收藏删除，不 LIMIT 1 猜帖', () async {
@@ -535,19 +609,23 @@ void main() {
 
       expect((await _bookmark(db, bookmarkId)).postRef, isNull);
       expect(
-        await (db.select(db.favorites)
-              ..where((Favorites t) => t.id.equals(favoriteId)))
-            .getSingleOrNull(),
+        await (db.select(
+          db.favorites,
+        )..where((Favorites t) => t.id.equals(favoriteId))).getSingleOrNull(),
         isNull,
       );
     });
 
     test('book_group 收藏按《书名》+作者回挂到新组 id', () async {
-      final int gid = await db.into(db.bookGroups).insert(BookGroupsCompanion.insert(
-            nameNorm: '组修复书',
-            nameDisplay: const Value<String?>('组修复书'),
-            authorDisplay: const Value<String?>('组作者'),
-          ));
+      final int gid = await db
+          .into(db.bookGroups)
+          .insert(
+            BookGroupsCompanion.insert(
+              nameNorm: '组修复书',
+              nameDisplay: const Value<String?>('组修复书'),
+              authorDisplay: const Value<String?>('组作者'),
+            ),
+          );
       final int favoriteId = await _addFavorite(
         db,
         targetType: 'book_group',
@@ -580,9 +658,9 @@ void main() {
       expect(stats.favoritesRepaired, 1);
       expect((await _bookmark(db, bookmarkId)).postRef, isNull);
       expect(
-        await (db.select(db.favorites)
-              ..where((Favorites t) => t.id.equals(favoriteId)))
-            .getSingleOrNull(),
+        await (db.select(
+          db.favorites,
+        )..where((Favorites t) => t.id.equals(favoriteId))).getSingleOrNull(),
         isNull,
         reason: 'target_id 为 NOT NULL，无法置 NULL，只能删除悬空收藏行',
       );
@@ -634,14 +712,19 @@ void main() {
       expect(await needsReclassify(db), isTrue);
 
       await _addPost(db, title: '排雷：旧库样例');
-      final ReclassifyStats stats =
-          await reclassifyPostsV3(db, dict: BookDict.empty());
+      final ReclassifyStats stats = await reclassifyPostsV3(
+        db,
+        dict: BookDict.empty(),
+      );
       expect(stats.postsUpdated, 1);
       expect(await needsReclassify(db), isFalse);
       expect(
-        (await db.customSelect(
-          "SELECT value AS v FROM settings WHERE key = '${SettingsKeys.classifierVersion}'",
-        ).getSingle()).read<String>('v'),
+        (await db
+                .customSelect(
+                  "SELECT value AS v FROM settings WHERE key = '${SettingsKeys.classifierVersion}'",
+                )
+                .getSingle())
+            .read<String>('v'),
         '$classifierVersion',
       );
     });
@@ -666,8 +749,11 @@ void main() {
       );
       final int p4 = await _addPost(db, title: '排雷：另一本《毒草集》'); // 无楼层路径
 
-      final ReclassifyStats stats =
-          await reclassifyPostsV3(db, dict: BookDict.empty(), batchSize: 2);
+      final ReclassifyStats stats = await reclassifyPostsV3(
+        db,
+        dict: BookDict.empty(),
+        batchSize: 2,
+      );
 
       expect(stats.totalPosts, 4);
       expect(stats.batches, 2, reason: 'batchSize=2 × 4 帖');
@@ -691,9 +777,11 @@ void main() {
       // 闸门落账 = 当前分类器版本；重跑由调用方按闸门跳过。
       expect(await needsReclassify(db), false);
       expect(
-        (await db.customSelect(
-          "SELECT value AS v FROM settings WHERE key = '${SettingsKeys.classifierVersion}'",
-        ).getSingle())
+        (await db
+                .customSelect(
+                  "SELECT value AS v FROM settings WHERE key = '${SettingsKeys.classifierVersion}'",
+                )
+                .getSingle())
             .read<String>('v'),
         '$classifierVersion',
       );
@@ -711,12 +799,31 @@ void main() {
         title: '月度扫书：九月汇总',
         firstFloor: '《雪中悍刀行》 作者：烽火戏诸侯 天不生我李淳罡，剑道万古如长夜。',
       );
-      final int e1 = await _addEntry(db, nameNorm: '合欢宗', comment: '旧值条目', postRef: p1);
-      final int e2 = await _addEntry(db, nameNorm: '雪中悍刀行', comment: '已同步条目', postRef: p2);
-      final int e3 =
-          await _addEntry(db, nameNorm: '无帖书', comment: '无帖可依', category: '求书');
+      final int e1 = await _addEntry(
+        db,
+        nameNorm: '合欢宗',
+        comment: '旧值条目',
+        postRef: p1,
+      );
+      final int e2 = await _addEntry(
+        db,
+        nameNorm: '雪中悍刀行',
+        comment: '已同步条目',
+        postRef: p2,
+      );
+      final int e3 = await _addEntry(
+        db,
+        nameNorm: '无帖书',
+        comment: '无帖可依',
+        category: '求书',
+      );
       final int e4 = await _addEntry(
-          db, nameNorm: '合欢宗', comment: '预同步条目', postRef: p1, category: '排雷');
+        db,
+        nameNorm: '合欢宗',
+        comment: '预同步条目',
+        postRef: p1,
+        category: '排雷',
+      );
 
       final List<ReclassifyStats> snaps = <ReclassifyStats>[];
       final ReclassifyStats stats = await reclassifyPostsV3(
@@ -729,9 +836,17 @@ void main() {
       expect(stats.entriesUpdated, 1, reason: 'e1 失同步；e2/e4 已同步、e3 无帖可依均不计');
       expect((await _entry(db, e1)).category, '排雷', reason: '跟随所属帖新 kind');
       expect((await _entry(db, e2)).category, '扫书');
-      expect((await _entry(db, e3)).category, '求书', reason: 'post_ref IS NULL 不动');
+      expect(
+        (await _entry(db, e3)).category,
+        '求书',
+        reason: 'post_ref IS NULL 不动',
+      );
       expect((await _entry(db, e4)).category, '排雷');
-      expect(snaps.last.entriesUpdated, 1, reason: 'onProgress 快照带 entriesUpdated');
+      expect(
+        snaps.last.entriesUpdated,
+        1,
+        reason: 'onProgress 快照带 entriesUpdated',
+      );
       expect(await needsReclassify(db), false, reason: '闸门照旧落账');
     });
 
@@ -878,12 +993,21 @@ void main() {
       );
 
       expect((await _post(db, pid)).postKind, '扫书');
-      expect((await _entry(db, curatedMine)).category, '排雷',
-          reason: '宝典 item 开头明确排雷，条目不得被帖级镜像覆盖');
-      expect((await _entry(db, curatedScan)).category, '扫书',
-          reason: '非开头的普通提及不构成人工保护');
-      expect((await _entry(db, orphanMine)).category, '排雷',
-          reason: '没有帖可依的人工排雷条目也必须保护');
+      expect(
+        (await _entry(db, curatedMine)).category,
+        '排雷',
+        reason: '宝典 item 开头明确排雷，条目不得被帖级镜像覆盖',
+      );
+      expect(
+        (await _entry(db, curatedScan)).category,
+        '扫书',
+        reason: '非开头的普通提及不构成人工保护',
+      );
+      expect(
+        (await _entry(db, orphanMine)).category,
+        '排雷',
+        reason: '没有帖可依的人工排雷条目也必须保护',
+      );
       expect(stats.protectedPosts, 1);
       expect(stats.entriesUpdated, 3);
 
@@ -902,12 +1026,24 @@ void main() {
         firstFloor: '如题，大家今天都在干嘛',
       );
       final int eid = await _addEntry(
-          db, nameNorm: '闲聊书', comment: '闲聊帖条目', postRef: pid, category: '求书');
+        db,
+        nameNorm: '闲聊书',
+        comment: '闲聊帖条目',
+        postRef: pid,
+        category: '求书',
+      );
 
-      final ReclassifyStats stats = await reclassifyPostsV3(db, dict: BookDict.empty());
+      final ReclassifyStats stats = await reclassifyPostsV3(
+        db,
+        dict: BookDict.empty(),
+      );
 
       expect(stats.postsUpdated, 0, reason: 'kind=null 帖保持原样');
-      expect(stats.entriesUpdated, 1, reason: '整轮无任何 post 变化，事务仍执行了 category 同步');
+      expect(
+        stats.entriesUpdated,
+        1,
+        reason: '整轮无任何 post 变化，事务仍执行了 category 同步',
+      );
       expect((await _entry(db, eid)).category, '扫书', reason: '镜像当前 post_kind');
     });
 
@@ -915,11 +1051,17 @@ void main() {
       final int pid = await _addPost(db, title: '排雷：另一本《毒草集》');
       await _addEntry(db, nameNorm: '毒草集', comment: '排雷条目', postRef: pid);
 
-      final ReclassifyStats first = await reclassifyPostsV3(db, dict: BookDict.empty());
+      final ReclassifyStats first = await reclassifyPostsV3(
+        db,
+        dict: BookDict.empty(),
+      );
       expect(first.postsUpdated, 1);
       expect(first.entriesUpdated, 1);
 
-      final ReclassifyStats second = await reclassifyPostsV3(db, dict: BookDict.empty());
+      final ReclassifyStats second = await reclassifyPostsV3(
+        db,
+        dict: BookDict.empty(),
+      );
       expect(second.postsUpdated, 0);
       expect(second.entriesUpdated, 0);
       expect(second.cancelled, false);
@@ -927,57 +1069,67 @@ void main() {
   });
 
   group('runMaintenance（后台 isolate 端到端）', () {
-    test('repairs stale post references before extracting novel counts', () async {
-      final Directory directory = await Directory.systemTemp.createTemp('maintenance_word_order');
-      addTearDown(() => directory.delete(recursive: true));
-      final String path = p.join(directory.path, 'app.sqlite');
-      final AppDatabase setupDatabase = AppDatabase(NativeDatabase(File(path)));
-      late final int entryId;
-      late final int correctPost;
-      try {
-        final int wrongPost = await _addPost(
-          setupDatabase,
-          title: '旧 ID 对应的其他帖子',
-          tid: 10,
-          firstFloor: '字数：900万',
+    test(
+      'repairs stale post references before extracting novel counts',
+      () async {
+        final Directory directory = await Directory.systemTemp.createTemp(
+          'maintenance_word_order',
         );
-        correctPost = await _addPost(
-          setupDatabase,
-          title: '甲书原帖',
-          tid: 20,
+        addTearDown(() => directory.delete(recursive: true));
+        final String path = p.join(directory.path, 'app.sqlite');
+        final AppDatabase setupDatabase = AppDatabase(
+          NativeDatabase(File(path)),
         );
-        final Floor wrongFloor = await _floorOf(setupDatabase, wrongPost);
-        entryId = await _addEntry(
-          setupDatabase,
-          nameNorm: '甲书',
-          comment: '《甲书》字数：120万',
-          postRef: wrongPost,
-          floorRef: wrongFloor.id,
-          srcTid: 20,
+        late final int entryId;
+        late final int correctPost;
+        try {
+          final int wrongPost = await _addPost(
+            setupDatabase,
+            title: '旧 ID 对应的其他帖子',
+            tid: 10,
+            firstFloor: '字数：900万',
+          );
+          correctPost = await _addPost(setupDatabase, title: '甲书原帖', tid: 20);
+          final Floor wrongFloor = await _floorOf(setupDatabase, wrongPost);
+          entryId = await _addEntry(
+            setupDatabase,
+            nameNorm: '甲书',
+            comment: '《甲书》字数：120万',
+            postRef: wrongPost,
+            floorRef: wrongFloor.id,
+            srcTid: 20,
+          );
+        } finally {
+          await setupDatabase.close();
+        }
+        final List<MaintenanceEvent> events = await runMaintenance(
+          dbPath: path,
+          dictLines: const <String>[],
+        ).toList();
+        expect(events.last.kind, MaintenanceEventKind.done);
+        expect(
+          events.where((event) => event.kind == MaintenanceEventKind.failed),
+          isEmpty,
         );
-      } finally {
-        await setupDatabase.close();
-      }
-      final List<MaintenanceEvent> events = await runMaintenance(
-        dbPath: path,
-        dictLines: const <String>[],
-      ).toList();
-      expect(events.last.kind, MaintenanceEventKind.done);
-      expect(events.where((event) => event.kind == MaintenanceEventKind.failed), isEmpty);
-      final AppDatabase verifiedDatabase = AppDatabase(NativeDatabase(File(path)));
-      try {
-        final BookEntry entry = await _entry(verifiedDatabase, entryId);
-        expect(entry.postRef, correctPost);
-        expect(entry.floorRef, isNull);
-        expect(entry.wordCount, 1200000);
-        expect(await needsNovelWordCountRepair(verifiedDatabase), isFalse);
-      } finally {
-        await verifiedDatabase.close();
-      }
-    });
+        final AppDatabase verifiedDatabase = AppDatabase(
+          NativeDatabase(File(path)),
+        );
+        try {
+          final BookEntry entry = await _entry(verifiedDatabase, entryId);
+          expect(entry.postRef, correctPost);
+          expect(entry.floorRef, isNull);
+          expect(entry.wordCount, 1200000);
+          expect(await needsNovelWordCountRepair(verifiedDatabase), isFalse);
+        } finally {
+          await verifiedDatabase.close();
+        }
+      },
+    );
 
     test('文件库：dedup+reclassify 全跑并落闸门，二刷 didWork=false', () async {
-      final Directory dir = await Directory.systemTemp.createTemp('maintenance_it');
+      final Directory dir = await Directory.systemTemp.createTemp(
+        'maintenance_it',
+      );
       addTearDown(() async {
         try {
           await dir.delete(recursive: true);
@@ -986,8 +1138,18 @@ void main() {
       final String path = p.join(dir.path, 'app.sqlite');
       // 准备：一条前缀链重复 + 一条种子派生口径的排雷标题帖。
       final AppDatabase setupDb = AppDatabase(NativeDatabase(File(path)));
-      await _addEntry(setupDb, nameNorm: '链书', comment: '端到端甲', date: '2024-01-01');
-      await _addEntry(setupDb, nameNorm: '链书', comment: '端到端甲乙', date: '2024-01-01');
+      await _addEntry(
+        setupDb,
+        nameNorm: '链书',
+        comment: '端到端甲',
+        date: '2024-01-01',
+      );
+      await _addEntry(
+        setupDb,
+        nameNorm: '链书',
+        comment: '端到端甲乙',
+        date: '2024-01-01',
+      );
       await _addPost(
         setupDb,
         title: '排雷：《开局合欢宗，被师姐拿捏命脉》',
@@ -996,15 +1158,20 @@ void main() {
       await setupDb.close();
 
       final List<MaintenanceEvent> events = <MaintenanceEvent>[];
-      await for (final MaintenanceEvent e
-          in runMaintenance(dbPath: path, dictLines: const <String>[])) {
+      await for (final MaintenanceEvent e in runMaintenance(
+        dbPath: path,
+        dictLines: const <String>[],
+      )) {
         events.add(e);
       }
       final MaintenanceEvent done = events.last;
       expect(done.kind, MaintenanceEventKind.done);
       expect(done.cancelled, false);
       expect(done.didWork, true);
-      expect(events.where((e) => e.kind == MaintenanceEventKind.failed), isEmpty);
+      expect(
+        events.where((e) => e.kind == MaintenanceEventKind.failed),
+        isEmpty,
+      );
 
       final AppDatabase verifyDb = AppDatabase(NativeDatabase(File(path)));
       expect(await needsPostRefRepair(verifyDb), false);
@@ -1019,8 +1186,10 @@ void main() {
 
       // 二刷：双闸门均已落账 → isolate 内零工作量。
       MaintenanceEvent? second;
-      await for (final MaintenanceEvent e
-          in runMaintenance(dbPath: path, dictLines: const <String>[])) {
+      await for (final MaintenanceEvent e in runMaintenance(
+        dbPath: path,
+        dictLines: const <String>[],
+      )) {
         if (e.kind == MaintenanceEventKind.done) {
           second = e;
         }

@@ -6,14 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 // SFNT name 表解析：系统字体选择/“我的字体”显示家族名，而不是文件名。
 
-typedef _NameRecord = ({int platform, int encoding, int language, int nameId, String text});
+typedef _NameRecord = ({
+  int platform,
+  int encoding,
+  int language,
+  int nameId,
+  String text,
+});
 
 void _u16(BytesBuilder out, int value) {
   out.add(<int>[(value >> 8) & 0xFF, value & 0xFF]);
 }
 
 void _u32(BytesBuilder out, int value) {
-  out.add(<int>[(value >> 24) & 0xFF, (value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF]);
+  out.add(<int>[
+    (value >> 24) & 0xFF,
+    (value >> 16) & 0xFF,
+    (value >> 8) & 0xFF,
+    value & 0xFF,
+  ]);
 }
 
 Uint8List _utf16Be(String value) {
@@ -91,23 +102,52 @@ void main() {
 
   test('typographic family（nameID 16）优先于 family（nameID 1）', () async {
     final Uint8List font = _sfnt(<_NameRecord>[
-      (platform: 3, encoding: 1, language: 0x0409, nameId: 1, text: 'Source Han Serif CN'),
-      (platform: 3, encoding: 1, language: 0x0409, nameId: 16, text: 'Source Han Serif'),
+      (
+        platform: 3,
+        encoding: 1,
+        language: 0x0409,
+        nameId: 1,
+        text: 'Source Han Serif CN',
+      ),
+      (
+        platform: 3,
+        encoding: 1,
+        language: 0x0409,
+        nameId: 16,
+        text: 'Source Han Serif',
+      ),
     ]);
     expect(await FontMetadata.familyNameOfBytes(font), 'Source Han Serif');
   });
 
   test('TTC 取第一个 face 的家族名', () async {
     final Uint8List font = _sfnt(<_NameRecord>[
-      (platform: 3, encoding: 1, language: 0x0409, nameId: 1, text: 'PingFang SC'),
+      (
+        platform: 3,
+        encoding: 1,
+        language: 0x0409,
+        nameId: 1,
+        text: 'PingFang SC',
+      ),
     ]);
     expect(await FontMetadata.familyNameOfBytes(_ttc(font)), 'PingFang SC');
   });
 
   test('坏字节 / 无 name 表 → null；文件名兜底只去路径和扩展名', () async {
-    expect(await FontMetadata.familyNameOfBytes(Uint8List.fromList(<int>[1, 2, 3, 4])), isNull);
-    expect(FontMetadata.fallbackFamilyName(r'C:\Windows\Fonts\STSONG.TTF'), 'STSONG');
-    expect(FontMetadata.fallbackFamilyName('/System/Library/Fonts/PingFang.ttc'), 'PingFang');
+    expect(
+      await FontMetadata.familyNameOfBytes(
+        Uint8List.fromList(<int>[1, 2, 3, 4]),
+      ),
+      isNull,
+    );
+    expect(
+      FontMetadata.fallbackFamilyName(r'C:\Windows\Fonts\STSONG.TTF'),
+      'STSONG',
+    );
+    expect(
+      FontMetadata.fallbackFamilyName('/System/Library/Fonts/PingFang.ttc'),
+      'PingFang',
+    );
   });
 
   test('真实 STSONG.TTF（存在时）解析为「华文宋体」，不是文件名 STSONG', () async {

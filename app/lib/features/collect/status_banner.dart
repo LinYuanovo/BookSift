@@ -19,8 +19,14 @@ class CollectStatusBanner extends StatelessWidget {
     final AppSpacing spacing = AppSpacing.of(context);
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: spacing.space4, vertical: spacing.space3),
-      decoration: BoxDecoration(color: colors.dangerSoft, borderRadius: AppRadius.mdBorder),
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.space4,
+        vertical: spacing.space3,
+      ),
+      decoration: BoxDecoration(
+        color: colors.dangerSoft,
+        borderRadius: AppRadius.mdBorder,
+      ),
       child: Row(
         children: <Widget>[
           AppIcon('alert', size: 18, color: colors.danger),
@@ -28,7 +34,10 @@ class CollectStatusBanner extends StatelessWidget {
           Expanded(
             child: Semantics(
               liveRegion: true,
-              child: Text(text, style: typography.secondary.copyWith(color: colors.danger)),
+              child: Text(
+                text,
+                style: typography.secondary.copyWith(color: colors.danger),
+              ),
             ),
           ),
         ],

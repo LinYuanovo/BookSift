@@ -28,22 +28,53 @@ import '../../theme/app_typography.dart';
 /// 若集成时更希望显式白名单，可在该守卫里把 `lib/features/share/` 与 `lib/theme/` 同列跳过。
 enum ShareCardPalette {
   /// 白（默认）：白底黑字。
-  paper('白', Color.fromARGB(255, 255, 255, 255), Color.fromARGB(255, 31, 30, 27),
-      Color.fromARGB(255, 102, 100, 92), Color.fromARGB(255, 227, 223, 213), Color.fromARGB(255, 166, 78, 44)),
+  paper(
+    '白',
+    Color.fromARGB(255, 255, 255, 255),
+    Color.fromARGB(255, 31, 30, 27),
+    Color.fromARGB(255, 102, 100, 92),
+    Color.fromARGB(255, 227, 223, 213),
+    Color.fromARGB(255, 166, 78, 44),
+  ),
 
   /// 黑：深板岩底白字。
-  ink('黑', Color.fromARGB(255, 41, 52, 67), Color.fromARGB(255, 245, 247, 250),
-      Color.fromARGB(255, 183, 192, 204), Color.fromARGB(255, 61, 74, 92), Color.fromARGB(255, 143, 180, 204)),
+  ink(
+    '黑',
+    Color.fromARGB(255, 41, 52, 67),
+    Color.fromARGB(255, 245, 247, 250),
+    Color.fromARGB(255, 183, 192, 204),
+    Color.fromARGB(255, 61, 74, 92),
+    Color.fromARGB(255, 143, 180, 204),
+  ),
 
   /// 绿：薄荷底深绿字。
-  moss('绿', Color.fromARGB(255, 207, 236, 186), Color.fromARGB(255, 30, 51, 32),
-      Color.fromARGB(255, 74, 97, 72), Color.fromARGB(255, 179, 214, 156), Color.fromARGB(255, 47, 111, 53)),
+  moss(
+    '绿',
+    Color.fromARGB(255, 207, 236, 186),
+    Color.fromARGB(255, 30, 51, 32),
+    Color.fromARGB(255, 74, 97, 72),
+    Color.fromARGB(255, 179, 214, 156),
+    Color.fromARGB(255, 47, 111, 53),
+  ),
 
   /// 米：暖米底深棕字。
-  sand('米', Color.fromARGB(255, 230, 211, 170), Color.fromARGB(255, 58, 44, 20),
-      Color.fromARGB(255, 107, 88, 54), Color.fromARGB(255, 210, 188, 140), Color.fromARGB(255, 140, 74, 33));
+  sand(
+    '米',
+    Color.fromARGB(255, 230, 211, 170),
+    Color.fromARGB(255, 58, 44, 20),
+    Color.fromARGB(255, 107, 88, 54),
+    Color.fromARGB(255, 210, 188, 140),
+    Color.fromARGB(255, 140, 74, 33),
+  );
 
-  const ShareCardPalette(this.label, this.background, this.foreground, this.muted, this.border, this.accent);
+  const ShareCardPalette(
+    this.label,
+    this.background,
+    this.foreground,
+    this.muted,
+    this.border,
+    this.accent,
+  );
 
   /// 设置面板 swatch 的中文名（§5.11 线框「⬜白 ⬛黑 🟩绿 🟨米」）。
   final String label;
@@ -139,7 +170,9 @@ class ShareCardSpec {
   /// 默认水印「扫书汇APP | BY {推荐人}」（§5.11；无推荐人时只留品牌段）。
   String get defaultWatermark {
     final String by = (recommender ?? '').trim();
-    return by.isEmpty ? '${AppConstants.appName}APP' : '${AppConstants.appName}APP | BY $by';
+    return by.isEmpty
+        ? '${AppConstants.appName}APP'
+        : '${AppConstants.appName}APP | BY $by';
   }
 
   /// 实际渲染的水印（用户改过就用用户的）。
@@ -171,20 +204,22 @@ class ShareCardSpec {
   bool get isTruncated => quote.length > maxQuoteChars;
 
   /// 渲染用正文（截断到 8000 字 + 标记）。
-  String get displayQuote =>
-      isTruncated ? '${quote.substring(0, maxQuoteChars)}$truncatedSuffix' : quote;
+  String get displayQuote => isTruncated
+      ? '${quote.substring(0, maxQuoteChars)}$truncatedSuffix'
+      : quote;
 
   /// 字号步进（越界即夹紧到 8–30）。
-  ShareCardSpec stepFontSize(double delta) => copyWith(
-        fontSize: (fontSize + delta).clamp(minFontSize, maxFontSize),
-      );
+  ShareCardSpec stepFontSize(double delta) =>
+      copyWith(fontSize: (fontSize + delta).clamp(minFontSize, maxFontSize));
 
   /// 行距步进（越界即夹紧到 1.0–3.0；一位小数）。
   ShareCardSpec stepLineHeight(double delta) => copyWith(
-        lineHeight: double.parse(
-          (lineHeight + delta).clamp(minLineHeight, maxLineHeight).toStringAsFixed(1),
-        ),
-      );
+    lineHeight: double.parse(
+      (lineHeight + delta)
+          .clamp(minLineHeight, maxLineHeight)
+          .toStringAsFixed(1),
+    ),
+  );
 
   ShareCardSpec copyWith({
     String? bookName,
@@ -225,16 +260,16 @@ class ShareCardSpec {
 
   @override
   int get hashCode => Object.hash(
-        bookName,
-        title,
-        author,
-        recommender,
-        quote,
-        watermark,
-        fontSize,
-        lineHeight,
-        palette,
-      );
+    bookName,
+    title,
+    author,
+    recommender,
+    quote,
+    watermark,
+    fontSize,
+    lineHeight,
+    palette,
+  );
 }
 
 /// 分享卡片本体（固定宽度的「画板」，居中留白；导出 PNG = 本 widget 的栅格化结果）。

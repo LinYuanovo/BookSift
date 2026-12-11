@@ -28,7 +28,8 @@ Uri? publicPageRedirect(String source, Uri current) {
 }
 
 Uri? signedForumRedirect(String source, Uri current) {
-  if (source.length > 50000 || !source.trimLeft().startsWith('<script') ||
+  if (source.length > 50000 ||
+      !source.trimLeft().startsWith('<script') ||
       current.queryParameters.containsKey('_dsign')) {
     return null;
   }

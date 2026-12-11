@@ -173,15 +173,12 @@ void main() {
         0,
         1,
       ));
-      expect(
-        Queries.kindCountsOf('扫书\u001f0\u001f毒点列了很多，这本书真劝退\u001f'),
-        (0, 0, 1),
-      );
-      expect(Queries.kindCountsOf('扫书\u001f0\u001f吐槽一下这本书\u001f'), (
+      expect(Queries.kindCountsOf('扫书\u001f0\u001f毒点列了很多，这本书真劝退\u001f'), (
+        0,
+        0,
         1,
-        0,
-        0,
       ));
+      expect(Queries.kindCountsOf('扫书\u001f0\u001f吐槽一下这本书\u001f'), (1, 0, 0));
     });
 
     test('求书类别保留求书档；其余（含纯扫书 / 无标题）归扫书', () {

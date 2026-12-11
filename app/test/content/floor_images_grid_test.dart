@@ -43,8 +43,11 @@ void main() {
         lessThanOrEqualTo(w),
         reason: '三张 + 两个间距不得超过可用宽（超了 Wrap 会把末列挤到下一行）',
       );
-      expect(w - rowExtent(g.columns, g.tile, spacing), lessThan(g.columns),
-          reason: '剩余留白 < 1px/列 = 视觉上铺满');
+      expect(
+        w - rowExtent(g.columns, g.tile, spacing),
+        lessThan(g.columns),
+        reason: '剩余留白 < 1px/列 = 视觉上铺满',
+      );
       // 旧实现口径对照：120dp 固定缩略图一行只放得下 2 张。
       expect((w + spacing) ~/ (120 + spacing), 2);
     });
@@ -84,7 +87,11 @@ void main() {
       for (double w = spacing; w <= 1600; w += 7) {
         final ({int columns, double tile}) g = FloorImages.gridOf(w, spacing);
         expect(g.columns, inInclusiveRange(2, 5), reason: 'w=$w');
-        expect(g.tile, inInclusiveRange(0, FloorImages.maxTile), reason: 'w=$w');
+        expect(
+          g.tile,
+          inInclusiveRange(0, FloorImages.maxTile),
+          reason: 'w=$w',
+        );
         expect(
           rowExtent(g.columns, g.tile, spacing),
           lessThanOrEqualTo(w),
@@ -99,7 +106,8 @@ void main() {
       expect(
         FloorImages.displayUrl(
           img(
-            original: 'https://tiebapic.baidu.com/forum/pic/item/h.jpg?tbpicau=x',
+            original:
+                'https://tiebapic.baidu.com/forum/pic/item/h.jpg?tbpicau=x',
             permanent: 'https://imgsrc.baidu.com/forum/pic/item/h',
           ),
         ),

@@ -126,7 +126,12 @@ class CollectStats {
 
   @override
   int get hashCode => Object.hash(
-    threadsAdded, floorsAdded, entriesAdded, skippedDup, discardedChat, mineThreads,
+    threadsAdded,
+    floorsAdded,
+    entriesAdded,
+    skippedDup,
+    discardedChat,
+    mineThreads,
   );
 }
 
@@ -280,7 +285,8 @@ class CollectRunState {
   /// 本轮结束时间（phase 回到 idle 后保留最后一轮汇总展示用）。
   final DateTime? finishedAt;
 
-  bool get isRunning => phase == CollectPhase.running || phase == CollectPhase.stopping;
+  bool get isRunning =>
+      phase == CollectPhase.running || phase == CollectPhase.stopping;
 
   CollectRunState copyWith({
     CollectPhase? phase,

@@ -18,17 +18,26 @@ void main() {
 
   setUp(() async {
     db = HeadlessEnv.openMemoryDb();
-    final int postId = await db.into(db.posts).insert(
-          PostsCompanion.insert(channel: '测试吧', title: const Value<String?>('扫书楼')),
+    final int postId = await db
+        .into(db.posts)
+        .insert(
+          PostsCompanion.insert(
+            channel: '测试吧',
+            title: const Value<String?>('扫书楼'),
+          ),
         );
-    final int floorId = await db.into(db.floors).insert(
+    final int floorId = await db
+        .into(db.floors)
+        .insert(
           FloorsCompanion.insert(
             postId: postId,
             seq: 1,
             content: const Value<String>('紫气东来测试楼层的完整正文，只出现在楼层里。'),
           ),
         );
-    await db.into(db.bookEntries).insert(
+    await db
+        .into(db.bookEntries)
+        .insert(
           BookEntriesCompanion.insert(
             name: '独特书名剑来',
             nameNorm: '独特书名剑来',

@@ -15,11 +15,18 @@ final StateProvider<CategorySelection> categorySelectionProvider =
 
 /// 五维真实命中计数（一次聚合查询缓存，drift watch 语义由刷新承担）。
 final FutureProvider<CategoryCounts> dimensionCountsProvider =
-    FutureProvider<CategoryCounts>((Ref ref) => ref.watch(queriesProvider).dimensionCounts());
+    FutureProvider<CategoryCounts>(
+      (Ref ref) => ref.watch(queriesProvider).dimensionCounts(),
+    );
 
 /// 维度值 chips（全部 + 值域；带真实命中计数，选中即时过滤）。
 class DimensionChips extends ConsumerWidget {
-  const DimensionChips({super.key, required this.dim, required this.counts, required this.selection});
+  const DimensionChips({
+    super.key,
+    required this.dim,
+    required this.counts,
+    required this.selection,
+  });
 
   final CategoryDim dim;
   final AsyncValue<CategoryCounts> counts;
@@ -31,20 +38,23 @@ class DimensionChips extends ConsumerWidget {
       return switch (dim) {
         CategoryDim.year => const <DimCount>[],
         CategoryDim.month => <DimCount>[
-            for (int m = 1; m <= 12; m++) DimCount(value: '$m', label: '$m月', count: 0),
-          ],
+          for (int m = 1; m <= 12; m++)
+            DimCount(value: '$m', label: '$m月', count: 0),
+        ],
         CategoryDim.tenDay => const <DimCount>[
-            DimCount(value: TenDayFilter.upper, label: '上旬', count: 0),
-            DimCount(value: TenDayFilter.middle, label: '中旬', count: 0),
-            DimCount(value: TenDayFilter.lower, label: '下旬', count: 0),
-          ],
+          DimCount(value: TenDayFilter.upper, label: '上旬', count: 0),
+          DimCount(value: TenDayFilter.middle, label: '中旬', count: 0),
+          DimCount(value: TenDayFilter.lower, label: '下旬', count: 0),
+        ],
         CategoryDim.channel => <DimCount>[
-            for (final String ch in ChannelFilter.categoryNamed) DimCount(value: ch, label: ch, count: 0),
-            const DimCount(value: ChannelFilter.otherBig, label: '其他', count: 0),
-          ],
+          for (final String ch in ChannelFilter.categoryNamed)
+            DimCount(value: ch, label: ch, count: 0),
+          const DimCount(value: ChannelFilter.otherBig, label: '其他', count: 0),
+        ],
         CategoryDim.category => <DimCount>[
-            for (final String k in CategoryKind.all) DimCount(value: k, label: k, count: 0),
-          ],
+          for (final String k in CategoryKind.all)
+            DimCount(value: k, label: k, count: 0),
+        ],
       };
     }
     return counts.of(dim);
@@ -74,25 +84,65 @@ class DimensionChips extends ConsumerWidget {
             label: v.label,
             count: data == null ? null : v.count,
             selected: selected == v.value,
-            dangerTint: dim == CategoryDim.category && v.value == CategoryKind.avoid,
+            dangerTint:
+                dim == CategoryDim.category && v.value == CategoryKind.avoid,
             onTap: () {
               // 单选；再次点已选值 = 取消回「全部」（toggled 语义）。
               final String? next = selected == v.value ? null : v.value;
-              ref.read(categorySelectionProvider.notifier).state = _withDim(selection, dim, next);
+              ref.read(categorySelectionProvider.notifier).state = _withDim(
+                selection,
+                dim,
+                next,
+              );
             },
           ),
-        if (dim == CategoryDim.year && data == null) const SkeletonBlock(height: 36, width: 200),
+        if (dim == CategoryDim.year && data == null)
+          const SkeletonBlock(height: 36, width: 200),
       ],
     );
   }
 
-  static CategorySelection _withDim(CategorySelection sel, CategoryDim dim, String? value) {
+  static CategorySelection _withDim(
+    CategorySelection sel,
+    CategoryDim dim,
+    String? value,
+  ) {
     return switch (dim) {
-      CategoryDim.year => CategorySelection(year: value, month: sel.month, tenDay: sel.tenDay, channel: sel.channel, category: sel.category),
-      CategoryDim.month => CategorySelection(year: sel.year, month: value, tenDay: sel.tenDay, channel: sel.channel, category: sel.category),
-      CategoryDim.tenDay => CategorySelection(year: sel.year, month: sel.month, tenDay: value, channel: sel.channel, category: sel.category),
-      CategoryDim.channel => CategorySelection(year: sel.year, month: sel.month, tenDay: sel.tenDay, channel: value, category: sel.category),
-      CategoryDim.category => CategorySelection(year: sel.year, month: sel.month, tenDay: sel.tenDay, channel: sel.channel, category: value),
+      CategoryDim.year => CategorySelection(
+        year: value,
+        month: sel.month,
+        tenDay: sel.tenDay,
+        channel: sel.channel,
+        category: sel.category,
+      ),
+      CategoryDim.month => CategorySelection(
+        year: sel.year,
+        month: value,
+        tenDay: sel.tenDay,
+        channel: sel.channel,
+        category: sel.category,
+      ),
+      CategoryDim.tenDay => CategorySelection(
+        year: sel.year,
+        month: sel.month,
+        tenDay: value,
+        channel: sel.channel,
+        category: sel.category,
+      ),
+      CategoryDim.channel => CategorySelection(
+        year: sel.year,
+        month: sel.month,
+        tenDay: sel.tenDay,
+        channel: value,
+        category: sel.category,
+      ),
+      CategoryDim.category => CategorySelection(
+        year: sel.year,
+        month: sel.month,
+        tenDay: sel.tenDay,
+        channel: sel.channel,
+        category: value,
+      ),
     };
   }
 }

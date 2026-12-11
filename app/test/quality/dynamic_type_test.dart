@@ -36,14 +36,20 @@ class _ErrorSink {
 
   void handle(FlutterErrorDetails details) {
     final String msg = details.exceptionAsString();
-    final String where = details.context?.toDescription() ?? details.library ?? '?';
+    final String where =
+        details.context?.toDescription() ?? details.library ?? '?';
     // informationCollector 里含 DiagnosticsDebugCreator（widget 归因链），整体截断保留。
     String creator = '';
-    final Iterable<DiagnosticsNode>? info = details.informationCollector?.call();
+    final Iterable<DiagnosticsNode>? info = details.informationCollector
+        ?.call();
     if (info != null) {
-      final String joined = info.map((DiagnosticsNode n) => n.toStringDeep()).join(' | ');
+      final String joined = info
+          .map((DiagnosticsNode n) => n.toStringDeep())
+          .join(' | ');
       final int at = joined.indexOf('creator');
-      creator = at >= 0 ? joined.substring(at, (at + 500).clamp(0, joined.length)) : '';
+      creator = at >= 0
+          ? joined.substring(at, (at + 500).clamp(0, joined.length))
+          : '';
     }
     if (msg.contains('overflowed')) {
       overflows.add('$msg @ $where${creator.isEmpty ? '' : '\n  …$creator'}');
@@ -64,12 +70,15 @@ void main() {
 
   /// 页面泵配方（路由/直挂 + 专属 override），全部内存 fake。
   Map<String, Widget Function()> pages() => <String, Widget Function()>{
-    'home': () => testApp(repo, initial: '/home', rankToday: DateTime(2025, 4, 30)),
+    'home': () =>
+        testApp(repo, initial: '/home', rankToday: DateTime(2025, 4, 30)),
     'search': () => testApp(repo, initial: '/search'),
     'about': () => testApp(
       repo,
       initial: '/about',
-      extraOverrides: updateTestOverrides(adapter: ScriptedAdapter(<String, ScriptedResponse>{})),
+      extraOverrides: updateTestOverrides(
+        adapter: ScriptedAdapter(<String, ScriptedResponse>{}),
+      ),
     ),
     'collect': () => testApp(
       repo,
@@ -80,9 +89,12 @@ void main() {
     'settings': () => testApp(
       repo,
       home: const SettingsPage(),
-      extraOverrides: updateTestOverrides(adapter: ScriptedAdapter(<String, ScriptedResponse>{})),
+      extraOverrides: updateTestOverrides(
+        adapter: ScriptedAdapter(<String, ScriptedResponse>{}),
+      ),
     ),
-    'rank': () => testApp(repo, initial: '/rank', rankToday: DateTime(2025, 4, 30)),
+    'rank': () =>
+        testApp(repo, initial: '/rank', rankToday: DateTime(2025, 4, 30)),
   };
 
   /// 在字体缩放 [scale] 下渲染一页，返回 (溢出, 其他异常) 两组消息。
@@ -124,7 +136,8 @@ void main() {
         'rank',
       ]) {
         testWidgets('$page 页无 overflow / 无未捕获异常', (WidgetTester tester) async {
-          final ({List<String> overflows, List<String> others}) r = await pumpScaled(tester, page: page, scale: scale);
+          final ({List<String> overflows, List<String> others}) r =
+              await pumpScaled(tester, page: page, scale: scale);
 
           final List<String> allowed = _knownOut[page] ?? const <String>[];
           final List<String> unexpected = r.overflows
@@ -133,10 +146,15 @@ void main() {
           expect(
             unexpected,
             isEmpty,
-            reason: '$page@$scale 出现 RenderFlex 溢出（修复或按所有权登记 _knownOut + 报告）：\n'
+            reason:
+                '$page@$scale 出现 RenderFlex 溢出（修复或按所有权登记 _knownOut + 报告）：\n'
                 '${unexpected.take(8).join('\n')}',
           );
-          expect(r.others, isEmpty, reason: '$page@$scale 存在非溢出异常：\n${r.others.take(4).join('\n')}');
+          expect(
+            r.others,
+            isEmpty,
+            reason: '$page@$scale 存在非溢出异常：\n${r.others.take(4).join('\n')}',
+          );
         });
       }
     });

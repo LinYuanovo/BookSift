@@ -105,7 +105,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     if (_sessionRouter != null) return;
     try {
       _sessionRouter = GoRouter.of(context);
-      _sessionRouter!.routeInformationProvider.addListener(_onSessionRouteChanged);
+      _sessionRouter!.routeInformationProvider.addListener(
+        _onSessionRouteChanged,
+      );
     } catch (_) {}
   }
 
@@ -122,7 +124,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     try {
       _sessionStore = ref.read(readingSessionProvider);
       final ReadingSession? previous = await _sessionStore!.loadPrevious();
-      if (!mounted || previous == null ||
+      if (!mounted ||
+          previous == null ||
           (previous.postId == null && previous.offset < 1)) {
         return;
       }
@@ -134,30 +137,49 @@ class _HomePageState extends ConsumerState<HomePage> {
         animationStyle: dialogAnimationStyle(context),
         builder: (dialogContext) => AppDialog(
           title: '继续上次浏览？',
-          content: Text(previous.postId == null
-              ? '回到上次的首页浏览位置。'
-              : '继续阅读「${previous.title}」。'),
+          content: Text(
+            previous.postId == null
+                ? '回到上次的首页浏览位置。'
+                : '继续阅读「${previous.title}」。',
+          ),
           actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('从首页开始')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('继续浏览')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('从首页开始'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('继续浏览'),
+            ),
           ],
         ),
       );
       if (!mounted) return;
       if (resume == true && previous.postId != null) {
         final database = ref.read(appDatabaseProvider);
-        final post = await (database.select(database.posts)..where((table) =>
-          previous.postTid != null ? table.tid.equals(previous.postTid!) : table.id.equals(previous.postId!),
-        )).getSingleOrNull();
+        final post =
+            await (database.select(database.posts)..where(
+                  (table) => previous.postTid != null
+                      ? table.tid.equals(previous.postTid!)
+                      : table.id.equals(previous.postId!),
+                ))
+                .getSingleOrNull();
         if (!mounted) return;
-        if (post == null || (previous.postTid == null && post.title != previous.title)) {
+        if (post == null ||
+            (previous.postTid == null && post.title != previous.title)) {
           showAppToast(context, '上次的帖子已不存在，已回到首页');
         } else {
-          openPostDetail(context, ref, PostSelection(
-            postId: post.id,
-            initialFloorSeq: previous.floorSeq,
-            initialScrollOffset: post.id == previous.postId ? previous.offset : null,
-          ));
+          openPostDetail(
+            context,
+            ref,
+            PostSelection(
+              postId: post.id,
+              initialFloorSeq: previous.floorSeq,
+              initialScrollOffset: post.id == previous.postId
+                  ? previous.offset
+                  : null,
+            ),
+          );
           return;
         }
       } else if (resume == true) {
@@ -166,7 +188,12 @@ class _HomePageState extends ConsumerState<HomePage> {
         if (!mounted) return;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _scrollController.hasClients) {
-            _scrollController.jumpTo(previous.offset.clamp(0, _scrollController.position.maxScrollExtent));
+            _scrollController.jumpTo(
+              previous.offset.clamp(
+                0,
+                _scrollController.position.maxScrollExtent,
+              ),
+            );
           }
         });
         return;
@@ -180,16 +207,20 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   void _rememberHome() {
-    if (_restoring || !mounted || !_scrollController.hasClients ||
+    if (_restoring ||
+        !mounted ||
+        !_scrollController.hasClients ||
         _sessionRouter?.routeInformationProvider.value.uri.path != '/home' ||
         ref.read(detailSelectionProvider) != null) {
       return;
     }
-    _sessionStore?.record(ReadingSession(
-      savedAt: DateTime.now(),
-      offset: _scrollController.offset.clamp(0, 10000000),
-      homePages: ref.read(homePageCountProvider).clamp(1, 100),
-    ));
+    _sessionStore?.record(
+      ReadingSession(
+        savedAt: DateTime.now(),
+        offset: _scrollController.offset.clamp(0, 10000000),
+        homePages: ref.read(homePageCountProvider).clamp(1, 100),
+      ),
+    );
   }
 
   void _onScroll() {
@@ -216,7 +247,9 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   void dispose() {
-    _sessionRouter?.routeInformationProvider.removeListener(_onSessionRouteChanged);
+    _sessionRouter?.routeInformationProvider.removeListener(
+      _onSessionRouteChanged,
+    );
     _sessionStore?.flush();
     _scrollController.dispose();
     super.dispose();
